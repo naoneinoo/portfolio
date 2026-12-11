@@ -453,7 +453,7 @@ body::before {
 .hero-title-line--indent.text-outline {
   color: #F2EBDD !important;
   -webkit-text-fill-color: #F2EBDD !important;
-  -webkit-text-stroke: 2px #E7B83F !important;
+  -webkit-text-stroke: 0 !important;
   text-shadow: 4px 4px 0 rgba(120,31,43,0.35) !important;
   opacity: 1 !important;
   filter: none !important;
@@ -462,8 +462,8 @@ body::before {
 :root[data-theme="light"] .hero-title-line--indent.text-outline {
   color: #252323 !important;
   -webkit-text-fill-color: #252323 !important;
-  -webkit-text-stroke: 2px #781F2B !important;
-  text-shadow: 3px 3px 0 rgba(231,184,63,0.25) !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: 3px 3px 0 rgba(120,31,43,0.12) !important;
 }
 .h2 .about-heading-muted,
 .h2 .projects-heading-muted,
