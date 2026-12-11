@@ -18,6 +18,20 @@
   overflow: hidden;
   font-family: var(--font-sans);
 }
+.cinematic-intro::before {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg, transparent, transparent 119px, rgba(37,35,35,0.035) 120px),
+    repeating-linear-gradient(0deg, transparent, transparent 119px, rgba(37,35,35,0.035) 120px);
+  animation: introFade 800ms ease both;
+}
+.cinematic-intro::after {
+  content:""; position:absolute; left:-20%; top:0; width:40%; height:100%;
+  background: linear-gradient(90deg, transparent, rgba(231,184,63,0.10), transparent);
+  transform: skewX(-18deg) translateX(-120%);
+  animation: sweep 1.8s ease 400ms forwards;
+  pointer-events:none;
+}
 .intro-loader, .intro-welcome {
   position: absolute; inset: 0;
   padding: clamp(1.25rem, 3vw, 2.5rem);
@@ -48,8 +62,14 @@
 }
 .intro-loader__mono {
   font-family: "Syne", sans-serif; font-weight: 800;
-  font-size: clamp(2.2rem, 6vw, 4.5rem); line-height: 0.9; letter-spacing: -0.04em;
+  font-size: clamp(2.6rem, 7vw, 5rem); line-height: 0.9; letter-spacing: -0.04em;
   color: #252323;
+  position: relative;
+  animation: monoPulse 1.8s ease-in-out infinite alternate;
+}
+.intro-loader__mono::after {
+  content:"AH"; position:absolute; left:3px; top:3px; color:transparent;
+  -webkit-text-stroke: 1px rgba(120,31,43,0.25); z-index:-1;
 }
 .intro-loader__slash { color: #A87916; }
 .intro-loader__identity {
@@ -71,8 +91,10 @@
 }
 .intro-loader__percent {
   font-family: "Syne", sans-serif; font-weight: 800;
-  font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1; letter-spacing: -0.03em;
+  font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1; letter-spacing: -0.03em;
   color: #252323;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 3px 3px 0 rgba(120,31,43,0.10);
 }
 .intro-loader__mono-small {
   font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.16em; color: #A87916;
@@ -82,9 +104,15 @@
   overflow: hidden; position: relative;
 }
 .intro-loader__bar-fill {
-  display: block; width: 100%; height: 100%; background: #781F2B;
+  display: block; width: 100%; height: 100%;
+  background: linear-gradient(90deg, #781F2B, #E53935, #E7B83F);
   transform-origin: left; transform: scaleX(0);
   transition: transform 120ms linear;
+  box-shadow: 0 0 18px rgba(229,57,53,0.25);
+  position: relative;
+}
+.intro-loader__bar-fill::after {
+  content:""; position:absolute; right:0; top:-4px; width:2px; height:10px; background:#E7B83F;
 }
 .intro-loader__meta {
   margin-top: 1rem;
@@ -159,6 +187,9 @@
 @keyframes introLineUp { to { transform: translateY(0); } }
 @keyframes introFadeUp { from { opacity:0; transform: translateY(16px);} to { opacity:1; transform: translateY(0);} }
 
+@keyframes sweep { to { transform: skewX(-18deg) translateX(320%); } }
+@keyframes monoPulse { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@keyframes introFade { from{opacity:0;} to{opacity:1;} }
 html.intro-active body { overflow: hidden; }
 
 @media (max-width: 700px) {
@@ -172,3 +203,16 @@ html.intro-active body { overflow: hidden; }
   .intro-welcome { opacity: 1; transform: none; }
   .intro-welcome__line-inner { transform: none; }
 }
+
+/* extra loader effects */
+.intro-corner { position:absolute; width:28px; height:28px; border-color:#781F2B; border-style:solid; opacity:0.7; }
+.intro-corner--tl { top:1.25rem; left:1.25rem; border-width:1px 0 0 1px; }
+.intro-corner--br { bottom:1.25rem; right:5.5rem; border-width:0 1px 1px 0; }
+.intro-scanline {
+  position:absolute; left:0; right:0; top:-10%; height:14%; pointer-events:none;
+  background: linear-gradient(180deg, transparent, rgba(120,31,43,0.05), transparent);
+  animation: scanDown 2.2s linear infinite;
+}
+.intro-loader__label { position:relative; display:inline-block; }
+.intro-loader__label::after { content:""; position:absolute; left:0; bottom:-6px; width:100%; height:1px; background:linear-gradient(90deg,#781F2B,transparent); transform:scaleX(0); transform-origin:left; animation:lineGrow .8s cubic-bezier(.16,1,.3,1) 200ms forwards; }
+@keyframes scanDown { 0%{transform:translateY(-20%);} 100%{transform:translateY(900%);} }

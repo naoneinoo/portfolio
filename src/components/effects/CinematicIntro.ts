@@ -11,6 +11,9 @@ export function initCinematicIntro(): void {
   overlay.setAttribute('aria-label', 'Site introduction');
   overlay.innerHTML = `
     <div class="intro-loader" data-intro-loader>
+      <div class="intro-corner intro-corner--tl" aria-hidden="true"></div>
+      <div class="intro-corner intro-corner--br" aria-hidden="true"></div>
+      <div class="intro-scanline" aria-hidden="true"></div>
       <div class="intro-loader__top">
         <span>DIGITAL INITIALIZATION</span>
         <span class="intro-loader__top-right">SYSTEM READY</span>
