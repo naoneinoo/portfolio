@@ -34,7 +34,7 @@ export function renderHero(): string {
           </span>
           <span class="hero-line-reveal">
             <span class="hero-line-reveal-inner" style="--line-delay:240ms">
-              <span class="hero-title-line hero-title-line--indent" data-parallax="0.1">Stanley<span class="hero-title-dot">.</span></span>
+              <span class="hero-title-line hero-title-line--indent text-outline" data-parallax="0.1">Stanley<span class="hero-title-dot">.</span></span>
             </span>
           </span>
         </h1>

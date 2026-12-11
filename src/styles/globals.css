@@ -4,7 +4,7 @@ html { scroll-behavior: smooth; font-size: 16px; -webkit-text-size-adjust: 100%;
 body {
   min-height: 100vh;
   overflow-x: hidden;
-  background: var(--color-bg);
+  background: linear-gradient(180deg, #0B1210 0%, #101C16 35%, #0D1714 70%, #0A1210 100%);
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-base);
@@ -13,6 +13,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   transition: background-color 450ms ease, color 350ms ease;
+}
+:root[data-theme="light"] body {
+  background: linear-gradient(180deg, #F2F4EE 0%, #E8EDE3 35%, #E3EADF 70%, #EEF1E9 100%);
 }
 img, picture, video, canvas, svg { display: block; max-width: 100%; }
 input, button, textarea, select { font: inherit; color: inherit; }
