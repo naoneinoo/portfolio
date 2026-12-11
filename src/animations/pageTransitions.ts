@@ -1,72 +1,92 @@
 import { prefersReducedMotion } from '../lib/utils';
 
-type Rect = { left: number; top: number; width: number; height: number };
+function reduced() { return prefersReducedMotion(); }
 
-function getOriginRect(target: HTMLElement): Rect {
-  // prefer image/visual focal element, else the link itself
-  const focal = target.closest('[data-transition-origin]') as HTMLElement | null
-    || target.closest('.project-row, .home-project, .home-link-row, .nav-link, .btn') as HTMLElement | null
-    || target;
-  const r = focal.getBoundingClientRect();
-  return { left: r.left, top: r.top, width: r.width, height: r.height };
+function pickLetter(): { char: string; rect: DOMRect; font: string; weight: string; color: string } | null {
+  // Prefer the big hero/display heading on current page
+  const headings = Array.from(document.querySelectorAll<HTMLElement>('.display, .h2, h1, h2'));
+  const heading = headings.find((h) => {
+    const r = h.getBoundingClientRect();
+    return r.width > 80 && r.height > 30 && r.bottom > 0 && r.top < window.innerHeight;
+  }) || headings[0];
+  if (!heading) return null;
+
+  // Find a text node with a meaningful letter
+  const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+  let node: Text | null = null;
+  while (walker.nextNode()) {
+    const t = walker.currentNode as Text;
+    if (t.textContent && t.textContent.trim().length > 0) { node = t; break; }
+  }
+  if (!node) return null;
+  const text = node.textContent || '';
+  // pick a strong letter (first alphabetic)
+  let idx = 0;
+  for (let i = 0; i < text.length; i++) { if (/[A-Za-zÀ-ÿ]/.test(text[i])) { idx = i; break; } }
+  const char = text[idx] || text.trim()[0] || 'D';
+
+  // Measure the letter using a range
+  const range = document.createRange();
+  range.setStart(node, idx);
+  range.setEnd(node, Math.min(idx + 1, text.length));
+  let rect = range.getBoundingClientRect();
+  if (rect.width < 5 || rect.height < 10) rect = heading.getBoundingClientRect();
+
+  const cs = getComputedStyle(heading);
+  return { char, rect, font: cs.fontFamily, weight: cs.fontWeight, color: cs.color };
 }
 
-function makeLayer(): HTMLElement {
-  let layer = document.querySelector<HTMLElement>('.cinematic-transition');
+function ensureLayer(): HTMLElement {
+  let layer = document.querySelector<HTMLElement>('.typo-transition');
   if (layer) return layer;
   layer = document.createElement('div');
-  layer.className = 'cinematic-transition';
+  layer.className = 'typo-transition';
   layer.setAttribute('aria-hidden', 'true');
   layer.innerHTML = `
-    <div class="cinematic-transition__backdrop"></div>
-    <div class="cinematic-transition__origin"></div>
-    <div class="cinematic-transition__veil"></div>
-    <div class="cinematic-transition__sweep"></div>
+    <div class="typo-transition__bg"></div>
+    <div class="typo-transition__letter-wrap">
+      <span class="typo-transition__letter"></span>
+    </div>
+    <div class="typo-transition__wash"></div>
   `;
   document.body.appendChild(layer);
   return layer;
 }
 
-function reduced() { return prefersReducedMotion(); }
-
 export function initPageTransitions(): void {
-  const layer = makeLayer();
-  const originEl = layer.querySelector<HTMLElement>('.cinematic-transition__origin')!;
-  const backdrop = layer.querySelector<HTMLElement>('.cinematic-transition__backdrop')!;
-  const veil = layer.querySelector<HTMLElement>('.cinematic-transition__veil')!;
+  const layer = ensureLayer();
+  const bg = layer.querySelector<HTMLElement>('.typo-transition__bg')!;
+  const wrap = layer.querySelector<HTMLElement>('.typo-transition__letter-wrap')!;
+  const letterEl = layer.querySelector<HTMLElement>('.typo-transition__letter')!;
 
-  // Entrance reveal on page load
-  const enter = () => {
+  // Entrance reveal (new page)
+  const runEntrance = () => {
     layer.classList.add('is-entering');
     layer.classList.remove('is-leaving');
-    // reveal sequence
+    // show bg then fade it to reveal page content underneath
+    bg.style.opacity = '1';
+    wrap.style.opacity = '0';
     requestAnimationFrame(() => {
-      layer.classList.add('is-entered');
-      window.setTimeout(() => {
-        layer.classList.remove('is-entering', 'is-entered');
-        originEl.style.cssText = '';
-        backdrop.style.cssText = '';
-        veil.style.cssText = '';
-      }, reduced() ? 50 : 900);
+      const anim = bg.animate([
+        { opacity: 1 },
+        { opacity: 1, offset: 0.25 },
+        { opacity: 0 }
+      ], { duration: reduced() ? 80 : 850, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+      anim.onfinish = () => {
+        layer.classList.remove('is-entering');
+        bg.style.opacity = '';
+        wrap.style.opacity = '';
+      };
     });
   };
 
-  // If coming from a transition, show entrance
-  enter();
-  window.addEventListener('pageshow', () => {
-    layer.classList.remove('is-leaving');
-    layer.classList.add('is-entering');
-    requestAnimationFrame(() => {
-      layer.classList.add('is-entered');
-      setTimeout(() => layer.classList.remove('is-entering','is-entered'), reduced() ? 50 : 700);
-    });
-  });
-
-  // Mark page content for staged reveal
+  // mark content for staged reveal
   document.documentElement.classList.add('page-enter-ready');
+  runEntrance();
+  window.addEventListener('pageshow', () => { layer.classList.remove('is-leaving'); runEntrance(); });
 
   document.addEventListener('click', (e) => {
-    if (reduced()) return; // simple navigation for reduced motion
+    if (reduced()) return;
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
     if (!a) return;
@@ -77,49 +97,82 @@ export function initPageTransitions(): void {
     const url = new URL(href, window.location.href);
     if (url.origin !== window.location.origin) return;
     const samePath = url.pathname.replace(/\/$/, '') === window.location.pathname.replace(/\/$/, '');
-    if (samePath && url.hash) return;
-    if (samePath && !url.hash) return;
+    if (samePath) return;
     if (layer.classList.contains('is-leaving')) return;
 
     e.preventDefault();
-    const rect = getOriginRect(a);
+
+    const picked = pickLetter();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    // Set origin block to clicked element position
-    originEl.style.left = rect.left + 'px';
-    originEl.style.top = rect.top + 'px';
-    originEl.style.width = Math.max(rect.width, 80) + 'px';
-    originEl.style.height = Math.max(rect.height, 40) + 'px';
-    originEl.style.opacity = '0.9';
+
+    // Fallback if no letter found
+    if (!picked) {
+      layer.classList.add('is-leaving');
+      bg.style.opacity = '1';
+      window.setTimeout(() => { window.location.href = url.href; }, 500);
+      return;
+    }
+
+    const { char, rect, font, weight, color } = picked;
+
+    // Position the cloned letter exactly over the original
+    letterEl.textContent = char;
+    letterEl.style.fontFamily = font;
+    letterEl.style.fontWeight = weight;
+    letterEl.style.color = color;
+    letterEl.style.lineHeight = '0.82';
+    letterEl.style.fontSize = Math.max(rect.height, 40) + 'px';
+
+    wrap.style.left = rect.left + 'px';
+    wrap.style.top = rect.top + 'px';
+    wrap.style.width = rect.width + 'px';
+    wrap.style.height = rect.height + 'px';
+    wrap.style.opacity = '1';
+    wrap.style.transform = 'translate3d(0,0,0) scale(1)';
+    bg.style.opacity = '0';
+
     layer.classList.add('is-leaving');
 
-    // animate origin expanding to fullscreen
-    const targetX = -rect.left;
-    const targetY = -rect.top;
-    const scaleX = vw / Math.max(rect.width, 80);
-    const scaleY = vh / Math.max(rect.height, 40);
-    const scale = Math.max(scaleX, scaleY) * 1.05;
+    // Calculate scale needed for the letter to cover the whole viewport
+    // Make it huge: cover diagonal
+    const targetScale = Math.max((vw * 3) / Math.max(rect.width, 1), (vh * 3) / Math.max(rect.height, 1), 18);
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const moveX = (vw / 2 - centerX);
+    const moveY = (vh / 2 - centerY);
 
-    originEl.animate([
-      { transform: 'translate3d(0,0,0) scale(1)', borderRadius: '2px', opacity: 0.85, filter: 'blur(0px)' },
-      { transform: `translate3d(${targetX * 0.35}px, ${targetY * 0.35}px, 0) scale(${scale * 0.45})`, borderRadius: '2px', opacity: 0.95, filter: 'blur(0px)', offset: 0.45 },
-      { transform: `translate3d(${targetX}px, ${targetY}px, 0) scale(${scale})`, borderRadius: '0px', opacity: 1, filter: 'blur(0px)' }
-    ], { duration: 760, easing: 'cubic-bezier(0.76, 0, 0.24, 1)', fill: 'forwards' });
+    // Phase: letter zooms toward camera (scales up from its real position)
+    const letterAnim = wrap.animate([
+      { transform: 'translate3d(0,0,0) scale(1)', opacity: 1, filter: 'blur(0px)' },
+      { transform: `translate3d(${moveX * 0.25}px, ${moveY * 0.25}px, 0) scale(${targetScale * 0.18})`, opacity: 1, filter: 'blur(0px)', offset: 0.35 },
+      { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale})`, opacity: 1, filter: 'blur(0px)', offset: 0.78 },
+      { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale * 1.05})`, opacity: 1, filter: 'blur(0px)' }
+    ], { duration: 980, easing: 'cubic-bezier(0.76, 0, 0.24, 1)', fill: 'forwards' });
 
-    backdrop.animate([
+    // As letter grows huge, the atmosphere emerges and the letter becomes the portal
+    bg.animate([
       { opacity: 0 },
-      { opacity: 0.25, offset: 0.35 },
+      { opacity: 0, offset: 0.40 },
+      { opacity: 0.9, offset: 0.72 },
       { opacity: 1 }
-    ], { duration: 760, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    ], { duration: 980, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
 
-    veil.animate([
-      { opacity: 0, transform: 'scaleX(0)' },
-      { opacity: 0.0, transform: 'scaleX(0)', offset: 0.35 },
-      { opacity: 0.55, transform: 'scaleX(1)', offset: 0.7 },
-      { opacity: 0.0, transform: 'scaleX(1)' }
-    ], { duration: 820, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    // Shift letter toward verdigris atmosphere as it takes over
+    letterEl.animate([
+      { color: color, textShadow: '0 0 0 rgba(139,174,155,0)' },
+      { color: color, textShadow: '0 0 0 rgba(139,174,155,0)', offset: 0.4 },
+      { color: '#8BAE9B', textShadow: '0 0 80px rgba(139,174,155,0.25)' }
+    ], { duration: 980, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
 
-    // Navigate after takeover
-    window.setTimeout(() => { window.location.href = url.href; }, 700);
+    // Fade the giant letter out once it has taken over (revealing destination atmosphere)
+    letterAnim.onfinish = () => {
+      letterEl.animate([
+        { opacity: 1, filter: 'blur(0px)' },
+        { opacity: 0, filter: 'blur(2px)' }
+      ], { duration: 260, easing: 'ease-out', fill: 'forwards' });
+    };
+
+    window.setTimeout(() => { window.location.href = url.href; }, 980);
   }, { capture: true });
 }
