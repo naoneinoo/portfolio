@@ -29,7 +29,7 @@ export function renderNavbar(currentPage: string = 'home'): string {
   <header class="site-header" id="site-header-bar">
     <div class="nav container">
       <a class="nav-brand" href="./index.html" data-page-link="home" aria-label="${tr.nav.homeAria}">
-        <span class="nav-brand-mark" aria-hidden="true">DS</span>
+        <span class="nav-brand-mark" aria-hidden="true">AH</span>
         <span class="nav-brand-name">${profile.handle}</span>
       </a>
 

@@ -116,8 +116,8 @@
 .hero-status-dot {
   width: 6px; height: 6px;
   border-radius: 50%;
-  background: #8a8a7a;
-  box-shadow: 0 0 0 4px rgba(138,138,122,0.12);
+  background: var(--accent-primary);
+  box-shadow: 0 0 0 4px var(--color-gold-muted);
   flex-shrink: 0;
 }
 

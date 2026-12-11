@@ -26,15 +26,15 @@ export function renderHero(): string {
           ${profile.handle} — ${profile.location}
         </p>
 
-        <h1 class="hero-title display" aria-label="Daniel Stanley">
+        <h1 class="hero-title display" aria-label="Alvino Haviz Abqori">
           <span class="hero-line-reveal">
             <span class="hero-line-reveal-inner" style="--line-delay:120ms">
-              <span class="hero-title-line" data-parallax="0.06">Daniel</span>
+              <span class="hero-title-line" data-parallax="0.06">Alvino Haviz</span>
             </span>
           </span>
           <span class="hero-line-reveal">
             <span class="hero-line-reveal-inner" style="--line-delay:240ms">
-              <span class="hero-title-line hero-title-line--indent text-outline" data-parallax="0.1">Stanley<span class="hero-title-dot">.</span></span>
+              <span class="hero-title-line hero-title-line--indent text-outline" data-parallax="0.1">Abqori<span class="hero-title-dot">.</span></span>
             </span>
           </span>
         </h1>
@@ -70,6 +70,10 @@ export function renderHero(): string {
             <div class="hero-aside-block">
               <p class="label">${tr.hero.statusLabel}</p>
               <p class="hero-status"><span class="hero-status-dot" aria-hidden="true"></span>${tr.hero.status}</p>
+            </div>
+            <div class="hero-aside-block">
+              <p class="label">Alias</p>
+              <p class="hero-status">${profile.alias}</p>
             </div>
           </div>
         </div>

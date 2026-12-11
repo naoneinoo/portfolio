@@ -17,27 +17,26 @@
   color: transparent;
   -webkit-text-fill-color: transparent;
   -webkit-text-stroke: 1.2px var(--accent-primary);
-  text-stroke: 1.2px var(--accent-primary);
   paint-order: stroke fill;
 }
 .text-outline-soft {
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1px rgba(139,174,155,0.75);
+  -webkit-text-stroke: 1px rgba(57,132,119,0.85);
 }
 .text-outline-ivory {
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1px rgba(240,240,232,0.55);
+  -webkit-text-stroke: 1px rgba(232,229,217,0.55);
 }
 :root[data-theme="light"] .text-outline {
-  -webkit-text-stroke-color: var(--accent-deep);
+  -webkit-text-stroke-color: var(--accent-primary);
 }
 :root[data-theme="light"] .text-outline-ivory {
-  -webkit-text-stroke-color: rgba(23,34,27,0.35);
+  -webkit-text-stroke-color: rgba(37,44,41,0.35);
 }
 .text-outline-fill {
-  -webkit-text-stroke: 1px rgba(139,174,155,0.45);
+  -webkit-text-stroke: 1px rgba(57,132,119,0.45);
   paint-order: stroke fill;
 }
 
@@ -57,8 +56,7 @@
 .h2 .contact-heading-muted {
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1px rgba(139,174,155,0.7);
-  text-stroke: 1px rgba(139,174,155,0.7);
+  -webkit-text-stroke: 1px rgba(57,132,119,0.90);
 }
 :root[data-theme="light"] .h2 .about-heading-muted,
 :root[data-theme="light"] .h2 .projects-heading-muted,
@@ -66,7 +64,7 @@
 :root[data-theme="light"] .h2 .journey-heading-muted,
 :root[data-theme="light"] .h2 .workbench-heading-muted,
 :root[data-theme="light"] .h2 .contact-heading-muted {
-  -webkit-text-stroke-color: rgba(84,122,101,0.75);
+  -webkit-text-stroke-color: rgba(29,81,72,0.55);
 }
 .h3 {
   font-family: var(--font-sans);

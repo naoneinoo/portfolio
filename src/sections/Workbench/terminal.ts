@@ -2,7 +2,7 @@ import { profile } from '../../data/profile';
 import { projects } from '../../data/projects';
 import { skillGroups } from '../../data/skills';
 import { journey } from '../../data/journey';
-import { githubProfile } from '../../data/socialLinks';
+import { githubProfile, contactEmail } from '../../data/socialLinks';
 import { t } from '../../i18n';
 
 type Line = { text: string; kind?: 'cmd' | 'dim' | 'accent' | 'error' | 'plain' };
@@ -18,119 +18,92 @@ const line = (text: string, kind: Line['kind'] = 'plain'): string => {
     : 'term-plain';
   return `<div class="term-line"><span class="${cls}">${esc(text)}</span></div>`;
 };
-
 const multi = (lines: Line[]): string => lines.map((l) => line(l.text, l.kind)).join('');
 
-const helpText = (): string => {
-  const tr = t();
-  return multi([
-    { text: tr.workbench.helpTitle, kind: 'accent' },
-    { text: `  about      ${tr.workbench.help.about}`, kind: 'plain' },
-    { text: `  whoami     ${tr.workbench.help.whoami}`, kind: 'plain' },
-    { text: `  projects   ${tr.workbench.help.projects}`, kind: 'plain' },
-    { text: `  skills     ${tr.workbench.help.skills}`, kind: 'plain' },
-    { text: `  journey    ${tr.workbench.help.journey}`, kind: 'plain' },
-    { text: `  contact    ${tr.workbench.help.contact}`, kind: 'plain' },
-    { text: `  github     ${tr.workbench.help.github}`, kind: 'plain' },
-    { text: `  neofetch   ${tr.workbench.help.neofetch}`, kind: 'plain' },
-    { text: `  date       ${tr.workbench.help.date}`, kind: 'plain' },
-    { text: `  version    ${tr.workbench.help.version}`, kind: 'plain' },
-    { text: `  clear      ${tr.workbench.help.clear}`, kind: 'plain' },
-    { text: `  help       ${tr.workbench.help.help}`, kind: 'plain' },
-  ]);
-};
-
-const aboutText = (): string => {
-  const tr = t();
-  return multi([
-    { text: `${profile.name} (${profile.handle})`, kind: 'accent' },
-    { text: tr.hero.role, kind: 'plain' },
-    { text: tr.hero.tagline, kind: 'dim' },
-  ]);
-};
-
-const whoamiText = (): string => {
-  const tr = t();
-  return multi([
-    { text: `${profile.handle}`, kind: 'accent' },
-    { text: `${profile.name} — ${profile.location}`, kind: 'plain' },
-    { text: tr.hero.role, kind: 'dim' },
-  ]);
-};
-
-const projectsText = (): string => {
-  const tr = t();
-  return multi([
-    { text: `${tr.nav.projects}:`, kind: 'accent' },
-    ...projects.map((p) => ({ text: `  - ${p.title}  [${p.category}]`, kind: 'plain' as const })),
-    { text: `  Tip: #projects`, kind: 'dim' },
-  ]);
-};
-
-const skillsText = (): string => multi(
-  skillGroups.flatMap((g) => [
-    { text: g.label + ':', kind: 'accent' as const },
-    ...g.items.map((item) => ({ text: `  - ${item}`, kind: 'plain' as const })),
-  ])
-);
-
-const journeyText = (): string => {
-  const tr = t();
-  return multi([
-    { text: `${tr.nav.journey}:`, kind: 'accent' },
-    ...journey.map((j) => ({ text: `  [${j.period}] ${j.title}`, kind: 'plain' as const })),
-  ]);
-};
-
-const contactText = (): string => {
-  const tr = t();
-  const lines: Line[] = [
-    { text: `${tr.nav.contact}:`, kind: 'accent' },
-    { text: `  GitHub: ${githubProfile}`, kind: 'plain' },
-  ];
-  if (profile.email) lines.push({ text: `  Email:  ${profile.email}`, kind: 'plain' });
-  else lines.push({ text: `  ${tr.workbench.contactEmail}`, kind: 'dim' });
-  lines.push({ text: `  ${tr.workbench.contactSee}`, kind: 'dim' });
-  return multi(lines);
-};
-
-const neofetchText = (): string => {
-  const tr = t();
-  const art = [
-    '  ____  ____  ',
-    ' |  _ \\/ ___| ',
-    ' | | | \\___ \\ ',
-    ' | |_| |___) |',
-    ' |____/|____/ ',
-  ];
-  const info = [
-    `user:    ${profile.handle}`,
-    `name:    ${profile.name}`,
-    `role:    ${tr.hero.role}`,
-    `focus:   linux, web, security`,
-    `stack:   python, html/css/js, bash`,
-    `lab:     termux / arch / kali`,
-    `shell:   portfolio-sh (simulated)`,
-    `status:  ${tr.hero.status.toLowerCase()}`,
-  ];
-  const out: Line[] = [{ text: 'neofetch --portfolio', kind: 'dim' }];
-  const max = Math.max(art.length, info.length);
-  for (let i = 0; i < max; i++) {
-    const left = (art[i] || '').padEnd(16, ' ');
-    const right = info[i] || '';
-    out.push({ text: left + '  ' + right, kind: i < art.length ? 'accent' : 'plain' });
-  }
-  return multi(out);
-};
-
 const COMMANDS: Record<string, () => string> = {
-  help: helpText,
-  about: aboutText,
-  whoami: whoamiText,
-  projects: projectsText,
-  skills: skillsText,
-  journey: journeyText,
-  contact: contactText,
+  help: () => {
+    const tr = t();
+    return multi([
+      { text: tr.workbench.helpTitle, kind: 'accent' },
+      { text: `  whoami     ${tr.workbench.help.whoami}`, kind: 'plain' },
+      { text: `  alias      ${tr.workbench.help.alias}`, kind: 'plain' },
+      { text: `  about      ${tr.workbench.help.about}`, kind: 'plain' },
+      { text: `  career     ${tr.workbench.help.career}`, kind: 'plain' },
+      { text: `  skills     ${tr.workbench.help.skills}`, kind: 'plain' },
+      { text: `  projects   ${tr.workbench.help.projects}`, kind: 'plain' },
+      { text: `  journey    ${tr.workbench.help.journey}`, kind: 'plain' },
+      { text: `  interests  ${tr.workbench.help.interests}`, kind: 'plain' },
+      { text: `  github     ${tr.workbench.help.github}`, kind: 'plain' },
+      { text: `  contact    ${tr.workbench.help.contact}`, kind: 'plain' },
+      { text: `  clear      ${tr.workbench.help.clear}`, kind: 'plain' },
+      { text: `  help       ${tr.workbench.help.help}`, kind: 'plain' },
+    ]);
+  },
+  whoami: () => {
+    const tr = t();
+    return multi([
+      { text: profile.name, kind: 'accent' },
+      { text: `@${profile.handle} · ${profile.location}`, kind: 'plain' },
+      { text: tr.hero.role, kind: 'dim' },
+    ]);
+  },
+  alias: () => multi([
+    { text: `alias: ${profile.alias}`, kind: 'accent' },
+    { text: 'Daniel Stanley is a pseudonym / digital alias.', kind: 'dim' },
+    { text: 'Primary identity: Alvino Haviz Abqori', kind: 'dim' },
+  ]),
+  about: () => {
+    const tr = t();
+    return multi([
+      { text: profile.name, kind: 'accent' },
+      { text: tr.hero.intro, kind: 'plain' },
+    ]);
+  },
+  career: () => multi([
+    { text: 'Career direction: Aspiring Cybersecurity Specialist', kind: 'accent' },
+    { text: 'Focus: Cybersecurity, Offensive Security, Red Team Ops,', kind: 'plain' },
+    { text: '       Penetration Testing, AppSec, Network Security, Linux', kind: 'plain' },
+    { text: 'Status: learning & building (no fake certs/claims).', kind: 'dim' },
+  ]),
+  skills: () => {
+    const tr = t();
+    return multi(tr.skills.groups.flatMap((g: any) => [
+      { text: g.label + ':', kind: 'accent' as const },
+      ...g.items.map((item: string) => ({ text: `  - ${item}`, kind: 'plain' as const })),
+    ]));
+  },
+  projects: () => {
+    const tr = t();
+    return multi([
+      { text: `${tr.nav.projects}:`, kind: 'accent' },
+      ...projects.map((p) => ({ text: `  - ${p.title}`, kind: 'plain' as const })),
+      { text: '  Tip: open /projects page for details.', kind: 'dim' },
+    ]);
+  },
+  journey: () => {
+    const tr = t();
+    return multi([
+      { text: `${tr.nav.journey}:`, kind: 'accent' },
+      ...tr.journey.items.map((j: any) => ({ text: `  [${j.period}] ${j.title}`, kind: 'plain' as const })),
+    ]);
+  },
+  interests: () => multi([
+    { text: 'Technical interests:', kind: 'accent' },
+    { text: '  - Cybersecurity & system security', kind: 'plain' },
+    { text: '  - Offensive security / red team (legal labs)', kind: 'plain' },
+    { text: '  - Linux & networking', kind: 'plain' },
+    { text: '  - Web & software development', kind: 'plain' },
+    { text: '  - Building small tools and notes', kind: 'plain' },
+  ]),
+  contact: () => {
+    const tr = t();
+    return multi([
+      { text: `${tr.nav.contact}:`, kind: 'accent' },
+      { text: `  GitHub: ${githubProfile}`, kind: 'plain' },
+      { text: `  Email:  ${contactEmail}`, kind: 'plain' },
+      { text: `  ${tr.workbench.contactSee}`, kind: 'dim' },
+    ]);
+  },
   github: () => {
     const tr = t();
     return multi([
@@ -138,9 +111,7 @@ const COMMANDS: Record<string, () => string> = {
       { text: tr.workbench.githubText, kind: 'dim' },
     ]);
   },
-  neofetch: neofetchText,
-  date: () => multi([{ text: new Date().toString(), kind: 'plain' }]),
-  version: () => multi([{ text: t().workbench.versionText, kind: 'plain' }]),
+  clear: () => '__CLEAR__',
 };
 
 export function initTerminal(): void {
@@ -158,9 +129,8 @@ export function initTerminal(): void {
     output.insertAdjacentHTML('beforeend', html);
     body.scrollTop = body.scrollHeight;
   };
-
   const appendPrompt = (cmd: string) => {
-    append(`<div class="term-line term-line--cmd"><span class="term-prompt-user">daniel</span><span class="term-prompt-at">@</span><span class="term-prompt-host">portfolio</span><span class="term-prompt-colon">:</span><span class="term-prompt-path">~</span><span class="term-prompt-sign">$</span> <span class="term-cmd">${esc(cmd)}</span></div>`);
+    append(`<div class="term-line term-line--cmd"><span class="term-prompt-user">alvino</span><span class="term-prompt-at">@</span><span class="term-prompt-host">portfolio</span><span class="term-prompt-colon">:</span><span class="term-prompt-path">~</span><span class="term-prompt-sign">$</span> <span class="term-cmd">${esc(cmd)}</span></div>`);
   };
 
   const run = (raw: string) => {
@@ -169,27 +139,22 @@ export function initTerminal(): void {
     history.push(cmd);
     historyIndex = history.length;
     appendPrompt(cmd);
-
     const key = cmd.toLowerCase();
-    if (key === 'clear') {
-      output.innerHTML = '';
-      return;
-    }
-
     const handler = COMMANDS[key];
-    if (handler) {
-      append(handler());
+    if (!handler) {
+      const tr = t();
+      const names = Object.keys(COMMANDS);
+      const hint = names.find((n) => n.startsWith(key.slice(0, 2))) || 'help';
+      append(multi([
+        { text: `${tr.workbench.notFound} ${cmd}`, kind: 'error' },
+        { text: tr.workbench.tryHelp.replace('{hint}', hint), kind: 'dim' },
+      ]));
       append('<div class="term-line term-line--spacer"></div>');
       return;
     }
-
-    const tr = t();
-    const names = Object.keys(COMMANDS).concat(['clear', 'help']);
-    const hint = names.find((n) => n.startsWith(key.slice(0, 2))) || 'help';
-    append(multi([
-      { text: `${tr.workbench.notFound} ${cmd}`, kind: 'error' },
-      { text: tr.workbench.tryHelp.replace('{hint}', hint), kind: 'dim' },
-    ]));
+    const result = handler();
+    if (result === '__CLEAR__') { output.innerHTML = ''; return; }
+    append(result);
     append('<div class="term-line term-line--spacer"></div>');
   };
 

@@ -12,7 +12,7 @@
 .about-aside { display: flex; flex-direction: column; gap: 2rem; }
 .about-card {
   border: 1px solid var(--color-border);
-  background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.0));
+  background: linear-gradient(180deg, rgba(var(--color-text-rgb),0.015), rgba(var(--color-text-rgb),0.0));
   padding: 1.5rem;
 }
 .about-card-top {

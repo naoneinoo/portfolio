@@ -21,7 +21,7 @@ export function renderAbout(): string {
         <div class="about-body" data-reveal>
           <div class="about-visual" data-reveal="mask" aria-hidden="true">
             <div class="about-visual-inner">
-              <span class="about-visual-label">DS / ${new Date().getFullYear()}</span>
+              <span class="about-visual-label">AH / ${new Date().getFullYear()}</span>
               <span class="about-visual-big" data-parallax="0.05">BUILD<br>LEARN<br>SECURE</span>
               <span class="about-visual-line"></span>
             </div>

@@ -3,13 +3,13 @@ import { prefersReducedMotion } from '../lib/utils';
 function reduced() { return prefersReducedMotion(); }
 
 const PAGE_COLORS: Record<string, { solid: string; glow: string; bg: string }> = {
-  home:      { solid: '#176B50', glow: '#42A58A', bg: '#080B0A' },
-  about:     { solid: '#536B48', glow: '#9BAF88', bg: '#101C16' },
-  projects:  { solid: '#174B3A', glow: '#258568', bg: '#080B0A' },
-  skills:    { solid: '#236B63', glow: '#59A99A', bg: '#0D1614' },
-  journey:   { solid: '#536B48', glow: '#C0CBAA', bg: '#101C16' },
-  workbench: { solid: '#174D49', glow: '#36877A', bg: '#080B0A' },
-  contact:   { solid: '#236B63', glow: '#C39A70', bg: '#0F1915' },
+  home:      { solid: '#1D5148', glow: '#398477', bg: '#102E2A' },
+  about:     { solid: '#102E2A', glow: '#398477', bg: '#102E2A' },
+  projects:  { solid: '#1D5148', glow: '#D5B982', bg: '#102E2A' },
+  skills:    { solid: '#398477', glow: '#D5B982', bg: '#102E2A' },
+  journey:   { solid: '#102E2A', glow: '#D5B982', bg: '#102E2A' },
+  workbench: { solid: '#1D5148', glow: '#398477', bg: '#102E2A' },
+  contact:   { solid: '#398477', glow: '#D5B982', bg: '#102E2A' },
 };
 
 function getPageFromHref(href: string): string {

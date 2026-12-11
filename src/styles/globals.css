@@ -4,7 +4,7 @@ html { scroll-behavior: smooth; font-size: 16px; -webkit-text-size-adjust: 100%;
 body {
   min-height: 100vh;
   overflow-x: hidden;
-  background: linear-gradient(180deg, #0B1210 0%, #101C16 35%, #0D1714 70%, #0A1210 100%);
+  background: var(--bg-primary);
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-base);
@@ -15,7 +15,7 @@ body {
   transition: background-color 450ms ease, color 350ms ease;
 }
 :root[data-theme="light"] body {
-  background: linear-gradient(180deg, #F2F4EE 0%, #E8EDE3 35%, #E3EADF 70%, #EEF1E9 100%);
+  background: var(--bg-primary);
 }
 img, picture, video, canvas, svg { display: block; max-width: 100%; }
 input, button, textarea, select { font: inherit; color: inherit; }
@@ -25,9 +25,9 @@ p, h1, h2, h3, h4, h5, h6 { overflow-wrap: break-word; }
 ul, ol { list-style: none; }
 table { border-collapse: collapse; }
 
-::selection { background: rgba(var(--color-text-rgb), 0.16); color: var(--color-text); }
+::selection { background: var(--selection-bg); color: var(--text-primary); }
 
-/* Subtle background atmosphere */
+/* Subtle background atmosphere (base; atmosphere.css layers on top) */
 body::before {
   content: "";
   position: fixed;
@@ -37,7 +37,6 @@ body::before {
   background:
     radial-gradient(ellipse 55% 38% at 18% 12%, var(--ambient-color), transparent 72%),
     radial-gradient(ellipse 40% 45% at 82% 78%, rgba(var(--color-text-rgb), 0.02), transparent 72%),
-    radial-gradient(ellipse 30% 25% at 70% 20%, rgba(139,174,155,0.05), transparent 70%),
     linear-gradient(180deg, rgba(var(--color-text-rgb), 0.01) 0%, transparent 45%, rgba(var(--color-text-rgb), 0.015) 100%);
 }
 
@@ -73,11 +72,11 @@ main, #site-footer { position: relative; z-index: var(--z-base); }
   width: auto;
   height: auto;
   padding: 0.75rem 1rem;
-  background: var(--color-text);
-  color: var(--color-bg);
+  background: var(--text-primary);
+  color: var(--bg-primary);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
 }
 

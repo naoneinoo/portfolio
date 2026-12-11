@@ -244,7 +244,7 @@ body.cursor-hidden .cursor-dot,
 body.cursor-hidden .cursor-ring { opacity: 0; }
 
 /* Terminal cursor blink polish */
-.terminal-input { caret-color: #f2f0ea; }
+.terminal-input { caret-color: var(--text-primary); }
 
 /* Parallax targets */
 [data-parallax] { will-change: transform; }

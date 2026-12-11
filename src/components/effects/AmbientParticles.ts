@@ -24,8 +24,8 @@ export function initAmbientParticles(): void {
 
   const isLight = () => document.documentElement.getAttribute('data-theme') === 'light';
   const palette = () => isLight()
-    ? ['67,139,117','119,139,99','164,119,80','71,126,120']
-    : ['66,165,138','89,169,154','117,139,99','195,154,112'];
+    ? ['29,81,72','57,132,119','213,185,130','37,44,41']
+    : ['57,132,119','213,185,130','232,229,217','29,81,72'];
   const count = () => {
     const small = window.innerWidth < 700;
     const coarse = window.matchMedia('(pointer: coarse)').matches;

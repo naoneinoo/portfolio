@@ -30,7 +30,7 @@ export function renderWorkbench(): string {
           </div>
           <div class="terminal-input-row">
             <label class="term-prompt" for="terminalInput">
-              <span class="term-prompt-user">daniel</span><span class="term-prompt-at">@</span><span class="term-prompt-host">portfolio</span><span class="term-prompt-colon">:</span><span class="term-prompt-path">~</span><span class="term-prompt-sign">$</span>
+              <span class="term-prompt-user">alvino</span><span class="term-prompt-at">@</span><span class="term-prompt-host">portfolio</span><span class="term-prompt-colon">:</span><span class="term-prompt-path">~</span><span class="term-prompt-sign">$</span>
             </label>
             <input id="terminalInput" class="terminal-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${tr.workbench.inputAria}" placeholder="${tr.workbench.placeholder}" maxlength="120">
           </div>

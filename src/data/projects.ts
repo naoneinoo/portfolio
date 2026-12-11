@@ -60,4 +60,16 @@ export const projects: Project[] = [
     liveUrl: '',
     note: 'Setup treated like code: versioned, documented, secrets kept out.',
   },
+  {
+    id: 'portfolio',
+    title: 'Portfolio',
+    description: 'This personal Developer Hub portfolio — built to document my learning journey and projects.',
+    category: 'Portfolio / Web',
+    year: '2026',
+    status: 'Live',
+    technologies: ['Vite', 'TypeScript', 'Tailwind CSS'],
+    repoUrl: 'https://github.com/naoneinoo/portfolio',
+    liveUrl: 'https://naoneinoo.github.io/portfolio/',
+    note: 'The site you are viewing now.',
+  },
 ];

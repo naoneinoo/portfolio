@@ -97,12 +97,12 @@ function syncStaticText(): void {
   const page = getPage();
   const titles: Record<string, string> = {
     home: tr.meta.title,
-    about: `${tr.nav.about} — Daniel Stanley`,
-    projects: `${tr.nav.projects} — Daniel Stanley`,
-    skills: `${tr.nav.skills} — Daniel Stanley`,
-    journey: `${tr.nav.journey} — Daniel Stanley`,
-    workbench: `${tr.nav.workbench} — Daniel Stanley`,
-    contact: `${tr.nav.contact} — Daniel Stanley`,
+    about: `${tr.nav.about} — Alvino Haviz Abqori`,
+    projects: `${tr.nav.projects} — Alvino Haviz Abqori`,
+    skills: `${tr.nav.skills} — Alvino Haviz Abqori`,
+    journey: `${tr.nav.journey} — Alvino Haviz Abqori`,
+    workbench: `${tr.nav.workbench} — Alvino Haviz Abqori`,
+    contact: `${tr.nav.contact} — Alvino Haviz Abqori`,
   };
   document.title = titles[page] || tr.meta.title;
   const desc = document.querySelector('meta[name="description"]');
