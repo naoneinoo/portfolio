@@ -407,22 +407,22 @@ body.cursor-hidden .cursor-ring { opacity: 0; }
   100% { opacity: 1; transform: translateY(0); }
 }
 /* staged reveal after color morph */
-html.is-page-entering .page-shell > section:nth-child(1) { animation: sectionEnter 1200ms var(--ease-smooth) 650ms both; }
-html.is-page-entering .page-shell > section:nth-child(2) { animation: sectionEnter 1200ms var(--ease-smooth) 900ms both; }
-html.is-page-entering .page-shell > section:nth-child(3) { animation: sectionEnter 1200ms var(--ease-smooth) 1120ms both; }
-html.is-page-entering .page-shell > section:nth-child(4) { animation: sectionEnter 1200ms var(--ease-smooth) 1300ms both; }
+html.is-page-entering .page-shell > section:nth-child(1) { animation: sectionEnter 1400ms var(--ease-smooth) 1200ms both; }
+html.is-page-entering .page-shell > section:nth-child(2) { animation: sectionEnter 1400ms var(--ease-smooth) 1600ms both; }
+html.is-page-entering .page-shell > section:nth-child(3) { animation: sectionEnter 1400ms var(--ease-smooth) 1950ms both; }
+html.is-page-entering .page-shell > section:nth-child(4) { animation: sectionEnter 1400ms var(--ease-smooth) 2250ms both; }
 @keyframes sectionEnter {
   from { opacity: 0; transform: translateY(24px); filter: blur(3px); }
   to { opacity: 1; transform: translateY(0); filter: blur(0px); }
 }
 html.is-page-entering [data-reveal] {
-  transition-delay: calc(var(--reveal-delay, 0ms) + 900ms) !important;
+  transition-delay: calc(var(--reveal-delay, 0ms) + 1600ms) !important;
 }
 html.is-page-entering .hero.hero-animate [data-hero-reveal] {
-  transition-delay: calc(var(--hero-delay, 0ms) + 750ms) !important;
+  transition-delay: calc(var(--hero-delay, 0ms) + 1300ms) !important;
 }
 html.is-page-entering .hero.hero-animate .hero-line-reveal-inner {
-  transition-delay: calc(var(--line-delay, 0ms) + 700ms) !important;
+  transition-delay: calc(var(--line-delay, 0ms) + 1100ms) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

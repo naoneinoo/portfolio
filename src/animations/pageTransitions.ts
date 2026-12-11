@@ -99,12 +99,12 @@ export function initPageTransitions(): void {
     // Morph: solid color -> page atmosphere -> reveal
     const tl = [
       { t: 0, solid: 1, morph: 0 },
-      { t: 0.18, solid: 1, morph: 0.15 }, // hold solid
-      { t: 0.45, solid: 0.65, morph: 0.75 }, // morph
-      { t: 0.75, solid: 0.15, morph: 1 },
+      { t: 0.28, solid: 1, morph: 0.10 }, // hold solid longer
+      { t: 0.55, solid: 0.72, morph: 0.65 }, // morph slowly
+      { t: 0.82, solid: 0.18, morph: 1 },
       { t: 1, solid: 0, morph: 0 }
     ];
-    const dur = reduced() ? 80 : 1700;
+    const dur = reduced() ? 80 : 2800;
     const start = performance.now();
     const ease = (p: number) => 1 - Math.pow(1 - p, 3);
     const step = (now: number) => {
@@ -125,7 +125,7 @@ export function initPageTransitions(): void {
     };
     requestAnimationFrame(step);
 
-    window.setTimeout(() => document.documentElement.classList.remove('is-page-entering'), reduced() ? 50 : 2400);
+    window.setTimeout(() => document.documentElement.classList.remove('is-page-entering'), reduced() ? 50 : 4200);
   };
 
   document.documentElement.classList.add('page-enter-ready');
@@ -198,7 +198,7 @@ export function initPageTransitions(): void {
       { transform: `translate3d(${moveX * 0.6}px, ${moveY * 0.6}px, 0) scale(${targetScale * 0.58})`, opacity: 1, filter: 'blur(0.2px)', offset: 0.58 },
       { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale})`, opacity: 1, filter: 'blur(0px)', offset: 0.82 },
       { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale * 1.02})`, opacity: 1, filter: 'blur(0px)' }
-    ], { duration: 1500, easing: 'cubic-bezier(0.65, 0, 0.2, 1)', fill: 'forwards' });
+    ], { duration: 2400, easing: 'cubic-bezier(0.65, 0, 0.2, 1)', fill: 'forwards' });
 
     // Letter color shifts toward destination solid color
     letterEl.animate([
@@ -206,7 +206,7 @@ export function initPageTransitions(): void {
       { color: color, opacity: 1, offset: 0.35 },
       { color: dest.glow, opacity: 1, offset: 0.7 },
       { color: dest.solid, opacity: 1 }
-    ], { duration: 1500, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    ], { duration: 2400, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
 
     // 2) Solid color takes over fully (covers everything) and holds
     solid.animate([
@@ -214,19 +214,19 @@ export function initPageTransitions(): void {
       { opacity: 0, offset: 0.55 },
       { opacity: 1, offset: 0.78 },
       { opacity: 1 }
-    ], { duration: 1750, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    ], { duration: 2800, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
 
     // Hide letter once solid has fully covered
     wrap.animate([
       { opacity: 1 },
       { opacity: 1, offset: 0.8 },
       { opacity: 0 }
-    ], { duration: 1700, easing: 'ease', fill: 'forwards' });
+    ], { duration: 2600, easing: 'ease', fill: 'forwards' });
 
     // Store destination color for the incoming page to morph from
     sessionStorage.setItem('pt-color', dest.solid);
 
     // Navigate after full solid hold
-    window.setTimeout(() => { window.location.href = url.href; }, 1700);
+    window.setTimeout(() => { window.location.href = url.href; }, 2700);
   }, { capture: true });
 }
