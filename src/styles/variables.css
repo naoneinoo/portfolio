@@ -83,7 +83,7 @@
   --terminal-error: #E53935;
 
   /* Typography */
-  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-display: "Syne", "Space Grotesk", system-ui, -apple-system, sans-serif;
   --font-sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
