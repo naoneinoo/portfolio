@@ -362,15 +362,23 @@ body.cursor-hidden .cursor-ring { opacity: 0; }
   visibility: visible;
   pointer-events: none;
 }
-.typo-transition__bg {
+.typo-transition__solid {
+  position: absolute;
+  inset: 0;
+  background: #176B50;
+  opacity: 0;
+  will-change: opacity;
+}
+.typo-transition__morph {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 60% 45% at 30% 25%, rgba(66,165,138,0.20), transparent 70%),
-    radial-gradient(ellipse 40% 35% at 75% 70%, rgba(195,154,112,0.10), transparent 70%),
-    radial-gradient(ellipse 35% 30% at 60% 30%, rgba(89,169,154,0.12), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 25% 25%, rgba(66,165,138,0.22), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 75% 70%, rgba(195,154,112,0.12), transparent 70%),
+    radial-gradient(ellipse 35% 30% at 60% 30%, rgba(89,169,154,0.14), transparent 65%),
     linear-gradient(180deg, var(--bg-secondary), var(--bg-primary));
   opacity: 0;
+  will-change: opacity;
 }
 .typo-transition__letter-wrap {
   position: absolute;
@@ -379,7 +387,7 @@ body.cursor-hidden .cursor-ring { opacity: 0; }
   justify-content: flex-start;
   transform-origin: center center;
   opacity: 0;
-  will-change: transform, opacity;
+  will-change: transform, opacity, filter;
   overflow: visible;
 }
 .typo-transition__letter {
@@ -387,45 +395,37 @@ body.cursor-hidden .cursor-ring { opacity: 0; }
   font-family: var(--font-display);
   line-height: 0.82;
   color: var(--color-text);
-  /* The letter becomes the portal: its huge form takes over */
-  text-shadow: 0 0 0 transparent;
   -webkit-text-fill-color: currentColor;
   transform: translateZ(0);
-}
-.typo-transition__wash {
-  position: absolute;
-  inset: 0;
+  user-select: none;
 }
 
-.page-shell {
-  animation: pageEnter 1200ms var(--ease-smooth) both;
-}
+.page-shell { animation: pageEnter 1400ms var(--ease-smooth) both; }
 @keyframes pageEnter {
   0% { opacity: 0; }
-  30% { opacity: 0; transform: translateY(6px); }
+  35% { opacity: 0; transform: translateY(8px); }
   100% { opacity: 1; transform: translateY(0); }
 }
-/* staged entrance: keep content hidden a bit longer while portal/backdrop reveals */
-html.is-page-entering .page-shell > section:nth-child(1) { animation: sectionEnter 1100ms var(--ease-smooth) 420ms both; }
-html.is-page-entering .page-shell > section:nth-child(2) { animation: sectionEnter 1100ms var(--ease-smooth) 620ms both; }
-html.is-page-entering .page-shell > section:nth-child(3) { animation: sectionEnter 1100ms var(--ease-smooth) 780ms both; }
-html.is-page-entering .page-shell > section:nth-child(4) { animation: sectionEnter 1100ms var(--ease-smooth) 920ms both; }
+/* staged reveal after color morph */
+html.is-page-entering .page-shell > section:nth-child(1) { animation: sectionEnter 1200ms var(--ease-smooth) 650ms both; }
+html.is-page-entering .page-shell > section:nth-child(2) { animation: sectionEnter 1200ms var(--ease-smooth) 900ms both; }
+html.is-page-entering .page-shell > section:nth-child(3) { animation: sectionEnter 1200ms var(--ease-smooth) 1120ms both; }
+html.is-page-entering .page-shell > section:nth-child(4) { animation: sectionEnter 1200ms var(--ease-smooth) 1300ms both; }
 @keyframes sectionEnter {
-  from { opacity: 0; transform: translateY(22px); filter: blur(2px); }
+  from { opacity: 0; transform: translateY(24px); filter: blur(3px); }
   to { opacity: 1; transform: translateY(0); filter: blur(0px); }
 }
-/* delay reveals during page entrance so they don't pop all at once */
 html.is-page-entering [data-reveal] {
-  transition-delay: calc(var(--reveal-delay, 0ms) + 700ms) !important;
+  transition-delay: calc(var(--reveal-delay, 0ms) + 900ms) !important;
 }
 html.is-page-entering .hero.hero-animate [data-hero-reveal] {
-  transition-delay: calc(var(--hero-delay, 0ms) + 500ms) !important;
+  transition-delay: calc(var(--hero-delay, 0ms) + 750ms) !important;
 }
 html.is-page-entering .hero.hero-animate .hero-line-reveal-inner {
-  transition-delay: calc(var(--line-delay, 0ms) + 450ms) !important;
+  transition-delay: calc(var(--line-delay, 0ms) + 700ms) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .page-shell, .page-shell > section { animation: none !important; }
-  .typo-transition__bg, .typo-transition__letter-wrap { animation: none !important; transition: none !important; }
+  .typo-transition__bg, .typo-transition__letter-wrap, .typo-transition__solid, .typo-transition__morph { animation: none !important; transition: none !important; }
 }

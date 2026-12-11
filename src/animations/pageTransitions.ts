@@ -2,8 +2,28 @@ import { prefersReducedMotion } from '../lib/utils';
 
 function reduced() { return prefersReducedMotion(); }
 
+const PAGE_COLORS: Record<string, { solid: string; glow: string; bg: string }> = {
+  home:      { solid: '#176B50', glow: '#42A58A', bg: '#080B0A' },
+  about:     { solid: '#536B48', glow: '#9BAF88', bg: '#101C16' },
+  projects:  { solid: '#174B3A', glow: '#258568', bg: '#080B0A' },
+  skills:    { solid: '#236B63', glow: '#59A99A', bg: '#0D1614' },
+  journey:   { solid: '#536B48', glow: '#C0CBAA', bg: '#101C16' },
+  workbench: { solid: '#174D49', glow: '#36877A', bg: '#080B0A' },
+  contact:   { solid: '#236B63', glow: '#C39A70', bg: '#0F1915' },
+};
+
+function getPageFromHref(href: string): string {
+  const p = new URL(href, window.location.href).pathname;
+  if (p.endsWith('/about.html') || p.endsWith('/about')) return 'about';
+  if (p.endsWith('/projects.html') || p.endsWith('/projects')) return 'projects';
+  if (p.endsWith('/skills.html') || p.endsWith('/skills')) return 'skills';
+  if (p.endsWith('/journey.html') || p.endsWith('/journey')) return 'journey';
+  if (p.endsWith('/workbench.html') || p.endsWith('/workbench')) return 'workbench';
+  if (p.endsWith('/contact.html') || p.endsWith('/contact')) return 'contact';
+  return 'home';
+}
+
 function pickLetter(): { char: string; rect: DOMRect; font: string; weight: string; color: string } | null {
-  // Prefer the big hero/display heading on current page
   const headings = Array.from(document.querySelectorAll<HTMLElement>('.display, .h2, h1, h2'));
   const heading = headings.find((h) => {
     const r = h.getBoundingClientRect();
@@ -11,7 +31,6 @@ function pickLetter(): { char: string; rect: DOMRect; font: string; weight: stri
   }) || headings[0];
   if (!heading) return null;
 
-  // Find a text node with a meaningful letter
   const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
   let node: Text | null = null;
   while (walker.nextNode()) {
@@ -20,18 +39,14 @@ function pickLetter(): { char: string; rect: DOMRect; font: string; weight: stri
   }
   if (!node) return null;
   const text = node.textContent || '';
-  // pick a strong letter (first alphabetic)
   let idx = 0;
-  for (let i = 0; i < text.length; i++) { if (/[A-Za-zÀ-ÿ]/.test(text[i])) { idx = i; break; } }
+  for (let i = 0; i < text.length; i++) { if (/[A-Za-zÀ-ÿ0-9]/.test(text[i])) { idx = i; break; } }
   const char = text[idx] || text.trim()[0] || 'D';
-
-  // Measure the letter using a range
   const range = document.createRange();
   range.setStart(node, idx);
   range.setEnd(node, Math.min(idx + 1, text.length));
   let rect = range.getBoundingClientRect();
   if (rect.width < 5 || rect.height < 10) rect = heading.getBoundingClientRect();
-
   const cs = getComputedStyle(heading);
   return { char, rect, font: cs.fontFamily, weight: cs.fontWeight, color: cs.color };
 }
@@ -43,52 +58,79 @@ function ensureLayer(): HTMLElement {
   layer.className = 'typo-transition';
   layer.setAttribute('aria-hidden', 'true');
   layer.innerHTML = `
-    <div class="typo-transition__bg"></div>
+    <div class="typo-transition__solid"></div>
+    <div class="typo-transition__morph"></div>
     <div class="typo-transition__letter-wrap">
       <span class="typo-transition__letter"></span>
     </div>
-    <div class="typo-transition__wash"></div>
   `;
   document.body.appendChild(layer);
   return layer;
 }
 
+function pageTheme(): { solid: string; glow: string; bg: string } {
+  const page = document.body.dataset.page || 'home';
+  return PAGE_COLORS[page] || PAGE_COLORS.home;
+}
+
 export function initPageTransitions(): void {
   const layer = ensureLayer();
-  const bg = layer.querySelector<HTMLElement>('.typo-transition__bg')!;
+  const solid = layer.querySelector<HTMLElement>('.typo-transition__solid')!;
+  const morph = layer.querySelector<HTMLElement>('.typo-transition__morph')!;
   const wrap = layer.querySelector<HTMLElement>('.typo-transition__letter-wrap')!;
   const letterEl = layer.querySelector<HTMLElement>('.typo-transition__letter')!;
 
-  // Entrance reveal (new page)
   const runEntrance = () => {
+    const incoming = sessionStorage.getItem('pt-color');
+    const theme = pageTheme();
+    const color = incoming || theme.solid;
+    sessionStorage.removeItem('pt-color');
+
     layer.classList.add('is-entering');
     layer.classList.remove('is-leaving');
-    // show bg then fade it to reveal page content underneath
-    bg.style.opacity = '1';
+    document.documentElement.classList.add('is-page-entering');
+
+    // Start fully covered by solid color
+    solid.style.background = color;
+    solid.style.opacity = '1';
+    morph.style.opacity = '0';
     wrap.style.opacity = '0';
-    requestAnimationFrame(() => {
-      const anim = bg.animate([
-        { opacity: 1 },
-        { opacity: 1, offset: 0.25 },
-        { opacity: 0 }
-      ], { duration: reduced() ? 80 : 1200, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
-      anim.onfinish = () => {
+
+    // Morph: solid color -> page atmosphere -> reveal
+    const tl = [
+      { t: 0, solid: 1, morph: 0 },
+      { t: 0.18, solid: 1, morph: 0.15 }, // hold solid
+      { t: 0.45, solid: 0.65, morph: 0.75 }, // morph
+      { t: 0.75, solid: 0.15, morph: 1 },
+      { t: 1, solid: 0, morph: 0 }
+    ];
+    const dur = reduced() ? 80 : 1700;
+    const start = performance.now();
+    const ease = (p: number) => 1 - Math.pow(1 - p, 3);
+    const step = (now: number) => {
+      const p = Math.min(1, (now - start) / dur);
+      const e = ease(p);
+      // interpolate keyframes
+      let a = tl[0], b = tl[tl.length-1];
+      for (let i=0;i<tl.length-1;i++){ if (e >= tl[i].t && e <= tl[i+1].t){ a=tl[i]; b=tl[i+1]; break; } }
+      const local = (e - a.t) / Math.max(0.0001, (b.t - a.t));
+      solid.style.opacity = String(a.solid + (b.solid-a.solid)*local);
+      morph.style.opacity = String(a.morph + (b.morph-a.morph)*local);
+      if (p < 1) requestAnimationFrame(step);
+      else {
         layer.classList.remove('is-entering');
-        bg.style.opacity = '';
-        wrap.style.opacity = '';
-      };
-    });
+        solid.style.opacity = '0';
+        morph.style.opacity = '0';
+      }
+    };
+    requestAnimationFrame(step);
+
+    window.setTimeout(() => document.documentElement.classList.remove('is-page-entering'), reduced() ? 50 : 2400);
   };
 
-  // mark content for staged reveal
   document.documentElement.classList.add('page-enter-ready');
-  const markEntering = () => {
-    document.documentElement.classList.add('is-page-entering');
-    window.setTimeout(() => document.documentElement.classList.remove('is-page-entering'), reduced() ? 50 : 1600);
-  };
-  markEntering();
   runEntrance();
-  window.addEventListener('pageshow', () => { layer.classList.remove('is-leaving'); markEntering(); runEntrance(); });
+  window.addEventListener('pageshow', () => { layer.classList.remove('is-leaving'); runEntrance(); });
 
   document.addEventListener('click', (e) => {
     if (reduced()) return;
@@ -107,21 +149,22 @@ export function initPageTransitions(): void {
 
     e.preventDefault();
 
+    const destPage = getPageFromHref(url.href);
+    const dest = PAGE_COLORS[destPage] || PAGE_COLORS.home;
     const picked = pickLetter();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
 
-    // Fallback if no letter found
     if (!picked) {
+      sessionStorage.setItem('pt-color', dest.solid);
       layer.classList.add('is-leaving');
-      bg.style.opacity = '1';
+      solid.style.background = dest.solid;
+      solid.animate([{opacity:0},{opacity:1}], {duration:500, fill:'forwards', easing:'ease-in-out'});
       window.setTimeout(() => { window.location.href = url.href; }, 500);
       return;
     }
 
     const { char, rect, font, weight, color } = picked;
-
-    // Position the cloned letter exactly over the original
     letterEl.textContent = char;
     letterEl.style.fontFamily = font;
     letterEl.style.fontWeight = weight;
@@ -135,50 +178,55 @@ export function initPageTransitions(): void {
     wrap.style.height = rect.height + 'px';
     wrap.style.opacity = '1';
     wrap.style.transform = 'translate3d(0,0,0) scale(1)';
-    bg.style.opacity = '0';
+    solid.style.background = dest.solid;
+    solid.style.opacity = '0';
+    morph.style.opacity = '0';
 
     layer.classList.add('is-leaving');
 
-    // Calculate scale needed for the letter to cover the whole viewport
-    // Make it huge: cover diagonal
-    const targetScale = Math.max((vw * 3) / Math.max(rect.width, 1), (vh * 3) / Math.max(rect.height, 1), 18);
+    // Scale letter so it fully covers viewport (100%+)
+    const targetScale = Math.max((vw * 4.5) / Math.max(rect.width, 1), (vh * 4.5) / Math.max(rect.height, 1), 28);
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
     const moveX = (vw / 2 - centerX);
     const moveY = (vh / 2 - centerY);
 
-    // Phase: letter zooms toward camera (scales up from its real position)
-    const letterAnim = wrap.animate([
+    // 1) Letter zooms from real position to fullscreen takeover
+    wrap.animate([
       { transform: 'translate3d(0,0,0) scale(1)', opacity: 1, filter: 'blur(0px)' },
-      { transform: `translate3d(${moveX * 0.18}px, ${moveY * 0.18}px, 0) scale(${targetScale * 0.12})`, opacity: 1, filter: 'blur(0px)', offset: 0.28 },
-      { transform: `translate3d(${moveX * 0.55}px, ${moveY * 0.55}px, 0) scale(${targetScale * 0.55})`, opacity: 1, filter: 'blur(0.2px)', offset: 0.62 },
-      { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale})`, opacity: 1, filter: 'blur(0px)', offset: 0.86 },
-      { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale * 1.04})`, opacity: 1, filter: 'blur(0px)' }
-    ], { duration: 1400, easing: 'cubic-bezier(0.65, 0, 0.2, 1)', fill: 'forwards' });
+      { transform: `translate3d(${moveX * 0.15}px, ${moveY * 0.15}px, 0) scale(${targetScale * 0.10})`, opacity: 1, filter: 'blur(0px)', offset: 0.22 },
+      { transform: `translate3d(${moveX * 0.6}px, ${moveY * 0.6}px, 0) scale(${targetScale * 0.58})`, opacity: 1, filter: 'blur(0.2px)', offset: 0.58 },
+      { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale})`, opacity: 1, filter: 'blur(0px)', offset: 0.82 },
+      { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale * 1.02})`, opacity: 1, filter: 'blur(0px)' }
+    ], { duration: 1500, easing: 'cubic-bezier(0.65, 0, 0.2, 1)', fill: 'forwards' });
 
-    // As letter grows huge, the atmosphere emerges and the letter becomes the portal
-    bg.animate([
-      { opacity: 0 },
-      { opacity: 0, offset: 0.40 },
-      { opacity: 0.9, offset: 0.72 },
-      { opacity: 1 }
-    ], { duration: 1400, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
-
-    // Shift letter toward verdigris atmosphere as it takes over
+    // Letter color shifts toward destination solid color
     letterEl.animate([
-      { color: color, textShadow: '0 0 0 rgba(139,174,155,0)' },
-      { color: color, textShadow: '0 0 0 rgba(139,174,155,0)', offset: 0.4 },
-      { color: '#8BAE9B', textShadow: '0 0 80px rgba(139,174,155,0.25)' }
-    ], { duration: 1400, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
+      { color: color, opacity: 1 },
+      { color: color, opacity: 1, offset: 0.35 },
+      { color: dest.glow, opacity: 1, offset: 0.7 },
+      { color: dest.solid, opacity: 1 }
+    ], { duration: 1500, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
 
-    // Fade the giant letter out once it has taken over (revealing destination atmosphere)
-    letterAnim.onfinish = () => {
-      letterEl.animate([
-        { opacity: 1, filter: 'blur(0px)' },
-        { opacity: 0, filter: 'blur(2px)' }
-      ], { duration: 260, easing: 'ease-out', fill: 'forwards' });
-    };
+    // 2) Solid color takes over fully (covers everything) and holds
+    solid.animate([
+      { opacity: 0 },
+      { opacity: 0, offset: 0.55 },
+      { opacity: 1, offset: 0.78 },
+      { opacity: 1 }
+    ], { duration: 1750, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
 
-    window.setTimeout(() => { window.location.href = url.href; }, 1320);
+    // Hide letter once solid has fully covered
+    wrap.animate([
+      { opacity: 1 },
+      { opacity: 1, offset: 0.8 },
+      { opacity: 0 }
+    ], { duration: 1700, easing: 'ease', fill: 'forwards' });
+
+    // Store destination color for the incoming page to morph from
+    sessionStorage.setItem('pt-color', dest.solid);
+
+    // Navigate after full solid hold
+    window.setTimeout(() => { window.location.href = url.href; }, 1700);
   }, { capture: true });
 }
