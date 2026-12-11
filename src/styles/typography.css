@@ -130,3 +130,67 @@ a.inline-link {
   transition: text-decoration-color var(--duration-fast) var(--ease-standard);
 }
 a.inline-link:hover { text-decoration-color: var(--color-text); }
+
+/* ===== Dimensional / outlined typography system ===== */
+.type-solid {
+  color: var(--color-text);
+  -webkit-text-fill-color: currentColor;
+  -webkit-text-stroke: 0;
+}
+.type-outline-gold {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px #E7B83F;
+  paint-order: stroke fill;
+}
+.type-outline-crimson {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px #E53935;
+  paint-order: stroke fill;
+}
+.type-outline-bone {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px #F2EBDD;
+  paint-order: stroke fill;
+}
+.type-layered {
+  color: #F2EBDD;
+  -webkit-text-fill-color: #F2EBDD;
+  -webkit-text-stroke: 1px #781F2B;
+  text-shadow: 4px 4px 0 #252323, 5px 5px 0 rgba(0,0,0,0.15);
+  paint-order: stroke fill;
+}
+.type-layered-gold {
+  color: #E7B83F;
+  -webkit-text-fill-color: #E7B83F;
+  -webkit-text-stroke: 1px #252323;
+  text-shadow: 4px 4px 0 rgba(120,31,43,0.55);
+  paint-order: stroke fill;
+}
+.type-double-outline {
+  color: #F2EBDD;
+  -webkit-text-fill-color: #F2EBDD;
+  -webkit-text-stroke: 1px #A87916;
+  text-shadow:
+    0 0 0 #A87916,
+    2px 2px 0 #781F2B,
+    4px 4px 0 #252323;
+  paint-order: stroke fill;
+}
+:root[data-theme="light"] .type-layered {
+  color: #252323;
+  -webkit-text-fill-color: #252323;
+  -webkit-text-stroke: 1px #A87916;
+  text-shadow: 3px 3px 0 rgba(120,31,43,0.18);
+}
+:root[data-theme="light"] .type-outline-bone {
+  -webkit-text-stroke-color: #781F2B;
+}
+@media (max-width: 700px) {
+  .type-layered { text-shadow: 2px 2px 0 #252323; -webkit-text-stroke-width: 0.8px; }
+  .type-layered-gold { text-shadow: 2px 2px 0 rgba(120,31,43,0.45); -webkit-text-stroke-width: 0.8px; }
+  .type-double-outline { text-shadow: 2px 2px 0 #252323; -webkit-text-stroke-width: 0.8px; }
+  .type-outline-gold, .type-outline-crimson, .type-outline-bone { -webkit-text-stroke-width: 1px; }
+}
