@@ -78,6 +78,8 @@
 .hero .hero-line-reveal {
   display: block;
   overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
 }
 .hero.hero-animate .hero-line-reveal-inner {
   display: block;
