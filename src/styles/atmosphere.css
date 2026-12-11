@@ -1,0 +1,141 @@
+/* Rich multi-dimensional Obsidian/Forest/Emerald/Jade/Teal/Sage atmosphere */
+
+/* Global layered atmosphere */
+body::before {
+  background:
+    radial-gradient(ellipse 55% 40% at 15% 15%, rgba(66,165,138,0.16), transparent 70%),
+    radial-gradient(ellipse 35% 30% at 78% 20%, rgba(89,169,154,0.10), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 72% 78%, rgba(35,107,99,0.14), transparent 72%),
+    radial-gradient(ellipse 30% 25% at 25% 75%, rgba(117,139,99,0.08), transparent 70%),
+    linear-gradient(180deg, rgba(16,44,35,0.25) 0%, transparent 35%, rgba(23,77,73,0.12) 100%) !important;
+}
+
+/* Page-specific atmospheres */
+body[data-page="home"] main {
+  background:
+    radial-gradient(ellipse 70% 55% at 70% 15%, rgba(23,107,80,0.20), transparent 60%),
+    radial-gradient(ellipse 40% 35% at 20% 70%, rgba(54,135,122,0.12), transparent 65%);
+}
+body[data-page="about"] main {
+  background:
+    radial-gradient(ellipse 55% 45% at 75% 25%, rgba(83,107,72,0.18), transparent 65%),
+    radial-gradient(ellipse 35% 30% at 20% 75%, rgba(155,175,136,0.10), transparent 65%);
+}
+body[data-page="projects"] main {
+  background:
+    radial-gradient(ellipse 60% 45% at 20% 20%, rgba(23,75,58,0.24), transparent 62%),
+    radial-gradient(ellipse 40% 35% at 80% 70%, rgba(36,133,104,0.12), transparent 65%);
+}
+body[data-page="skills"] main {
+  background:
+    radial-gradient(ellipse 55% 40% at 80% 30%, rgba(35,107,99,0.20), transparent 62%),
+    radial-gradient(ellipse 35% 30% at 15% 70%, rgba(89,169,154,0.10), transparent 65%);
+}
+body[data-page="journey"] main {
+  background:
+    radial-gradient(ellipse 50% 50% at 25% 25%, rgba(48,61,45,0.28), transparent 62%),
+    radial-gradient(ellipse 40% 35% at 75% 75%, rgba(117,139,99,0.12), transparent 65%);
+}
+body[data-page="workbench"] main {
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 10%, rgba(23,77,73,0.20), transparent 60%),
+    linear-gradient(180deg, rgba(16,28,22,0.0), rgba(16,28,22,0.25));
+}
+body[data-page="contact"] main {
+  background:
+    radial-gradient(ellipse 55% 45% at 65% 35%, rgba(35,107,99,0.18), transparent 62%),
+    radial-gradient(ellipse 30% 25% at 25% 75%, rgba(195,154,112,0.08), transparent 65%);
+}
+
+/* Section surfaces / depth */
+.hero {
+  background:
+    linear-gradient(180deg, rgba(23,107,80,0.10) 0%, rgba(8,11,10,0.0) 45%, rgba(23,77,73,0.10) 100%);
+}
+.about-card, .skill-group, .home-project, .contact-right, .terminal-frame {
+  background: linear-gradient(180deg, rgba(23,42,32,0.55), rgba(16,28,22,0.35));
+  border-color: rgba(66,165,138,0.16);
+}
+.project-row {
+  background: linear-gradient(90deg, rgba(23,75,58,0.10), transparent 35%);
+  border-top-color: rgba(54,135,122,0.22);
+}
+.project-row:hover {
+  background: linear-gradient(90deg, rgba(23,107,80,0.18), rgba(35,107,99,0.06) 45%, transparent 80%);
+}
+.journey-item {
+  border-bottom-color: rgba(117,139,99,0.20);
+}
+.journey-period .meta { color: var(--sage) !important; }
+
+/* Richer typography color */
+.hero-tagline em, .display em { color: var(--jade-soft); }
+.section-index { color: var(--verdigris-light) !important; }
+.label-line { color: var(--sage-light) !important; }
+.label-line::before { background: linear-gradient(90deg, var(--jade), var(--turquoise-soft)) !important; }
+.project-category { color: var(--jade-light) !important; }
+.hero-kicker-rule { background: linear-gradient(90deg, var(--emerald), var(--turquoise-soft)) !important; }
+.hero-title-dot { color: var(--jade-light) !important; }
+.nav-link.is-active .nav-link-index,
+.nav-link:hover .nav-link-index { color: var(--jade-light) !important; }
+.nav-link.is-active .nav-link-label { color: var(--text-primary); }
+.nav-link::after { background: linear-gradient(90deg, var(--jade), var(--champagne)) !important; }
+
+/* Buttons / accents */
+.btn:hover {
+  border-color: var(--jade-light) !important;
+  box-shadow: 0 0 0 1px rgba(66,165,138,0.12), 0 8px 30px rgba(23,107,80,0.12);
+}
+.scroll-progress { background: linear-gradient(90deg, var(--emerald), var(--turquoise-soft), var(--champagne)) !important; }
+
+/* Terminal richer */
+.terminal-frame {
+  border-color: rgba(54,135,122,0.28);
+  box-shadow: 0 20px 80px rgba(0,0,0,0.25), 0 0 0 1px rgba(66,165,138,0.06);
+}
+.terminal-bar { background: linear-gradient(180deg, #13231D, #101C18) !important; }
+.term-prompt-user { color: var(--jade-light) !important; }
+.term-accent { color: var(--turquoise-soft) !important; }
+
+/* Footer */
+.footer { background: linear-gradient(180deg, rgba(16,28,22,0.0), rgba(23,77,73,0.10)); }
+
+/* Light mode adjustments */
+:root[data-theme="light"] body::before {
+  background:
+    radial-gradient(ellipse 55% 40% at 15% 15%, rgba(67,139,117,0.14), transparent 70%),
+    radial-gradient(ellipse 35% 30% at 78% 20%, rgba(183,201,173,0.28), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 72% 78%, rgba(143,199,181,0.18), transparent 72%),
+    radial-gradient(ellipse 30% 25% at 25% 75%, rgba(216,225,206,0.55), transparent 70%),
+    linear-gradient(180deg, rgba(224,233,223,0.5) 0%, transparent 35%, rgba(183,201,173,0.18) 100%) !important;
+}
+:root[data-theme="light"] .about-card,
+:root[data-theme="light"] .skill-group,
+:root[data-theme="light"] .home-project,
+:root[data-theme="light"] .contact-right,
+:root[data-theme="light"] .terminal-frame {
+  background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(224,233,223,0.45));
+  border-color: rgba(67,139,117,0.18);
+}
+:root[data-theme="light"] .project-row {
+  background: linear-gradient(90deg, rgba(183,201,173,0.18), transparent 35%);
+}
+:root[data-theme="light"] .project-row:hover {
+  background: linear-gradient(90deg, rgba(143,199,181,0.22), rgba(216,225,206,0.18) 45%, transparent 80%);
+}
+:root[data-theme="light"] .terminal-bar { background: linear-gradient(180deg, #EDF2EA, #E6ECE2) !important; }
+:root[data-theme="light"] .hero {
+  background: linear-gradient(180deg, rgba(183,201,173,0.18) 0%, rgba(240,240,232,0.0) 45%, rgba(143,199,181,0.12) 100%);
+}
+:root[data-theme="light"] .label-line { color: #547A65 !important; }
+:root[data-theme="light"] .section-index { color: #477E78 !important; }
+
+@media (max-width: 700px) {
+  body[data-page="home"] main,
+  body[data-page="about"] main,
+  body[data-page="projects"] main,
+  body[data-page="skills"] main,
+  body[data-page="journey"] main,
+  body[data-page="workbench"] main,
+  body[data-page="contact"] main { background-size: auto; }
+}

@@ -23,6 +23,9 @@ export function initAmbientParticles(): void {
   let mouseX = -9999, mouseY = -9999;
 
   const isLight = () => document.documentElement.getAttribute('data-theme') === 'light';
+  const palette = () => isLight()
+    ? ['67,139,117','119,139,99','164,119,80','71,126,120']
+    : ['66,165,138','89,169,154','117,139,99','195,154,112'];
   const count = () => {
     const small = window.innerWidth < 700;
     const coarse = window.matchMedia('(pointer: coarse)').matches;
@@ -59,9 +62,8 @@ export function initAmbientParticles(): void {
 
   const draw = (t: number) => {
     ctx.clearRect(0, 0, w, h);
-    const light = isLight();
-    const color = light ? '84,122,101' : '139,174,155';
-    for (const p of particles) {
+    const colors = palette();
+    for (let i=0;i<particles.length;i++) { const p = particles[i];
       p.x += p.vx;
       p.y += p.vy;
       p.ph += 0.008 * p.tw;
@@ -80,6 +82,7 @@ export function initAmbientParticles(): void {
       if (p.x > w + 10) p.x = -10;
       const alpha = p.a + Math.sin(p.ph) * 0.05;
       ctx.beginPath();
+      const color = colors[i % colors.length];
       ctx.fillStyle = `rgba(${color},${Math.max(0.02, Math.min(0.35, alpha)).toFixed(3)})`;
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fill();
