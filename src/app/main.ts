@@ -18,6 +18,7 @@ import { initHeroMotion } from '../animations/heroMotion';
 import { initParallax } from '../animations/parallax';
 import { initMagnetic } from '../animations/magnetic';
 import { initCustomCursor } from '../components/effects/CustomCursor';
+import { initAmbientParticles } from '../components/effects/AmbientParticles';
 import { initTypewriter, stopTypewriter } from '../components/effects/Typewriter';
 import { initPageTransitions } from '../animations/pageTransitions';
 import { initI18n, onLangChange, initLangToggle, t } from '../i18n';
@@ -84,6 +85,7 @@ initI18n();
 mount();
 initAll();
 safe('customCursor', initCustomCursor); // once
+safe('ambientParticles', initAmbientParticles); // once
 safe('pageTransitions', initPageTransitions); // once
 
 onLangChange(() => {
