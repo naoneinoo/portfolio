@@ -12,13 +12,12 @@ export function initParallax(): void {
     ticking = false;
     const vh = window.innerHeight || 1;
     items.forEach((el) => {
-      const speed = parseFloat(el.dataset.parallax || '0.08') || 0.08;
+      const speed = parseFloat(el.dataset.parallax || '0.06') || 0.06;
       const rect = el.getBoundingClientRect();
-      // Skip if far out of view
-      if (rect.bottom < -100 || rect.top > vh + 100) return;
+      if (rect.bottom < -80 || rect.top > vh + 80) return;
       const center = rect.top + rect.height / 2;
-      const offset = (center - vh / 2) * speed;
-      el.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0)`;
+      const offset = Math.max(-28, Math.min(28, (center - vh / 2) * speed));
+      el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
     });
   };
 

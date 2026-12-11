@@ -5,6 +5,7 @@ export const id = {
   },
   skip: 'Loncat ke konten',
   nav: {
+    home: 'Beranda',
     about: 'Tentang',
     projects: 'Proyek',
     skills: 'Keahlian',

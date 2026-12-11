@@ -2,16 +2,17 @@ import { profile } from '../../data/profile';
 import { githubProfile } from '../../data/socialLinks';
 import { t } from '../../i18n';
 
-export function renderFooter(): string {
+export function renderFooter(_currentPage: string = 'home'): string {
   const tr = t();
   const year = new Date().getFullYear();
   const nav = [
-    { label: tr.nav.about, href: '#about' },
-    { label: tr.nav.projects, href: '#projects' },
-    { label: tr.nav.skills, href: '#skills' },
-    { label: tr.nav.journey, href: '#journey' },
-    { label: tr.nav.workbench, href: '#workbench' },
-    { label: tr.nav.contact, href: '#contact' },
+    { label: tr.nav.home, href: './index.html' },
+    { label: tr.nav.about, href: './about.html' },
+    { label: tr.nav.projects, href: './projects.html' },
+    { label: tr.nav.skills, href: './skills.html' },
+    { label: tr.nav.journey, href: './journey.html' },
+    { label: tr.nav.workbench, href: './workbench.html' },
+    { label: tr.nav.contact, href: './contact.html' },
   ].map((item) => `<li><a class="footer-link" href="${item.href}">${item.label}</a></li>`).join('');
 
   return `

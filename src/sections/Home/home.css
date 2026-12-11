@@ -1,0 +1,71 @@
+.home-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--color-border);
+}
+.home-project {
+  padding: 1.75rem 1.75rem 1.75rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.home-project:nth-child(even) {
+  padding-left: 1.75rem;
+  padding-right: 0;
+  border-left: 1px solid var(--color-border);
+}
+.home-project-top {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.home-project-title {
+  font-family: var(--font-sans);
+  font-size: clamp(1.5rem, 2.6vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  color: var(--color-text);
+  margin-bottom: 0.9rem;
+}
+.home-project-desc {
+  font-size: 0.94rem;
+  line-height: 1.85;
+  color: var(--color-secondary);
+  max-width: 520px;
+}
+.home-preview-cta { margin-top: 2rem; }
+
+.home-links { border-top: 1px solid var(--color-border); }
+.home-link-row {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 220px) minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: padding-left var(--duration-normal) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+.home-link-row:hover { padding-left: 0.5rem; }
+.home-link-label {
+  font-family: var(--font-sans);
+  font-size: clamp(1.1rem, 2vw, 1.6rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.home-link-note { color: var(--color-muted); }
+.home-link-arrow {
+  color: var(--color-muted);
+  transition: transform var(--duration-normal) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+.home-link-row:hover .home-link-arrow { transform: translateX(6px); color: var(--color-text); }
+
+@media (max-width: 800px) {
+  .home-projects-grid { grid-template-columns: 1fr; }
+  .home-project:nth-child(even) { padding-left: 0; border-left: 0; }
+  .home-project { padding-right: 0; }
+  .home-link-row { grid-template-columns: 40px minmax(0,1fr) auto; gap: 0.75rem; }
+  .home-link-note { display: none; }
+}

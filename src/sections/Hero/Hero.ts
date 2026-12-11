@@ -42,9 +42,14 @@ export function renderHero(): string {
         <div class="hero-bottom">
           <div class="hero-intro" data-hero-reveal style="--hero-delay:650ms">
             <p class="hero-tagline">${tr.hero.tagline}</p>
+            <p class="hero-typing" aria-label="${tr.hero.role}">
+              <span class="hero-typing-prefix" aria-hidden="true">&gt; </span>
+              <span class="typewriter" id="heroTypewriter" data-typewriter></span>
+              <span class="typewriter-cursor" aria-hidden="true"></span>
+            </p>
             <p class="hero-lead">${tr.hero.intro}</p>
             <div class="hero-actions">
-              <a class="btn" href="#projects" data-magnetic>
+              <a class="btn" href="./projects.html" data-magnetic>
                 <span>${tr.hero.ctaProjects}</span>
                 <span class="btn-arrow" aria-hidden="true">&rarr;</span>
               </a>
@@ -73,7 +78,7 @@ export function renderHero(): string {
       <div class="hero-foot meta" data-hero-reveal style="--hero-delay:1050ms">
         <span>${tr.hero.scroll}</span>
         <span class="hero-foot-line" aria-hidden="true"></span>
-        <span>01 / 06</span>
+        <span>${tr.hero.label}</span>
       </div>
     </div>
   </section>`;

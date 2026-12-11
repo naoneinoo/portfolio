@@ -1,30 +1,34 @@
 import { profile } from '../../data/profile';
 import { t } from '../../i18n';
 
-export function renderNavbar(): string {
+export function renderNavbar(currentPage: string = 'home'): string {
   const tr = t();
   const navItems = [
-    { label: tr.nav.about, href: '#about', index: '01' },
-    { label: tr.nav.projects, href: '#projects', index: '02' },
-    { label: tr.nav.skills, href: '#skills', index: '03' },
-    { label: tr.nav.journey, href: '#journey', index: '04' },
-    { label: tr.nav.workbench, href: '#workbench', index: '05' },
-    { label: tr.nav.contact, href: '#contact', index: '06' },
+    { label: tr.nav.home, href: './index.html', page: 'home', index: '00' },
+    { label: tr.nav.about, href: './about.html', page: 'about', index: '01' },
+    { label: tr.nav.projects, href: './projects.html', page: 'projects', index: '02' },
+    { label: tr.nav.skills, href: './skills.html', page: 'skills', index: '03' },
+    { label: tr.nav.journey, href: './journey.html', page: 'journey', index: '04' },
+    { label: tr.nav.workbench, href: './workbench.html', page: 'workbench', index: '05' },
+    { label: tr.nav.contact, href: './contact.html', page: 'contact', index: '06' },
   ];
 
-  const links = navItems.map((item) => `
+  const links = navItems.map((item) => {
+    const active = item.page === currentPage;
+    return `
     <li>
-      <a class="nav-link" href="${item.href}" data-nav-link>
+      <a class="nav-link${active ? ' is-active' : ''}" href="${item.href}" data-nav-link data-page-link="${item.page}"${active ? ' aria-current="page"' : ''}>
         <span class="nav-link-index">${item.index}</span>
         <span class="nav-link-label">${item.label}</span>
       </a>
-    </li>`).join('');
+    </li>`;
+  }).join('');
 
   return `
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <header class="site-header" id="site-header-bar">
     <div class="nav container">
-      <a class="nav-brand" href="#top" aria-label="${tr.nav.homeAria}">
+      <a class="nav-brand" href="./index.html" data-page-link="home" aria-label="${tr.nav.homeAria}">
         <span class="nav-brand-mark" aria-hidden="true">DS</span>
         <span class="nav-brand-name">${profile.handle}</span>
       </a>
@@ -124,23 +128,26 @@ export function initNavigation(): void {
   // Always sync header state on (re)init
   if (header) header.classList.toggle('is-scrolled', window.scrollY > 24);
 
-  const sectionIds = links.map((a) => a.getAttribute('href')?.replace('#', '')).filter(Boolean) as string[];
-  const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-
-  const setActive = (id: string) => {
-    links.forEach((a) => {
-      const match = a.getAttribute('href') === `#${id}`;
-      a.classList.toggle('is-active', match);
-      if (match) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-    });
-  };
-
-  if ('IntersectionObserver' in window && sections.length) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) setActive((entry.target as HTMLElement).id);
+  // Page-based nav: active state is rendered server-side in markup.
+  // Only run section observer for hash links (legacy/same-page).
+  const hashLinks = links.filter((a) => (a.getAttribute('href') || '').startsWith('#'));
+  if (hashLinks.length > 0) {
+    const sectionIds = hashLinks.map((a) => a.getAttribute('href')?.replace('#', '')).filter(Boolean) as string[];
+    const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const setActive = (id: string) => {
+      hashLinks.forEach((a) => {
+        const match = a.getAttribute('href') === `#${id}`;
+        a.classList.toggle('is-active', match);
+        if (match) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
       });
-    }, { rootMargin: '-30% 0px -55% 0px', threshold: 0 });
-    sections.forEach((s) => io.observe(s));
+    };
+    if ('IntersectionObserver' in window && sections.length) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive((entry.target as HTMLElement).id);
+        });
+      }, { rootMargin: '-30% 0px -55% 0px', threshold: 0 });
+      sections.forEach((s) => io.observe(s));
+    }
   }
 }

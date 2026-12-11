@@ -9,6 +9,7 @@ import { renderSkills } from '../sections/Skills/Skills';
 import { renderJourney } from '../sections/Journey/Journey';
 import { renderWorkbench } from '../sections/Workbench/Workbench';
 import { renderContact } from '../sections/Contact/Contact';
+import { renderHomePreview } from '../sections/Home/HomePreview';
 import { initReveal } from '../animations/reveal';
 import { initScrollProgress } from '../components/effects/ScrollProgress';
 import { initBackToTop } from '../components/ui/BackToTop';
@@ -17,27 +18,40 @@ import { initHeroMotion } from '../animations/heroMotion';
 import { initParallax } from '../animations/parallax';
 import { initMagnetic } from '../animations/magnetic';
 import { initCustomCursor } from '../components/effects/CustomCursor';
+import { initTypewriter, stopTypewriter } from '../components/effects/Typewriter';
+import { initPageTransitions } from '../animations/pageTransitions';
 import { initI18n, onLangChange, initLangToggle, t } from '../i18n';
 import { initTheme } from '../theme';
+
+function getPage(): string {
+  return document.body.dataset.page || 'home';
+}
+
+function renderPage(page: string): string {
+  switch (page) {
+    case 'about': return renderAbout();
+    case 'projects': return renderProjects();
+    case 'skills': return renderSkills();
+    case 'journey': return renderJourney();
+    case 'workbench': return renderWorkbench();
+    case 'contact': return renderContact();
+    case 'home':
+    default:
+      return [renderHero(), renderHomePreview()].join('\n');
+  }
+}
 
 function mount(): void {
   const header = document.getElementById('site-header');
   const app = document.getElementById('app');
   const footer = document.getElementById('site-footer');
+  const page = getPage();
 
-  if (header) header.innerHTML = renderNavbar();
+  if (header) header.innerHTML = renderNavbar(page);
   if (app) {
-    app.innerHTML = [
-      renderHero(),
-      renderAbout(),
-      renderProjects(),
-      renderSkills(),
-      renderJourney(),
-      renderWorkbench(),
-      renderContact(),
-    ].join('\n');
+    app.innerHTML = `<div class="page-shell page-shell--${page}" data-page-shell>${renderPage(page)}</div>`;
   }
-  if (footer) footer.innerHTML = renderFooter();
+  if (footer) footer.innerHTML = renderFooter(page);
 }
 
 function safe(name: string, fn: () => void): void {
@@ -55,13 +69,14 @@ function initAll(): void {
   safe('terminal', initTerminal);
   safe('parallax', initParallax);
   safe('magnetic', initMagnetic);
+  safe('typewriter', initTypewriter);
 }
 
 function rerenderForLang(): void {
   const y = window.scrollY;
+  stopTypewriter();
   mount();
   initAll();
-  // restore scroll position to avoid jump
   window.scrollTo({ top: y, behavior: 'auto' });
 }
 
@@ -69,6 +84,7 @@ initI18n();
 mount();
 initAll();
 safe('customCursor', initCustomCursor); // once
+safe('pageTransitions', initPageTransitions); // once
 
 onLangChange(() => {
   rerenderForLang();
@@ -76,7 +92,17 @@ onLangChange(() => {
 
 function syncStaticText(): void {
   const tr = t();
-  document.title = tr.meta.title;
+  const page = getPage();
+  const titles: Record<string, string> = {
+    home: tr.meta.title,
+    about: `${tr.nav.about} — Daniel Stanley`,
+    projects: `${tr.nav.projects} — Daniel Stanley`,
+    skills: `${tr.nav.skills} — Daniel Stanley`,
+    journey: `${tr.nav.journey} — Daniel Stanley`,
+    workbench: `${tr.nav.workbench} — Daniel Stanley`,
+    contact: `${tr.nav.contact} — Daniel Stanley`,
+  };
+  document.title = titles[page] || tr.meta.title;
   const desc = document.querySelector('meta[name="description"]');
   if (desc) desc.setAttribute('content', tr.meta.description);
   const skip = document.querySelector('.skip-link');

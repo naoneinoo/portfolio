@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('portfolio-theme');
+        if (t !== 'light' && t !== 'dark') t = 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'light' ? '#f1efe8' : '#080808');
+      } catch (e) {}
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Journey — Daniel Stanley</title>
+  <meta name="description" content="Learning journey and development milestones of Daniel Stanley (naoneinoo).">
+  <meta name="theme-color" content="#080808">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:title" content="Journey — Daniel Stanley">
+  <meta property="og:description" content="Learning journey and development milestones of Daniel Stanley (naoneinoo).">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://naoneinoo.github.io/portfolio/journey.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Journey — Daniel Stanley">
+  <meta name="twitter:description" content="Learning journey and development milestones of Daniel Stanley (naoneinoo).">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body data-page="journey">
+  <a class="skip-link" href="#main">Loncat ke konten</a>
+  <div id="site-header"></div>
+  <main id="main">
+    <div id="app">
+      <noscript>
+        <p class="noscript">This portfolio needs JavaScript to render its sections. Please enable JavaScript.</p>
+      </noscript>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script type="module" src="/src/app/main.ts"></script>
+</body>
+</html>

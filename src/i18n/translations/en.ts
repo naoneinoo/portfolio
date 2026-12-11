@@ -5,6 +5,7 @@ export const en = {
   },
   skip: 'Skip to content',
   nav: {
+    home: 'Home',
     about: 'About',
     projects: 'Projects',
     skills: 'Skills',

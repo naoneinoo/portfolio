@@ -12,6 +12,10 @@
   --color-border-strong: #3a3a3a;
   --color-accent: #e8e5de;
   --color-accent-dim: rgba(232, 229, 222, 0.12);
+  --color-gold: #C6A15B;
+  --color-gold-soft: #D8BD83;
+  --color-gold-deep: #8D713D;
+  --color-gold-muted: rgba(198, 161, 91, 0.18);
   --color-bg-rgb: 8, 8, 8;
   --color-text-rgb: 242, 240, 234;
   --grain-opacity: 0.035;
@@ -85,6 +89,10 @@
   --color-border-strong: #b8b5aa;
   --color-accent: #24241f;
   --color-accent-dim: rgba(36, 36, 31, 0.08);
+  --color-gold: #8D713D;
+  --color-gold-soft: #C6A15B;
+  --color-gold-deep: #6F572F;
+  --color-gold-muted: rgba(141, 113, 61, 0.14);
   --color-bg-rgb: 241, 239, 232;
   --color-text-rgb: 23, 23, 20;
   --grain-opacity: 0.03;

@@ -114,7 +114,7 @@
 .nav-link:hover::after, .nav-link.is-active::after { transform: scaleX(1); }
 .nav-menu-meta { display: none; }
 
-@media (max-width: 900px) {
+@media (max-width: 1120px) {
   .nav-toggle { display: inline-flex; }
   .nav-menu {
     position: absolute;

@@ -12,7 +12,10 @@ export function initReveal(): void {
   const io = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
-        (entry.target as HTMLElement).classList.add('is-visible');
+        const el = entry.target as HTMLElement;
+        el.classList.add('is-visible');
+        // release will-change after transition
+        window.setTimeout(() => { el.style.willChange = 'auto'; }, 800);
         io.unobserve(entry.target);
       }
     });
