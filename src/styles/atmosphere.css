@@ -443,6 +443,81 @@ body::before {
   .journey-item { padding-left: 2.2rem; grid-template-columns: minmax(0,1fr) auto; }
 }
 
+/* ===== Contrast-based outline per section (bg -> outline) ===== */
+.hero { --outline-contrast: #E7B83F; } /* Soft Black -> Gold */
+.about.section { --outline-contrast: #781F2B; } /* Bone White -> Burgundy */
+.skills.section { --outline-contrast: #E7B83F; } /* Soft Black -> Gold */
+.projects.section { --outline-contrast: #781F2B; } /* Bone White -> Burgundy */
+.journey.section { --outline-contrast: #F2EBDD; } /* Warm Charcoal -> Bone */
+.workbench.section { --outline-contrast: #E7B83F; } /* Soft Black -> Gold */
+.contact.section { --outline-contrast: #E7B83F; } /* Deep Burgundy -> Gold */
+.home-preview.section { --outline-contrast: #E7B83F; } /* Soft Black -> Gold */
+.home-explore.section { --outline-contrast: #781F2B; } /* Bone White -> Burgundy */
+
+:root[data-theme="light"] .hero { --outline-contrast: #781F2B; } /* Bone White -> Burgundy */
+:root[data-theme="light"] .about.section { --outline-contrast: #E7B83F; } /* Soft Black -> Gold */
+:root[data-theme="light"] .skills.section { --outline-contrast: #F2EBDD; } /* Warm Charcoal -> Bone */
+:root[data-theme="light"] .projects.section { --outline-contrast: #781F2B; } /* Bone White -> Burgundy */
+:root[data-theme="light"] .journey.section { --outline-contrast: #E7B83F; } /* Soft Black -> Gold */
+:root[data-theme="light"] .workbench.section { --outline-contrast: #781F2B; } /* Bone White -> Burgundy */
+:root[data-theme="light"] .contact.section { --outline-contrast: #E7B83F; } /* Deep Burgundy -> Gold */
+:root[data-theme="light"] .home-preview.section { --outline-contrast: #E7B83F; } /* Soft Black -> Gold */
+:root[data-theme="light"] .home-explore.section { --outline-contrast: #781F2B; } /* Bone White -> Burgundy */
+
+/* Apply contrast outline to focal typography */
+.hero-title-line--indent.text-outline {
+  -webkit-text-stroke: 1.6px var(--outline-contrast, #E7B83F) !important;
+  text-shadow: none;
+}
+.h2 .about-heading-muted,
+.h2 .projects-heading-muted,
+.h2 .skills-heading-muted,
+.h2 .journey-heading-muted,
+.h2 .workbench-heading-muted,
+.h2 .contact-heading-muted {
+  -webkit-text-stroke: 1.2px var(--outline-contrast, #E7B83F) !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* Decorative outlined numbers (selected, not all small text) */
+.project-row-index .meta {
+  font-size: clamp(1.1rem, 2vw, 1.6rem);
+  font-weight: 700;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px var(--outline-contrast, #781F2B);
+  line-height: 1;
+}
+.journey-index.meta {
+  font-size: 1rem;
+  font-weight: 700;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px var(--outline-contrast, #F2EBDD);
+}
+.home-project-top .meta {
+  font-size: 1rem;
+  font-weight: 700;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px var(--outline-contrast, #E7B83F);
+}
+
+/* Keep hero solid+outlined mix */
+.hero-title-line:not(.hero-title-line--indent) {
+  color: #F2EBDD;
+  -webkit-text-fill-color: #F2EBDD;
+  -webkit-text-stroke: 0;
+  text-shadow: 4px 4px 0 rgba(120,31,43,0.35);
+}
+:root[data-theme="light"] .hero-title-line:not(.hero-title-line--indent) {
+  color: #252323;
+  -webkit-text-fill-color: #252323;
+  -webkit-text-stroke: 0;
+  text-shadow: 3px 3px 0 rgba(120,31,43,0.12);
+}
+
 /* ===== Dimensional design utilities (selective) ===== */
 .panel-3d {
   position: relative;
