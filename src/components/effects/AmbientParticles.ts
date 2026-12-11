@@ -60,7 +60,7 @@ export function initAmbientParticles(): void {
   const draw = (t: number) => {
     ctx.clearRect(0, 0, w, h);
     const light = isLight();
-    const color = light ? '141,113,61' : '198,161,91';
+    const color = light ? '84,122,101' : '139,174,155';
     for (const p of particles) {
       p.x += p.vx;
       p.y += p.vy;

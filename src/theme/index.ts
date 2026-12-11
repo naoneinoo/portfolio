@@ -13,7 +13,7 @@ export function getStoredTheme(): Theme {
 export function applyTheme(theme: Theme): void {
   document.documentElement.setAttribute('data-theme', theme);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'light' ? '#f1efe8' : '#080808');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#F0F0E8' : '#080B0A');
 }
 
 export function setTheme(theme: Theme): void {

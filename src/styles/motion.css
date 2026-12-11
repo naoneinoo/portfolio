@@ -300,7 +300,7 @@ body.cursor-hidden .cursor-ring { opacity: 0; }
 .btn-ghost:hover { color: var(--color-gold-soft); }
 .footer-handle { color: var(--color-gold-deep); }
 .home-link-row:hover .home-link-arrow { color: var(--color-gold); }
-::selection { background: rgba(198,161,91,0.22); }
+::selection { background: var(--selection-bg); color: var(--color-text); }
 
 /* Typewriter */
 .hero-typing {

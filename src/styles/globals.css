@@ -32,9 +32,10 @@ body::before {
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(ellipse 60% 40% at 15% 10%, rgba(var(--color-text-rgb), 0.025), transparent 70%),
-    radial-gradient(ellipse 40% 50% at 85% 80%, rgba(var(--color-text-rgb), 0.018), transparent 70%),
-    linear-gradient(180deg, rgba(var(--color-text-rgb), 0.01) 0%, transparent 40%, rgba(var(--color-text-rgb), 0.015) 100%);
+    radial-gradient(ellipse 55% 38% at 18% 12%, var(--ambient-color), transparent 72%),
+    radial-gradient(ellipse 40% 45% at 82% 78%, rgba(var(--color-text-rgb), 0.02), transparent 72%),
+    radial-gradient(ellipse 30% 25% at 70% 20%, rgba(139,174,155,0.05), transparent 70%),
+    linear-gradient(180deg, rgba(var(--color-text-rgb), 0.01) 0%, transparent 45%, rgba(var(--color-text-rgb), 0.015) 100%);
 }
 
 /* Fine grain */
@@ -78,7 +79,7 @@ main, #site-footer { position: relative; z-index: var(--z-base); }
 }
 
 :focus-visible {
-  outline: 1px solid var(--color-accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 :focus:not(:focus-visible) { outline: none; }
