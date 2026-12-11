@@ -154,7 +154,7 @@
   .hero-inner { min-height: auto; gap: 1.5rem; }
   .hero-top { flex-direction: column; gap: 0.5rem; }
   .hero-top-right { text-align: left; max-width: none; }
-  .hero-title-line--indent { padding-left: 0; }
+  .hero-title-line--indent { padding-left: 0; margin-left: 0; }
   .hero-aside { grid-template-columns: 1fr; }
 }
 
@@ -209,7 +209,7 @@
 
 @media (max-width: 700px) {
   .hero-ambient-line--v { right: 1.25rem; top: 14%; bottom: 20%; }
-  .hero-ambient-orb { width: 220px; height: 220px; right: -20px; top: 18%; }
+  .hero-ambient-orb { width: min(220px, 55vw); height: min(220px, 55vw); right: 0; top: 18%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-ambient-line--v, .hero-ambient-line--h, .hero-ambient-orb { animation: none !important; }

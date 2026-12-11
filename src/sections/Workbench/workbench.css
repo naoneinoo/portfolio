@@ -84,8 +84,8 @@
   background: var(--terminal-foot);
   color: var(--color-muted);
   overflow-x: auto;
-  white-space: nowrap;
 }
+.terminal-foot span { white-space: normal; overflow-wrap: anywhere; }
 
 @media (max-width: 700px) {
   .terminal-body { min-height: 280px; max-height: 380px; padding: 1rem; font-size: 0.74rem; }
