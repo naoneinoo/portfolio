@@ -22,7 +22,7 @@ export function renderContact(): string {
           <p class="contact-lead">${profile.availability}</p>
           <p class="contact-body">The best place to find my work and reach me right now is GitHub. If you want to talk about a project, a learning collaboration, or something I built, start there.</p>
           <div class="contact-actions">
-            <a class="btn" href="${githubProfile}" target="_blank" rel="noopener noreferrer">
+            <a class="btn" href="${githubProfile}" target="_blank" rel="noopener noreferrer" data-magnetic>
               <span>Open GitHub</span>
               <span class="btn-arrow" aria-hidden="true">&#8599;</span>
             </a>

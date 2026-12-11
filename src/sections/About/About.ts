@@ -17,6 +17,13 @@ export function renderAbout(): string {
 
       <div class="about-layout">
         <div class="about-body" data-reveal>
+          <div class="about-visual" data-reveal="mask" aria-hidden="true">
+            <div class="about-visual-inner">
+              <span class="about-visual-label">DS / 2026</span>
+              <span class="about-visual-big" data-parallax="0.05">BUILD<br>LEARN<br>SECURE</span>
+              <span class="about-visual-line"></span>
+            </div>
+          </div>
           ${paragraphs}
         </div>
 

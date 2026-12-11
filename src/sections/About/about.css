@@ -78,3 +78,56 @@
   .about-detail { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
   .about-detail-value { text-align: left; }
 }
+
+/* Abstract visual (no fake portrait) */
+.about-visual {
+  margin-bottom: 2rem;
+  border: 1px solid var(--color-border);
+  background: linear-gradient(160deg, #121212 0%, #0b0b0b 60%, #141414 100%);
+  min-height: 220px;
+  position: relative;
+  overflow: hidden;
+}
+.about-visual-inner {
+  min-height: 220px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+.about-visual-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.018) 40px),
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.018) 40px);
+  pointer-events: none;
+}
+.about-visual-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  color: var(--color-muted);
+  position: relative;
+}
+.about-visual-big {
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 5vw, 3.8rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  color: rgba(242,240,234,0.08);
+  position: relative;
+  align-self: flex-end;
+  text-align: right;
+}
+.about-visual-line {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  width: 72px;
+  height: 1px;
+  background: rgba(242,240,234,0.28);
+}

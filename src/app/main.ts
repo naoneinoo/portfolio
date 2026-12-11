@@ -13,6 +13,10 @@ import { initReveal } from '../animations/reveal';
 import { initScrollProgress } from '../components/effects/ScrollProgress';
 import { initBackToTop } from '../components/ui/BackToTop';
 import { initTerminal } from '../sections/Workbench/terminal';
+import { initHeroMotion } from '../animations/heroMotion';
+import { initParallax } from '../animations/parallax';
+import { initMagnetic } from '../animations/magnetic';
+import { initCustomCursor } from '../components/effects/CustomCursor';
 
 function mount(): void {
   const header = document.getElementById('site-header');
@@ -39,8 +43,12 @@ function safe(name: string, fn: () => void): void {
 }
 
 mount();
+safe('heroMotion', initHeroMotion);
 safe('navigation', initNavigation);
 safe('reveal', initReveal);
 safe('scrollProgress', initScrollProgress);
 safe('backToTop', initBackToTop);
 safe('terminal', initTerminal);
+safe('parallax', initParallax);
+safe('magnetic', initMagnetic);
+safe('customCursor', initCustomCursor);
