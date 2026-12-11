@@ -1,0 +1,19 @@
+@import "./variables.css";
+@import "./globals.css";
+@import "./typography.css";
+@import "./utilities.css";
+@import "./accessibility.css";
+
+/* Components */
+@import "../components/navigation/navigation.css";
+@import "../components/effects/effects.css";
+
+/* Sections */
+@import "../sections/Hero/hero.css";
+@import "../sections/About/about.css";
+@import "../sections/Projects/projects.css";
+@import "../sections/Skills/skills.css";
+@import "../sections/Journey/journey.css";
+@import "../sections/Workbench/workbench.css";
+@import "../sections/Contact/contact.css";
+@import "../sections/Footer/footer.css";

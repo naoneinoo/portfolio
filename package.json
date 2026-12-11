@@ -1,0 +1,21 @@
+{
+  "name": "daniel-portfolio",
+  "private": true,
+  "description": "Personal portfolio of Daniel Stanley (naoneinoo) — editorial developer portfolio.",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "lucide": "^1.89.0"
+  }
+}

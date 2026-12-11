@@ -1,0 +1,62 @@
+:root {
+  /* Color */
+  --color-bg: #080808;
+  --color-surface: #101010;
+  --color-elevated: #171717;
+  --color-elevated-2: #1d1d1d;
+  --color-text: #f2f0ea;
+  --color-secondary: #a3a3a3;
+  --color-muted: #777777;
+  --color-border: #292929;
+  --color-border-strong: #3a3a3a;
+  --color-accent: #e8e5de;
+  --color-accent-dim: rgba(232, 229, 222, 0.12);
+
+  /* Typography */
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Type scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: clamp(1.25rem, 1.6vw, 1.5rem);
+  --text-xl: clamp(1.5rem, 2.4vw, 2rem);
+  --text-2xl: clamp(2rem, 4vw, 3.25rem);
+  --text-3xl: clamp(2.75rem, 6vw, 5rem);
+  --text-display: clamp(3.5rem, 9.5vw, 8.5rem);
+
+  /* Spacing */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 5rem;
+  --space-4xl: 7rem;
+  --space-section: clamp(5rem, 10vw, 9rem);
+
+  /* Layout */
+  --container-width: 1380px;
+  --container-narrow: 860px;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --radius: 2px;
+  --radius-sm: 2px;
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 180ms;
+  --duration-normal: 320ms;
+  --duration-slow: 700ms;
+
+  /* Layers */
+  --z-base: 1;
+  --z-header: 100;
+  --z-overlay: 200;
+  --z-cursor: 300;
+}
