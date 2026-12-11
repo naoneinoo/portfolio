@@ -709,3 +709,55 @@ body::before {
     text-shadow: none !important;
   }
 }
+
+/* ===== Visual diversity system (section-specific) ===== */
+body { font-family: var(--font-body); }
+p, li, .hero-lead, .contact-body, .about-p, .project-desc, .journey-detail, .home-project-desc, .skill-group-note { font-family: var(--font-body); }
+
+/* About: editorial serif accent */
+.about .about-name {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+.about .about-p:first-of-type {
+  font-family: var(--font-serif);
+  font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+  line-height: 1.75;
+  color: var(--color-text);
+}
+
+/* Skills: technical dashboard feel */
+.skills .section-index, .skills .label-line { font-family: var(--font-mono); }
+.skill-group-title { font-family: var(--font-mono); font-size: 0.95rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.skill-item { font-family: var(--font-sans); }
+
+/* Projects: big expressive titles */
+.project-title { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.03em; }
+.project-row:nth-child(1) .project-title { font-size: clamp(2rem, 4.5vw, 4rem); }
+
+/* Journey: editorial + big numbers */
+.journey-title { font-family: var(--font-serif); font-weight: 400; font-style: italic; }
+.journey-period .meta { font-family: var(--font-mono); letter-spacing: 0.08em; }
+
+/* Contact: big expressive */
+.contact .contact-lead { font-family: var(--font-serif); font-size: clamp(1.6rem, 3vw, 2.8rem); line-height: 1.15; }
+.contact .contact-value, .contact .contact-link { font-family: var(--font-sans); }
+
+/* Terminal keeps mono */
+.terminal-frame, .terminal-frame * { font-family: var(--font-mono); }
+
+/* Hero tagline keeps serif italic */
+.hero-tagline { font-family: var(--font-serif); }
+
+/* Section heading defaults */
+.h2 { font-family: var(--font-sans); font-weight: 600; }
+.about .h2, .journey .h2 { font-family: var(--font-serif); font-weight: 400; }
+.about .h2 .about-heading-muted, .journey .h2 .journey-heading-muted { font-style: italic; }
+
+/* Asymmetry: offset about visual */
+@media (min-width: 981px) {
+  .about-visual { transform: rotate(-1.5deg); transform-origin: center; }
+  .about-card { transform: rotate(0.8deg); }
+}
