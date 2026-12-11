@@ -2,7 +2,7 @@
 
 .terminal-frame {
   border: 1px solid var(--color-border);
-  background: #0c0c0c;
+  background: var(--terminal-bg);
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0,0,0,0.25);
 }
@@ -13,13 +13,13 @@
   gap: 1rem;
   padding: 0.9rem 1rem;
   border-bottom: 1px solid var(--color-border);
-  background: #111111;
+  background: var(--terminal-bar);
 }
 .terminal-dots { display: flex; gap: 7px; }
 .terminal-dots span {
   width: 9px; height: 9px; border-radius: 50%;
-  background: #2a2a2a;
-  border: 1px solid #3a3a3a;
+  background: var(--color-border);
+  border: 1px solid var(--color-border-strong);
 }
 .terminal-bar-title {
   font-family: var(--font-mono);
@@ -44,11 +44,11 @@
 .term-line { white-space: pre-wrap; word-break: break-word; min-height: 1.4em; }
 .term-line--spacer { min-height: 0.9em; }
 .term-line--cmd { margin-top: 0.25rem; }
-.term-dim { color: #7a7a7a; }
-.term-accent { color: #e8e5de; }
-.term-plain { color: #b8b8b2; }
-.term-error { color: #cf9a8f; }
-.term-cmd { color: #f2f0ea; }
+.term-dim { color: var(--terminal-dim); }
+.term-accent { color: var(--color-accent); }
+.term-plain { color: var(--terminal-plain); }
+.term-error { color: var(--terminal-error); }
+.term-cmd { color: var(--color-text); }
 
 .terminal-input-row {
   display: flex;
@@ -57,11 +57,11 @@
   margin-top: 0.25rem;
 }
 .term-prompt { white-space: nowrap; flex-shrink: 0; line-height: 1.75; }
-.term-prompt-user { color: #d8d6ce; }
-.term-prompt-at, .term-prompt-colon { color: #777; }
-.term-prompt-host { color: #b8b8b2; }
-.term-prompt-path { color: #a8a8a2; }
-.term-prompt-sign { color: #777; margin-left: 2px; }
+.term-prompt-user { color: var(--color-text); }
+.term-prompt-at, .term-prompt-colon { color: var(--color-muted); }
+.term-prompt-host { color: var(--terminal-plain); }
+.term-prompt-path { color: var(--color-secondary); }
+.term-prompt-sign { color: var(--color-muted); margin-left: 2px; }
 
 .terminal-input {
   flex: 1;
@@ -69,20 +69,20 @@
   background: transparent;
   border: 0;
   outline: none;
-  color: #f2f0ea;
+  color: var(--color-text);
   font: inherit;
   line-height: 1.75;
   padding: 0;
   margin: 0;
 }
-.terminal-input::placeholder { color: #555; }
+.terminal-input::placeholder { color: var(--color-muted); }
 .terminal-input:focus { outline: none; }
 
 .terminal-foot {
   padding: 0.8rem 1rem;
   border-top: 1px solid var(--color-border);
-  background: #0f0f0f;
-  color: #6e6e6e;
+  background: var(--terminal-foot);
+  color: var(--color-muted);
   overflow-x: auto;
   white-space: nowrap;
 }

@@ -1,7 +1,8 @@
-import { journey } from '../../data/journey';
+import { t } from '../../i18n';
 
 export function renderJourney(): string {
-  const items = journey.map((item, i) => `
+  const tr = t();
+  const items = tr.journey.items.map((item: any, i: number) => `
     <article class="journey-item" data-reveal style="--reveal-delay:${i * 60}ms">
       <div class="journey-period">
         <span class="meta">${item.period}</span>
@@ -17,11 +18,11 @@ export function renderJourney(): string {
   <section class="section journey" id="journey" aria-labelledby="journey-heading">
     <div class="container">
       <div class="section-header" data-reveal>
-        <span class="section-index">04 / JOURNEY</span>
+        <span class="section-index">${tr.journey.index}</span>
         <div>
-          <p class="label label-line">Learning path</p>
-          <h2 class="h2" id="journey-heading" style="margin-top:1rem;">Progress, not<br><span class="journey-heading-muted">performance.</span></h2>
-          <p class="section-desc">A short record of what I've been learning and practicing. No inflated milestones — just the actual direction.</p>
+          <p class="label label-line">${tr.journey.label}</p>
+          <h2 class="h2" id="journey-heading" style="margin-top:1rem;">${tr.journey.headingA}<br><span class="journey-heading-muted">${tr.journey.headingB}</span></h2>
+          <p class="section-desc">${tr.journey.desc}</p>
         </div>
       </div>
 

@@ -1,8 +1,9 @@
-import { skillGroups } from '../../data/skills';
+import { t } from '../../i18n';
 
 export function renderSkills(): string {
-  const groups = skillGroups.map((g, i) => {
-    const items = g.items.map((item) => `<li class="skill-item">${item}</li>`).join('');
+  const tr = t();
+  const groups = tr.skills.groups.map((g: any, i: number) => {
+    const items = g.items.map((item: string) => `<li class="skill-item">${item}</li>`).join('');
     return `
       <div class="skill-group" data-reveal style="--reveal-delay:${i * 80}ms">
         <div class="skill-group-head">
@@ -18,11 +19,11 @@ export function renderSkills(): string {
   <section class="section skills" id="skills" aria-labelledby="skills-heading">
     <div class="container">
       <div class="section-header" data-reveal>
-        <span class="section-index">03 / SKILLS</span>
+        <span class="section-index">${tr.skills.index}</span>
         <div>
-          <p class="label label-line">Tools & learning</p>
-          <h2 class="h2" id="skills-heading" style="margin-top:1rem;">What I use,<br><span class="skills-heading-muted">what I'm learning.</span></h2>
-          <p class="section-desc">A straightforward map of tools I practice with and areas I'm actively exploring. No inflated proficiency claims.</p>
+          <p class="label label-line">${tr.skills.label}</p>
+          <h2 class="h2" id="skills-heading" style="margin-top:1rem;">${tr.skills.headingA}<br><span class="skills-heading-muted">${tr.skills.headingB}</span></h2>
+          <p class="section-desc">${tr.skills.desc}</p>
         </div>
       </div>
 

@@ -3,6 +3,7 @@ import { projects } from '../../data/projects';
 import { skillGroups } from '../../data/skills';
 import { journey } from '../../data/journey';
 import { githubProfile } from '../../data/socialLinks';
+import { t } from '../../i18n';
 
 type Line = { text: string; kind?: 'cmd' | 'dim' | 'accent' | 'error' | 'plain' };
 
@@ -20,39 +21,51 @@ const line = (text: string, kind: Line['kind'] = 'plain'): string => {
 
 const multi = (lines: Line[]): string => lines.map((l) => line(l.text, l.kind)).join('');
 
-const helpText = (): string => multi([
-  { text: 'Available commands:', kind: 'accent' },
-  { text: '  about      Short introduction', kind: 'plain' },
-  { text: '  whoami     Profile identity', kind: 'plain' },
-  { text: '  projects   List projects', kind: 'plain' },
-  { text: '  skills     Skills & learning', kind: 'plain' },
-  { text: '  journey    Learning path', kind: 'plain' },
-  { text: '  contact    Contact information', kind: 'plain' },
-  { text: '  github     Open GitHub profile', kind: 'plain' },
-  { text: '  neofetch   Portfolio system summary', kind: 'plain' },
-  { text: '  date       Current date/time', kind: 'plain' },
-  { text: '  version    Terminal version', kind: 'plain' },
-  { text: '  clear      Clear the screen', kind: 'plain' },
-  { text: '  help       Show this message', kind: 'plain' },
-]);
+const helpText = (): string => {
+  const tr = t();
+  return multi([
+    { text: tr.workbench.helpTitle, kind: 'accent' },
+    { text: `  about      ${tr.workbench.help.about}`, kind: 'plain' },
+    { text: `  whoami     ${tr.workbench.help.whoami}`, kind: 'plain' },
+    { text: `  projects   ${tr.workbench.help.projects}`, kind: 'plain' },
+    { text: `  skills     ${tr.workbench.help.skills}`, kind: 'plain' },
+    { text: `  journey    ${tr.workbench.help.journey}`, kind: 'plain' },
+    { text: `  contact    ${tr.workbench.help.contact}`, kind: 'plain' },
+    { text: `  github     ${tr.workbench.help.github}`, kind: 'plain' },
+    { text: `  neofetch   ${tr.workbench.help.neofetch}`, kind: 'plain' },
+    { text: `  date       ${tr.workbench.help.date}`, kind: 'plain' },
+    { text: `  version    ${tr.workbench.help.version}`, kind: 'plain' },
+    { text: `  clear      ${tr.workbench.help.clear}`, kind: 'plain' },
+    { text: `  help       ${tr.workbench.help.help}`, kind: 'plain' },
+  ]);
+};
 
-const aboutText = (): string => multi([
-  { text: `${profile.name} (${profile.handle})`, kind: 'accent' },
-  { text: profile.role, kind: 'plain' },
-  { text: profile.tagline, kind: 'dim' },
-]);
+const aboutText = (): string => {
+  const tr = t();
+  return multi([
+    { text: `${profile.name} (${profile.handle})`, kind: 'accent' },
+    { text: tr.hero.role, kind: 'plain' },
+    { text: tr.hero.tagline, kind: 'dim' },
+  ]);
+};
 
-const whoamiText = (): string => multi([
-  { text: `${profile.handle}`, kind: 'accent' },
-  { text: `${profile.name} — ${profile.location}`, kind: 'plain' },
-  { text: 'student developer / cybersecurity learner', kind: 'dim' },
-]);
+const whoamiText = (): string => {
+  const tr = t();
+  return multi([
+    { text: `${profile.handle}`, kind: 'accent' },
+    { text: `${profile.name} — ${profile.location}`, kind: 'plain' },
+    { text: tr.hero.role, kind: 'dim' },
+  ]);
+};
 
-const projectsText = (): string => multi([
-  { text: 'Projects:', kind: 'accent' },
-  ...projects.map((p) => ({ text: `  - ${p.title}  [${p.category}]`, kind: 'plain' as const })),
-  { text: '  Tip: open #projects for details and links.', kind: 'dim' },
-]);
+const projectsText = (): string => {
+  const tr = t();
+  return multi([
+    { text: `${tr.nav.projects}:`, kind: 'accent' },
+    ...projects.map((p) => ({ text: `  - ${p.title}  [${p.category}]`, kind: 'plain' as const })),
+    { text: `  Tip: #projects`, kind: 'dim' },
+  ]);
+};
 
 const skillsText = (): string => multi(
   skillGroups.flatMap((g) => [
@@ -61,23 +74,28 @@ const skillsText = (): string => multi(
   ])
 );
 
-const journeyText = (): string => multi([
-  { text: 'Learning journey:', kind: 'accent' },
-  ...journey.map((j) => ({ text: `  [${j.period}] ${j.title}`, kind: 'plain' as const })),
-]);
+const journeyText = (): string => {
+  const tr = t();
+  return multi([
+    { text: `${tr.nav.journey}:`, kind: 'accent' },
+    ...journey.map((j) => ({ text: `  [${j.period}] ${j.title}`, kind: 'plain' as const })),
+  ]);
+};
 
 const contactText = (): string => {
+  const tr = t();
   const lines: Line[] = [
-    { text: 'Contact:', kind: 'accent' },
+    { text: `${tr.nav.contact}:`, kind: 'accent' },
     { text: `  GitHub: ${githubProfile}`, kind: 'plain' },
   ];
   if (profile.email) lines.push({ text: `  Email:  ${profile.email}`, kind: 'plain' });
-  else lines.push({ text: '  Email:  (not public yet)', kind: 'dim' });
-  lines.push({ text: '  See #contact section for links.', kind: 'dim' });
+  else lines.push({ text: `  ${tr.workbench.contactEmail}`, kind: 'dim' });
+  lines.push({ text: `  ${tr.workbench.contactSee}`, kind: 'dim' });
   return multi(lines);
 };
 
 const neofetchText = (): string => {
+  const tr = t();
   const art = [
     '  ____  ____  ',
     ' |  _ \\/ ___| ',
@@ -88,14 +106,14 @@ const neofetchText = (): string => {
   const info = [
     `user:    ${profile.handle}`,
     `name:    ${profile.name}`,
-    `role:    ${profile.role}`,
+    `role:    ${tr.hero.role}`,
     `focus:   linux, web, security`,
     `stack:   python, html/css/js, bash`,
     `lab:     termux / arch / kali`,
     `shell:   portfolio-sh (simulated)`,
-    `status:  learning in public`,
+    `status:  ${tr.hero.status.toLowerCase()}`,
   ];
-  const out: Line[] = [{ text: 'neofetch --portfolio (fictional summary)', kind: 'dim' }];
+  const out: Line[] = [{ text: 'neofetch --portfolio', kind: 'dim' }];
   const max = Math.max(art.length, info.length);
   for (let i = 0; i < max; i++) {
     const left = (art[i] || '').padEnd(16, ' ');
@@ -114,15 +132,15 @@ const COMMANDS: Record<string, () => string> = {
   journey: journeyText,
   contact: contactText,
   github: () => {
-    // Safe: just show the link; actual opening is a user click on the real link in page.
+    const tr = t();
     return multi([
       { text: `GitHub: ${githubProfile}`, kind: 'accent' },
-      { text: 'Open it from the navigation or contact section.', kind: 'dim' },
+      { text: tr.workbench.githubText, kind: 'dim' },
     ]);
   },
   neofetch: neofetchText,
   date: () => multi([{ text: new Date().toString(), kind: 'plain' }]),
-  version: () => multi([{ text: 'portfolio-terminal v1.0.0 (simulated, safe)', kind: 'plain' }]),
+  version: () => multi([{ text: t().workbench.versionText, kind: 'plain' }]),
 };
 
 export function initTerminal(): void {
@@ -130,6 +148,8 @@ export function initTerminal(): void {
   const output = document.getElementById('terminalOutput');
   const body = document.getElementById('terminalBody');
   if (!input || !output || !body) return;
+  if ((input as any).__boundTerminal) return;
+  (input as any).__boundTerminal = true;
 
   const history: string[] = [];
   let historyIndex = -1;
@@ -163,12 +183,12 @@ export function initTerminal(): void {
       return;
     }
 
-    // Helpful suggestion for near-misses
+    const tr = t();
     const names = Object.keys(COMMANDS).concat(['clear', 'help']);
     const hint = names.find((n) => n.startsWith(key.slice(0, 2))) || 'help';
     append(multi([
-      { text: `command not found: ${cmd}`, kind: 'error' },
-      { text: `Try "${hint}" or type "help".`, kind: 'dim' },
+      { text: `${tr.workbench.notFound} ${cmd}`, kind: 'error' },
+      { text: tr.workbench.tryHelp.replace('{hint}', hint), kind: 'dim' },
     ]));
     append('<div class="term-line term-line--spacer"></div>');
   };
@@ -196,7 +216,6 @@ export function initTerminal(): void {
     }
   });
 
-  // Focus input when clicking terminal body (but not when selecting text)
   body.addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
     if (target.closest('a, button, input')) return;

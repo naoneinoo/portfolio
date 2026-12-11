@@ -83,7 +83,7 @@
 .about-visual {
   margin-bottom: 2rem;
   border: 1px solid var(--color-border);
-  background: linear-gradient(160deg, #121212 0%, #0b0b0b 60%, #141414 100%);
+  background: linear-gradient(160deg, var(--color-elevated) 0%, var(--color-surface) 60%, var(--color-elevated-2) 100%);
   min-height: 220px;
   position: relative;
   overflow: hidden;
@@ -101,8 +101,8 @@
   position: absolute;
   inset: 0;
   background:
-    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.018) 40px),
-    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.018) 40px);
+    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(var(--color-text-rgb),0.018) 40px),
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(var(--color-text-rgb),0.018) 40px);
   pointer-events: none;
 }
 .about-visual-label {
@@ -118,7 +118,7 @@
   line-height: 0.95;
   letter-spacing: -0.04em;
   font-weight: 600;
-  color: rgba(242,240,234,0.08);
+  color: rgba(var(--color-text-rgb),0.08);
   position: relative;
   align-self: flex-end;
   text-align: right;
@@ -129,5 +129,5 @@
   bottom: 1.5rem;
   width: 72px;
   height: 1px;
-  background: rgba(242,240,234,0.28);
+  background: rgba(var(--color-text-rgb),0.28);
 }

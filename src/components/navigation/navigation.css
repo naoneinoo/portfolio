@@ -4,7 +4,7 @@
   left: 0;
   width: 100%;
   z-index: var(--z-header);
-  background: rgba(8,8,8,0.72);
+  background: rgba(var(--color-bg-rgb),0.72);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid transparent;
@@ -12,7 +12,7 @@
 }
 .site-header.is-scrolled {
   border-bottom-color: var(--color-border);
-  background: rgba(8,8,8,0.92);
+  background: rgba(var(--color-bg-rgb),0.92);
 }
 .nav {
   min-height: 72px;
@@ -121,7 +121,7 @@
     top: calc(100% + 1px);
     left: 0;
     width: 100%;
-    background: rgba(8,8,8,0.96);
+    background: rgba(var(--color-bg-rgb),0.96);
     border-bottom: 1px solid var(--color-border);
     padding: 1.25rem var(--gutter) 1.75rem;
     display: none;
@@ -142,4 +142,50 @@
     padding-top: 1.25rem;
     border-top: 1px solid var(--color-border);
   }
+}
+
+/* Language / theme controls */
+.nav-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+  margin-right: 1.25rem;
+  position: relative;
+  z-index: 5;
+}
+.nav-control-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 36px;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--color-border);
+  color: var(--color-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: transparent;
+  transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
+}
+.nav-control-btn:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+.nav-control-prefix { color: var(--color-muted); }
+.theme-icon { display: inline-flex; align-items: center; justify-content: center; }
+.theme-icon svg { width: 14px; height: 14px; display: block; }
+.nav-control-text { display: none; }
+
+@media (min-width: 1100px) {
+  .nav-control-text { display: inline; }
+}
+@media (max-width: 900px) {
+  .nav-controls { margin-right: 0.5rem; gap: 0.45rem; }
+  .nav-control-btn { min-height: 38px; padding: 0.35rem 0.6rem; }
+}
+@media (max-width: 420px) {
+  .nav-brand-name { display: none; }
+  .nav-control-btn { padding: 0.35rem 0.5rem; }
 }

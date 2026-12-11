@@ -226,7 +226,7 @@ body::before {
 .cursor-ring {
   width: 34px;
   height: 34px;
-  border: 1px solid rgba(242,240,234,0.45);
+  border: 1px solid rgba(var(--color-text-rgb),0.45);
   border-radius: 50%;
   margin-left: -17px;
   margin-top: -17px;
@@ -237,8 +237,8 @@ body.cursor-ready .cursor-ring { opacity: 1; }
 body.cursor-hover .cursor-ring {
   width: 54px; height: 54px;
   margin-left: -27px; margin-top: -27px;
-  background: rgba(242,240,234,0.06);
-  border-color: rgba(242,240,234,0.7);
+  background: rgba(var(--color-text-rgb),0.06);
+  border-color: rgba(var(--color-text-rgb),0.7);
 }
 body.cursor-hidden .cursor-dot,
 body.cursor-hidden .cursor-ring { opacity: 0; }

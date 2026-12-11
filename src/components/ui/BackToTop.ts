@@ -1,6 +1,8 @@
 export function initBackToTop(): void {
-  const btn = document.getElementById('backToTop');
+  const btn = document.getElementById('backToTop') as HTMLElement | null;
   if (!btn) return;
+  if ((btn as any).__bound) { btn.classList.toggle('is-visible', window.scrollY > 700); return; }
+  (btn as any).__bound = true;
   const toggle = () => {
     btn.classList.toggle('is-visible', window.scrollY > 700);
   };

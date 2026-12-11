@@ -1,29 +1,31 @@
 import { profile } from '../../data/profile';
 import { githubProfile } from '../../data/socialLinks';
+import { t } from '../../i18n';
 
 export function renderContact(): string {
+  const tr = t();
   const emailLine = profile.email
     ? `<a class="contact-link" href="mailto:${profile.email}">${profile.email}</a>`
-    : `<span class="contact-link contact-link--muted">Public email not listed yet</span>`;
+    : `<span class="contact-link contact-link--muted">${tr.contact.emailEmpty}</span>`;
 
   return `
   <section class="section contact" id="contact" aria-labelledby="contact-heading">
     <div class="container">
       <div class="section-header" data-reveal>
-        <span class="section-index">06 / CONTACT</span>
+        <span class="section-index">${tr.contact.index}</span>
         <div>
-          <p class="label label-line">Get in touch</p>
-          <h2 class="h2" id="contact-heading" style="margin-top:1rem;">A small conversation<br><span class="contact-heading-muted">is a good start.</span></h2>
+          <p class="label label-line">${tr.contact.label}</p>
+          <h2 class="h2" id="contact-heading" style="margin-top:1rem;">${tr.contact.headingA}<br><span class="contact-heading-muted">${tr.contact.headingB}</span></h2>
         </div>
       </div>
 
       <div class="contact-layout">
         <div class="contact-left" data-reveal>
-          <p class="contact-lead">${profile.availability}</p>
-          <p class="contact-body">The best place to find my work and reach me right now is GitHub. If you want to talk about a project, a learning collaboration, or something I built, start there.</p>
+          <p class="contact-lead">${tr.contact.lead}</p>
+          <p class="contact-body">${tr.contact.body}</p>
           <div class="contact-actions">
             <a class="btn" href="${githubProfile}" target="_blank" rel="noopener noreferrer" data-magnetic>
-              <span>Open GitHub</span>
+              <span>${tr.contact.cta}</span>
               <span class="btn-arrow" aria-hidden="true">&#8599;</span>
             </a>
           </div>
@@ -31,24 +33,24 @@ export function renderContact(): string {
 
         <div class="contact-right" data-reveal style="--reveal-delay:100ms">
           <div class="contact-row">
-            <span class="meta">Name</span>
+            <span class="meta">${tr.contact.name}</span>
             <span class="contact-value">${profile.name}</span>
           </div>
           <div class="contact-row">
-            <span class="meta">Handle</span>
+            <span class="meta">${tr.contact.handle}</span>
             <span class="contact-value">${profile.handle}</span>
           </div>
           <div class="contact-row">
-            <span class="meta">GitHub</span>
+            <span class="meta">${tr.contact.github}</span>
             <a class="contact-value contact-value-link" href="${githubProfile}" target="_blank" rel="noopener noreferrer">github.com/naoneinoo <span aria-hidden="true">&#8599;</span></a>
           </div>
           <div class="contact-row">
-            <span class="meta">Email</span>
+            <span class="meta">${tr.contact.email}</span>
             ${emailLine}
           </div>
           <div class="contact-row">
-            <span class="meta">Location</span>
-            <span class="contact-value">${profile.location}</span>
+            <span class="meta">${tr.contact.location}</span>
+            <span class="contact-value">${tr.contact.locationValue}</span>
           </div>
         </div>
       </div>

@@ -1,7 +1,17 @@
-import { navItems } from '../../data/navigation';
 import { profile } from '../../data/profile';
+import { t } from '../../i18n';
 
 export function renderNavbar(): string {
+  const tr = t();
+  const navItems = [
+    { label: tr.nav.about, href: '#about', index: '01' },
+    { label: tr.nav.projects, href: '#projects', index: '02' },
+    { label: tr.nav.skills, href: '#skills', index: '03' },
+    { label: tr.nav.journey, href: '#journey', index: '04' },
+    { label: tr.nav.workbench, href: '#workbench', index: '05' },
+    { label: tr.nav.contact, href: '#contact', index: '06' },
+  ];
+
   const links = navItems.map((item) => `
     <li>
       <a class="nav-link" href="${item.href}" data-nav-link>
@@ -14,26 +24,38 @@ export function renderNavbar(): string {
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <header class="site-header" id="site-header-bar">
     <div class="nav container">
-      <a class="nav-brand" href="#top" aria-label="${profile.name} — home">
+      <a class="nav-brand" href="#top" aria-label="${tr.nav.homeAria}">
         <span class="nav-brand-mark" aria-hidden="true">DS</span>
         <span class="nav-brand-name">${profile.handle}</span>
       </a>
 
-      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-controls="navMenu" aria-expanded="false">
-        <span class="nav-toggle-line"></span>
-        <span class="nav-toggle-line"></span>
-      </button>
+      <div class="nav-controls">
+        <button class="nav-control-btn" id="langToggle" type="button" aria-label="${tr.controls.langLabel}" title="Switch language">
+          <span class="nav-control-prefix" aria-hidden="true">/</span>
+          <span class="lang-toggle-label">ID</span>
+        </button>
+        <button class="nav-control-btn" id="themeToggle" type="button" aria-label="${tr.controls.themeDay}" aria-pressed="false" title="Day mode">
+          <span class="theme-icon" aria-hidden="true"></span>
+          <span class="theme-text nav-control-text">DAY</span>
+        </button>
+        <button class="nav-toggle" id="navToggle" aria-label="${tr.nav.menuOpen}" aria-controls="navMenu" aria-expanded="false">
+          <span class="nav-toggle-line"></span>
+          <span class="nav-toggle-line"></span>
+        </button>
+      </div>
 
-      <nav class="nav-menu" id="navMenu" aria-label="Primary navigation">
+      <nav class="nav-menu" id="navMenu" aria-label="${tr.nav.primaryNav}">
         <ul class="nav-list">${links}</ul>
         <div class="nav-menu-meta">
           <span class="meta">${profile.location}</span>
-          <span class="meta">${profile.role}</span>
+          <span class="meta">${tr.hero.role}</span>
         </div>
       </nav>
     </div>
   </header>`;
 }
+
+let navGlobalsBound = false;
 
 export function initNavigation(): void {
   const toggle = document.getElementById('navToggle') as HTMLButtonElement | null;
@@ -44,47 +66,64 @@ export function initNavigation(): void {
 
   const setOpen = (open: boolean) => {
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    const tr = t();
+    toggle.setAttribute('aria-label', open ? tr.nav.menuClose : tr.nav.menuOpen);
     menu.classList.toggle('is-open', open);
     document.body.classList.toggle('nav-open', open);
   };
 
-  toggle.addEventListener('click', () => {
-    const open = toggle.getAttribute('aria-expanded') === 'true';
-    setOpen(!open);
-  });
+  if (!(toggle as any).__boundNav) {
+    (toggle as any).__boundNav = true;
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      setOpen(!open);
+    });
+  }
 
   links.forEach((link) => {
-    link.addEventListener('click', () => {
-      setOpen(false);
+    link.addEventListener('click', () => setOpen(false));
+  });
+
+  if (!navGlobalsBound) {
+    navGlobalsBound = true;
+    document.addEventListener('keydown', (e) => {
+      const tgl = document.getElementById('navToggle') as HTMLButtonElement | null;
+      const mn = document.getElementById('navMenu');
+      if (!tgl || !mn) return;
+      if (e.key === 'Escape' && tgl.getAttribute('aria-expanded') === 'true') {
+        tgl.setAttribute('aria-expanded', 'false');
+        const tr = t();
+        tgl.setAttribute('aria-label', tr.nav.menuOpen);
+        mn.classList.remove('is-open');
+        document.body.classList.remove('nav-open');
+        tgl.focus();
+      }
     });
-  });
 
-  // Close on Escape
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
-      setOpen(false);
-      toggle.focus();
-    }
-  });
+    document.addEventListener('click', (e) => {
+      const tgl = document.getElementById('navToggle') as HTMLButtonElement | null;
+      const mn = document.getElementById('navMenu');
+      if (!tgl || !mn) return;
+      const target = e.target as Node;
+      if (tgl.getAttribute('aria-expanded') === 'true' && !mn.contains(target) && !tgl.contains(target)) {
+        tgl.setAttribute('aria-expanded', 'false');
+        const tr = t();
+        tgl.setAttribute('aria-label', tr.nav.menuOpen);
+        mn.classList.remove('is-open');
+        document.body.classList.remove('nav-open');
+      }
+    });
 
-  // Close when clicking outside on mobile
-  document.addEventListener('click', (e) => {
-    const target = e.target as Node;
-    if (toggle.getAttribute('aria-expanded') === 'true' && !menu.contains(target) && !toggle.contains(target)) {
-      setOpen(false);
-    }
-  });
+    window.addEventListener('scroll', () => {
+      const hdr = document.getElementById('site-header-bar');
+      if (!hdr) return;
+      hdr.classList.toggle('is-scrolled', window.scrollY > 24);
+    }, { passive: true });
+  }
 
-  // Header compact on scroll
-  const onScroll = () => {
-    if (!header) return;
-    header.classList.toggle('is-scrolled', window.scrollY > 24);
-  };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  // Always sync header state on (re)init
+  if (header) header.classList.toggle('is-scrolled', window.scrollY > 24);
 
-  // Active section
   const sectionIds = links.map((a) => a.getAttribute('href')?.replace('#', '')).filter(Boolean) as string[];
   const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
 

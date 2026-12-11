@@ -12,6 +12,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  transition: background-color 450ms ease, color 350ms ease;
 }
 img, picture, video, canvas, svg { display: block; max-width: 100%; }
 input, button, textarea, select { font: inherit; color: inherit; }
@@ -21,9 +22,9 @@ p, h1, h2, h3, h4, h5, h6 { overflow-wrap: break-word; }
 ul, ol { list-style: none; }
 table { border-collapse: collapse; }
 
-::selection { background: rgba(242, 240, 234, 0.18); color: var(--color-text); }
+::selection { background: rgba(var(--color-text-rgb), 0.16); color: var(--color-text); }
 
-/* Subtle background atmosphere: not flat black */
+/* Subtle background atmosphere */
 body::before {
   content: "";
   position: fixed;
@@ -31,9 +32,9 @@ body::before {
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(ellipse 60% 40% at 15% 10%, rgba(255,255,255,0.025), transparent 70%),
-    radial-gradient(ellipse 40% 50% at 85% 80%, rgba(255,255,255,0.018), transparent 70%),
-    linear-gradient(180deg, #0a0a0a 0%, #080808 40%, #0b0b0b 100%);
+    radial-gradient(ellipse 60% 40% at 15% 10%, rgba(var(--color-text-rgb), 0.025), transparent 70%),
+    radial-gradient(ellipse 40% 50% at 85% 80%, rgba(var(--color-text-rgb), 0.018), transparent 70%),
+    linear-gradient(180deg, rgba(var(--color-text-rgb), 0.01) 0%, transparent 40%, rgba(var(--color-text-rgb), 0.015) 100%);
 }
 
 /* Fine grain */
@@ -43,13 +44,14 @@ body::after {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.035;
+  opacity: var(--grain-opacity);
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
 }
 
-#site-header, main, #site-footer { position: relative; z-index: var(--z-base); }
+#site-header { position: relative; z-index: var(--z-header); }
+main, #site-footer { position: relative; z-index: var(--z-base); }
 
 .skip-link {
   position: absolute;
@@ -94,4 +96,13 @@ body::after {
   color: var(--color-secondary);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
+}
+
+/* Theme transition for common surfaces */
+.site-header, .project-row, .journey-item, .skill-group, .about-card, .about-visual,
+.terminal-frame, .terminal-bar, .terminal-body, .terminal-foot, .footer, .btn,
+.nav-menu, .contact-row, .back-to-top, .scroll-progress {
+  transition-property: background-color, color, border-color, box-shadow, opacity, transform;
+  transition-duration: 350ms;
+  transition-timing-function: ease;
 }

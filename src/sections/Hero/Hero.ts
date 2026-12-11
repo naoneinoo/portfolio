@@ -1,10 +1,12 @@
 import { profile } from '../../data/profile';
 import { githubProfile } from '../../data/socialLinks';
+import { t } from '../../i18n';
 
 export function renderHero(): string {
+  const tr = t();
   const year = new Date().getFullYear();
   return `
-  <section class="hero" id="top" aria-label="Introduction">
+  <section class="hero" id="top" aria-label="${tr.nav.homeAria}">
     <div class="hero-ambient" aria-hidden="true">
       <span class="hero-ambient-line hero-ambient-line--v"></span>
       <span class="hero-ambient-line hero-ambient-line--h"></span>
@@ -13,9 +15,9 @@ export function renderHero(): string {
     <div class="hero-inner container">
       <div class="hero-top meta" data-hero-reveal style="--hero-delay:900ms">
         <span class="hero-top-left">
-          <span class="label-line">Portfolio / ${year}</span>
+          <span class="label-line">${tr.hero.label} / ${year}</span>
         </span>
-        <span class="hero-top-right">${profile.role}</span>
+        <span class="hero-top-right">${tr.hero.role}</span>
       </div>
 
       <div class="hero-main">
@@ -39,15 +41,15 @@ export function renderHero(): string {
 
         <div class="hero-bottom">
           <div class="hero-intro" data-hero-reveal style="--hero-delay:650ms">
-            <p class="hero-tagline">${profile.tagline}</p>
-            <p class="hero-lead">${profile.intro[0]}</p>
+            <p class="hero-tagline">${tr.hero.tagline}</p>
+            <p class="hero-lead">${tr.hero.intro}</p>
             <div class="hero-actions">
               <a class="btn" href="#projects" data-magnetic>
-                <span>View projects</span>
+                <span>${tr.hero.ctaProjects}</span>
                 <span class="btn-arrow" aria-hidden="true">&rarr;</span>
               </a>
               <a class="btn btn-ghost" href="${githubProfile}" target="_blank" rel="noopener noreferrer" data-magnetic>
-                <span>GitHub</span>
+                <span>${tr.hero.ctaGithub}</span>
                 <span class="btn-arrow" aria-hidden="true">&#8599;</span>
               </a>
             </div>
@@ -55,21 +57,21 @@ export function renderHero(): string {
 
           <div class="hero-aside" data-hero-reveal style="--hero-delay:800ms">
             <div class="hero-aside-block">
-              <p class="label">Current focus</p>
+              <p class="label">${tr.hero.focusLabel}</p>
               <ul class="hero-focus-list">
-                ${profile.currentFocus.map((item) => `<li>${item}</li>`).join('')}
+                ${tr.hero.focus.map((item) => `<li>${item}</li>`).join('')}
               </ul>
             </div>
             <div class="hero-aside-block">
-              <p class="label">Status</p>
-              <p class="hero-status"><span class="hero-status-dot" aria-hidden="true"></span>${profile.status}</p>
+              <p class="label">${tr.hero.statusLabel}</p>
+              <p class="hero-status"><span class="hero-status-dot" aria-hidden="true"></span>${tr.hero.status}</p>
             </div>
           </div>
         </div>
       </div>
 
       <div class="hero-foot meta" data-hero-reveal style="--hero-delay:1050ms">
-        <span>Scroll</span>
+        <span>${tr.hero.scroll}</span>
         <span class="hero-foot-line" aria-hidden="true"></span>
         <span>01 / 06</span>
       </div>
