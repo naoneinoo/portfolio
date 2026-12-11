@@ -71,7 +71,7 @@ export function initPageTransitions(): void {
         { opacity: 1 },
         { opacity: 1, offset: 0.25 },
         { opacity: 0 }
-      ], { duration: reduced() ? 80 : 850, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+      ], { duration: reduced() ? 80 : 1200, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
       anim.onfinish = () => {
         layer.classList.remove('is-entering');
         bg.style.opacity = '';
@@ -82,8 +82,13 @@ export function initPageTransitions(): void {
 
   // mark content for staged reveal
   document.documentElement.classList.add('page-enter-ready');
+  const markEntering = () => {
+    document.documentElement.classList.add('is-page-entering');
+    window.setTimeout(() => document.documentElement.classList.remove('is-page-entering'), reduced() ? 50 : 1600);
+  };
+  markEntering();
   runEntrance();
-  window.addEventListener('pageshow', () => { layer.classList.remove('is-leaving'); runEntrance(); });
+  window.addEventListener('pageshow', () => { layer.classList.remove('is-leaving'); markEntering(); runEntrance(); });
 
   document.addEventListener('click', (e) => {
     if (reduced()) return;
@@ -145,10 +150,11 @@ export function initPageTransitions(): void {
     // Phase: letter zooms toward camera (scales up from its real position)
     const letterAnim = wrap.animate([
       { transform: 'translate3d(0,0,0) scale(1)', opacity: 1, filter: 'blur(0px)' },
-      { transform: `translate3d(${moveX * 0.25}px, ${moveY * 0.25}px, 0) scale(${targetScale * 0.18})`, opacity: 1, filter: 'blur(0px)', offset: 0.35 },
-      { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale})`, opacity: 1, filter: 'blur(0px)', offset: 0.78 },
-      { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale * 1.05})`, opacity: 1, filter: 'blur(0px)' }
-    ], { duration: 980, easing: 'cubic-bezier(0.76, 0, 0.24, 1)', fill: 'forwards' });
+      { transform: `translate3d(${moveX * 0.18}px, ${moveY * 0.18}px, 0) scale(${targetScale * 0.12})`, opacity: 1, filter: 'blur(0px)', offset: 0.28 },
+      { transform: `translate3d(${moveX * 0.55}px, ${moveY * 0.55}px, 0) scale(${targetScale * 0.55})`, opacity: 1, filter: 'blur(0.2px)', offset: 0.62 },
+      { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale})`, opacity: 1, filter: 'blur(0px)', offset: 0.86 },
+      { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale * 1.04})`, opacity: 1, filter: 'blur(0px)' }
+    ], { duration: 1400, easing: 'cubic-bezier(0.65, 0, 0.2, 1)', fill: 'forwards' });
 
     // As letter grows huge, the atmosphere emerges and the letter becomes the portal
     bg.animate([
@@ -156,14 +162,14 @@ export function initPageTransitions(): void {
       { opacity: 0, offset: 0.40 },
       { opacity: 0.9, offset: 0.72 },
       { opacity: 1 }
-    ], { duration: 980, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    ], { duration: 1400, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
 
     // Shift letter toward verdigris atmosphere as it takes over
     letterEl.animate([
       { color: color, textShadow: '0 0 0 rgba(139,174,155,0)' },
       { color: color, textShadow: '0 0 0 rgba(139,174,155,0)', offset: 0.4 },
       { color: '#8BAE9B', textShadow: '0 0 80px rgba(139,174,155,0.25)' }
-    ], { duration: 980, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    ], { duration: 1400, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
 
     // Fade the giant letter out once it has taken over (revealing destination atmosphere)
     letterAnim.onfinish = () => {
@@ -173,6 +179,6 @@ export function initPageTransitions(): void {
       ], { duration: 260, easing: 'ease-out', fill: 'forwards' });
     };
 
-    window.setTimeout(() => { window.location.href = url.href; }, 980);
+    window.setTimeout(() => { window.location.href = url.href; }, 1320);
   }, { capture: true });
 }
