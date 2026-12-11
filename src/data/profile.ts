@@ -16,6 +16,9 @@ export const profile = {
     'Offensive security concepts (legal labs)',
   ],
   availability: 'Open to learning opportunities and small collaborations.',
+  // Editable motto (replace this with your real personal motto)
+  motto: 'Stay curious. Build with purpose. Protect what matters.',
+  mottoNote: 'Personal motto — editable in src/data/profile.ts',
   email: 'naoneinoo404@gmail.com',
   github: 'https://github.com/naoneinoo',
 } as const;

@@ -10,6 +10,7 @@ import { renderJourney } from '../sections/Journey/Journey';
 import { renderWorkbench } from '../sections/Workbench/Workbench';
 import { renderContact } from '../sections/Contact/Contact';
 import { renderHomePreview } from '../sections/Home/HomePreview';
+import { renderNorthStar } from '../sections/NorthStar/NorthStar';
 import { initReveal } from '../animations/reveal';
 import { initScrollProgress } from '../components/effects/ScrollProgress';
 import { initBackToTop } from '../components/ui/BackToTop';
@@ -39,7 +40,7 @@ function renderPage(page: string): string {
     case 'contact': return renderContact();
     case 'home':
     default:
-      return [renderHero(), renderHomePreview()].join('\n');
+      return [renderHero(), renderNorthStar(), renderHomePreview()].join('\n');
   }
 }
 
