@@ -10,29 +10,31 @@ export function initCinematicIntro(): void {
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-label', 'Intro');
   overlay.innerHTML = `
-    <div class="cinematic-intro__bg">
-      <div class="cinematic-intro__panel cinematic-intro__panel--a"></div>
-      <div class="cinematic-intro__panel cinematic-intro__panel--b"></div>
+    <div class="cinematic-intro__bg" aria-hidden="true">
+      <div class="cinematic-intro__slash cinematic-intro__slash--a"></div>
+      <div class="cinematic-intro__slash cinematic-intro__slash--b"></div>
+      <div class="cinematic-intro__flash"></div>
+      <div class="cinematic-intro__grid"></div>
     </div>
     <div class="cinematic-intro__inner">
       <p class="cinematic-intro__eyebrow">
-        <span class="ci-word" style="--d:0ms">WELCOME</span>
-        <span class="ci-word" style="--d:120ms">TO</span>
-        <span class="ci-word" style="--d:220ms">MY</span>
-        <span class="ci-word" style="--d:340ms">PORTFOLIO</span>
+        <span class="ci-word" style="--d:80ms">WELCOME</span>
+        <span class="ci-word" style="--d:160ms">TO</span>
+        <span class="ci-word" style="--d:240ms">MY</span>
       </p>
-      <div class="cinematic-intro__mark" aria-hidden="true">
-        <span class="cinematic-intro__mark-line cinematic-intro__mark-line--l"></span>
-        <span class="cinematic-intro__monogram">AH</span>
-        <span class="cinematic-intro__mark-line cinematic-intro__mark-line--r"></span>
+      <div class="cinematic-intro__impact">
+        <p class="cinematic-intro__big" aria-label="Portfolio">
+          <span class="cinematic-intro__big-line cinematic-intro__big-line--solid">PORT</span>
+          <span class="cinematic-intro__big-line cinematic-intro__big-line--outline">FOLIO</span>
+        </p>
       </div>
-      <p class="cinematic-intro__name">
-        <span class="cinematic-intro__name-main">ALVINO HAVIZ</span>
-        <span class="cinematic-intro__name-sub">ABQORI</span>
-      </p>
-      <p class="cinematic-intro__role">Aspiring Cybersecurity Specialist</p>
+      <div class="cinematic-intro__meta">
+        <span class="cinematic-intro__rule"></span>
+        <span class="cinematic-intro__monogram">AH</span>
+        <span class="cinematic-intro__meta-text">ALVINO HAVIZ ABQORI / NAONEINOO</span>
+      </div>
     </div>
-    <button class="cinematic-intro__skip" type="button" aria-label="Skip intro">Skip intro</button>
+    <button class="cinematic-intro__skip" type="button" aria-label="Skip intro">SKIP <span aria-hidden="true">↗</span></button>
   `;
   document.body.appendChild(overlay);
   document.documentElement.classList.add('intro-active');
@@ -44,9 +46,9 @@ export function initCinematicIntro(): void {
     window.setTimeout(() => {
       overlay.remove();
       document.documentElement.classList.remove('intro-active');
-    }, 900);
+    }, 1000);
   };
 
   overlay.querySelector('.cinematic-intro__skip')?.addEventListener('click', finish);
-  window.setTimeout(finish, 3200);
+  window.setTimeout(finish, 3400);
 }
