@@ -18,7 +18,7 @@ export const journey: JourneyItem[] = [
   {
     period: 'Pendidikan',
     title: 'SMK Muhammadiyah 1 Sukoharjo',
-    detail: 'Sekolah menengah kejuruan.',
+    detail: 'Sekolah menengah kejuruan — siswa kelas 10 (saat ini).',
   },
   {
     period: '01 — Foundation',
