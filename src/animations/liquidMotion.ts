@@ -67,9 +67,14 @@ function buildDividerSvg(className: string, accent: string): HTMLElement {
           <stop offset="50%" stop-color="${accent}" stop-opacity="0.55" />
           <stop offset="100%" stop-color="${accent}" stop-opacity="0.0" />
         </linearGradient>
+        <linearGradient id="${uid}-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="${accent}" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="${accent}" stop-opacity="0.02" />
+        </linearGradient>
       </defs>
+      <path class="liquid-divider__path liquid-divider__path--back" fill="url(#${uid}-fill)" opacity="0.55"></path>
       <path class="liquid-divider__path liquid-divider__path--main" fill="${accent}"></path>
-      <path class="liquid-divider__path liquid-divider__path--rim" fill="none" stroke="url(#${uid}-g)" stroke-width="1.2" opacity="0.8"></path>
+      <path class="liquid-divider__path liquid-divider__path--rim" fill="none" stroke="url(#${uid}-g)" stroke-width="1.2" opacity="0.85"></path>
     </svg>`;
   return wrap;
 }
@@ -134,7 +139,7 @@ function initSectionDividers(): void {
     { afterSelector: '.journey .journey-group:first-of-type', className: 'liquid-divider--journey-groups', topColor: '#35302E', bottomColor: '#35302E', accent: '#C99B42' },
   ];
 
-  const created: { wrap: HTMLElement; main: SVGPathElement; rim: SVGPathElement; phaseOffset: number; ampScale: number }[] = [];
+  const created: { wrap: HTMLElement; main: SVGPathElement; rim: SVGPathElement; back: SVGPathElement | null; phaseOffset: number; ampScale: number }[] = [];
 
   defs.forEach((def, idx) => {
     const anchor = document.querySelector(def.afterSelector);
@@ -147,9 +152,21 @@ function initSectionDividers(): void {
     anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
     const main = wrap.querySelector<SVGPathElement>('.liquid-divider__path--main')!;
     const rim = wrap.querySelector<SVGPathElement>('.liquid-divider__path--rim')!;
+    const back = wrap.querySelector<SVGPathElement>('.liquid-divider__path--back');
     const ampScale = def.className.includes('header') || def.className.includes('groups') ? 0.45 : 1;
-    created.push({ wrap, main, rim, phaseOffset: idx * 1.1, ampScale });
+    created.push({ wrap, main, rim, back, phaseOffset: idx * 1.1, ampScale });
   });
+
+  // Global footer seam (liquid transition into footer) - inserted before .footer
+  const footer = document.querySelector<HTMLElement>('.footer');
+  if (footer && footer.parentNode && !footer.parentNode.querySelector('.liquid-divider--footer-top')) {
+    const wrap = buildDividerSvg('liquid-divider--footer-top', '#C99B42');
+    footer.parentNode.insertBefore(wrap, footer);
+    const main = wrap.querySelector<SVGPathElement>('.liquid-divider__path--main')!;
+    const rim = wrap.querySelector<SVGPathElement>('.liquid-divider__path--rim')!;
+    const back = wrap.querySelector<SVGPathElement>('.liquid-divider__path--back');
+    created.push({ wrap, main, rim, back, phaseOffset: 7.2, ampScale: 0.7 });
+  }
 
   if (created.length === 0) return;
 
@@ -162,6 +179,7 @@ function initSectionDividers(): void {
       const wobble = (0.55 + 0.08 * Math.sin(t * 0.00018 + idx)) * item.ampScale;
       item.main.setAttribute('d', dividerPath(w, h, phase, wobble));
       item.rim.setAttribute('d', rimPath(w, h, phase, wobble));
+      if (item.back) item.back.setAttribute('d', dividerPath(w, h, phase + 0.55, wobble * 0.82));
       const svg = item.wrap.querySelector('svg');
       if (svg) svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     });
@@ -215,23 +233,36 @@ function createAmbientBlob(def: AmbientDef): HTMLElement {
 
 function initAmbientLiquids(): void {
   const defs: AmbientDef[] = [
-    // Home
-    { sectionSelector: '.hero', className: 'liquid-ambient--hero', colors: ['rgba(231,184,63,0.28)', 'rgba(120,31,43,0.10)'], size: 'lg' },
+    // Home (layered environment: large + supporting depth)
+    { sectionSelector: '.hero', className: 'liquid-ambient--hero', colors: ['rgba(231,184,63,0.30)', 'rgba(120,31,43,0.12)'], size: 'lg' },
+    { sectionSelector: '.hero', className: 'liquid-ambient--hero-b', colors: ['rgba(120,31,43,0.16)', 'rgba(242,235,221,0.04)'], size: 'md' },
     { sectionSelector: '.northstar', className: 'liquid-ambient--northstar', colors: ['rgba(229,57,53,0.18)', 'rgba(231,184,63,0.10)'], size: 'md' },
+    { sectionSelector: '.northstar', className: 'liquid-ambient--northstar-b', colors: ['rgba(201,155,66,0.10)', 'rgba(120,31,43,0.06)'], size: 'sm' },
     { sectionSelector: '.home-preview', className: 'liquid-ambient--home-preview', colors: ['rgba(201,155,66,0.18)', 'rgba(120,31,43,0.08)'], size: 'md' },
-    { sectionSelector: '.home-journey', className: 'liquid-ambient--home-journey', colors: ['rgba(231,184,63,0.14)', 'rgba(201,155,66,0.06)'], size: 'sm' },
+    { sectionSelector: '.home-preview', className: 'liquid-ambient--home-preview-b', colors: ['rgba(231,184,63,0.10)', 'rgba(242,235,221,0.03)'], size: 'sm' },
+    { sectionSelector: '.home-journey', className: 'liquid-ambient--home-journey', colors: ['rgba(231,184,63,0.16)', 'rgba(120,31,43,0.10)'], size: 'md' },
+    { sectionSelector: '.home-journey', className: 'liquid-ambient--home-journey-b', colors: ['rgba(242,235,221,0.05)', 'rgba(201,155,66,0.10)'], size: 'sm' },
+    { sectionSelector: '.home-explore', className: 'liquid-ambient--home-explore', colors: ['rgba(120,31,43,0.08)', 'rgba(231,184,63,0.12)'], size: 'lg' },
     // About
-    { sectionSelector: '.about', className: 'liquid-ambient--about', colors: ['rgba(120,31,43,0.10)', 'rgba(231,184,63,0.14)'], size: 'md' },
+    { sectionSelector: '.about', className: 'liquid-ambient--about', colors: ['rgba(120,31,43,0.12)', 'rgba(231,184,63,0.14)'], size: 'lg' },
     { sectionSelector: '.about', className: 'liquid-ambient--about-b', colors: ['rgba(231,184,63,0.10)', 'rgba(242,235,221,0.04)'], size: 'sm' },
+    { sectionSelector: '.about', className: 'liquid-ambient--about-c', colors: ['rgba(229,57,53,0.06)', 'rgba(201,155,66,0.10)'], size: 'md' },
     // Skills
-    { sectionSelector: '.skills', className: 'liquid-ambient--skills', colors: ['rgba(231,184,63,0.16)', 'rgba(120,31,43,0.10)'], size: 'lg' },
+    { sectionSelector: '.skills', className: 'liquid-ambient--skills', colors: ['rgba(231,184,63,0.18)', 'rgba(120,31,43,0.10)'], size: 'lg' },
+    { sectionSelector: '.skills', className: 'liquid-ambient--skills-b', colors: ['rgba(242,235,221,0.04)', 'rgba(201,155,66,0.10)'], size: 'sm' },
     // Projects
-    { sectionSelector: '.projects', className: 'liquid-ambient--projects', colors: ['rgba(201,155,66,0.16)', 'rgba(242,235,221,0.04)'], size: 'md' },
-    { sectionSelector: '.projects', className: 'liquid-ambient--projects-b', colors: ['rgba(120,31,43,0.12)', 'rgba(231,184,63,0.06)'], size: 'sm' },
+    { sectionSelector: '.projects', className: 'liquid-ambient--projects', colors: ['rgba(201,155,66,0.18)', 'rgba(242,235,221,0.04)'], size: 'lg' },
+    { sectionSelector: '.projects', className: 'liquid-ambient--projects-b', colors: ['rgba(120,31,43,0.14)', 'rgba(231,184,63,0.08)'], size: 'sm' },
+    { sectionSelector: '.projects', className: 'liquid-ambient--projects-c', colors: ['rgba(231,184,63,0.08)', 'rgba(229,57,53,0.06)'], size: 'md' },
     // Journey
-    { sectionSelector: '.journey', className: 'liquid-ambient--journey', colors: ['rgba(231,184,63,0.14)', 'rgba(120,31,43,0.10)'], size: 'md' },
+    { sectionSelector: '.journey', className: 'liquid-ambient--journey', colors: ['rgba(231,184,63,0.16)', 'rgba(120,31,43,0.10)'], size: 'lg' },
+    { sectionSelector: '.journey', className: 'liquid-ambient--journey-b', colors: ['rgba(201,155,66,0.10)', 'rgba(242,235,221,0.03)'], size: 'sm' },
     // Contact
-    { sectionSelector: '.contact', className: 'liquid-ambient--contact', colors: ['rgba(231,184,63,0.22)', 'rgba(242,235,221,0.06)'], size: 'lg' },
+    { sectionSelector: '.contact', className: 'liquid-ambient--contact', colors: ['rgba(231,184,63,0.24)', 'rgba(242,235,221,0.06)'], size: 'lg' },
+    { sectionSelector: '.contact', className: 'liquid-ambient--contact-b', colors: ['rgba(120,31,43,0.16)', 'rgba(231,184,63,0.08)'], size: 'md' },
+    // Footer
+    { sectionSelector: '.footer', className: 'liquid-ambient--footer', colors: ['rgba(231,184,63,0.14)', 'rgba(120,31,43,0.10)'], size: 'lg' },
+    { sectionSelector: '.footer', className: 'liquid-ambient--footer-b', colors: ['rgba(242,235,221,0.05)', 'rgba(201,155,66,0.08)'], size: 'sm' },
   ];
 
   const items: { wrap: HTMLElement; path: SVGPathElement; phase: number; speed: number; cx: number; cy: number; r: number; sx: number; sy: number }[] = [];
@@ -258,15 +289,29 @@ function initAmbientLiquids(): void {
 
   if (items.length === 0) return;
 
+  // Pointer-reactive drift (desktop only, subtle)
+  let px = 0, py = 0, ptx = 0, pty = 0;
+  if (canHoverFine()) {
+    window.addEventListener('pointermove', (e) => {
+      const nx = (e.clientX / Math.max(1, window.innerWidth)) - 0.5;
+      const ny = (e.clientY / Math.max(1, window.innerHeight)) - 0.5;
+      ptx = nx * 18; pty = ny * 14;
+    }, { passive: true });
+    window.addEventListener('pointerleave', () => { ptx = 0; pty = 0; }, { passive: true });
+  }
+
   const render = (now: number) => {
-    items.forEach((it) => {
+    px += (ptx - px) * 0.025;
+    py += (pty - py) * 0.025;
+    items.forEach((it, idx) => {
       const wobble = 0.45 + 0.10 * Math.sin(now * 0.00025 + it.phase);
       const phase = now * it.speed + it.phase;
       const d = makeD(it.cx, it.cy, it.r, wobble, phase, 9, it.sx, it.sy);
       it.path.setAttribute('d', d);
-      const dx = Math.sin(now * 0.00012 + it.phase) * 10;
-      const dy = Math.cos(now * 0.00010 + it.phase) * 8;
-      const rot = Math.sin(now * 0.00007 + it.phase) * 6;
+      const depth = 0.35 + (idx % 3) * 0.22;
+      const dx = Math.sin(now * 0.00012 + it.phase) * 10 + px * depth;
+      const dy = Math.cos(now * 0.00010 + it.phase) * 8 + py * depth;
+      const rot = Math.sin(now * 0.00007 + it.phase) * 6 + px * 0.06 * depth;
       (it.wrap as HTMLElement).style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
     });
   };
@@ -334,7 +379,7 @@ function liquidWipeReveal(el: HTMLElement, delay = 0): void {
 }
 
 function setupLiquidRevealGroup(targets: HTMLElement[], stagger = 180): void {
-  const uniq = targets.filter((el, i) => targets.indexOf(el) === i && !el.hasAttribute('data-liquid-reveal'));
+  const uniq = targets.filter((el, i) => targets.indexOf(el) === i && !el.hasAttribute('data-liquid-reveal') && !el.hasAttribute('data-hero-reveal') && !el.hasAttribute('data-reveal'));
   if (uniq.length === 0) return;
   if (reduced() || !('IntersectionObserver' in window)) {
     uniq.forEach((el) => { el.style.clipPath = ''; el.style.opacity = '1'; el.classList.add('is-liquid-visible'); });
@@ -358,6 +403,19 @@ function setupLiquidRevealGroup(targets: HTMLElement[], stagger = 180): void {
   window.setTimeout(() => {
     uniq.forEach((el) => { if (!el.classList.contains('is-liquid-visible')) { el.style.clipPath = ''; el.style.opacity = '1'; } });
   }, 3500);
+}
+
+function inkWhenVisible(el: HTMLElement, delay = 0): void {
+  if (reduced() || !('IntersectionObserver' in window)) { el.classList.add('liquid-text-ink', 'is-inked'); return; }
+  el.classList.add('liquid-text-ink');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      io.unobserve(el);
+      window.setTimeout(() => el.classList.add('is-inked'), delay);
+    });
+  }, { threshold: 0.3 });
+  io.observe(el);
 }
 
 function initLiquidTextReveals(): void {
@@ -398,6 +456,33 @@ function initLiquidTextReveals(): void {
   document.querySelectorAll<HTMLElement>('.home-journey-heading-muted, .home-explore .projects-heading-muted').forEach((el) => {
     setupLiquidRevealGroup([el], 0);
   });
+
+  // Varied per-page liquid text reveals (selective, not uniform)
+  // Hero tagline: keep hero reveal system; add ink accent class only (no clip conflict)
+  const heroTag = document.querySelector<HTMLElement>('.hero-tagline');
+  if (heroTag) inkWhenVisible(heroTag, 900);
+
+  const aboutLead = document.querySelector<HTMLElement>('.about-name');
+  if (aboutLead) inkWhenVisible(aboutLead, 300);
+
+  const skillsDesc = document.querySelector<HTMLElement>('.skills .section-desc');
+  if (skillsDesc) setupLiquidRevealGroup([skillsDesc], 0);
+
+  const projectsDesc = document.querySelector<HTMLElement>('.projects .section-desc');
+  if (projectsDesc) inkWhenVisible(projectsDesc, 200);
+
+  const journeyDesc = document.querySelector<HTMLElement>('.journey .section-desc');
+  if (journeyDesc) setupLiquidRevealGroup([journeyDesc], 0);
+
+  const contactLead = document.querySelector<HTMLElement>('.contact-lead');
+  if (contactLead) setupLiquidRevealGroup([contactLead], 0);
+
+  const northDestTitle = Array.from(document.querySelectorAll<HTMLElement>('.northstar-destination__title-top, .northstar-destination__title-bottom'));
+  if (northDestTitle.length) setupLiquidRevealGroup(northDestTitle, 140);
+
+  // Footer brand name gets a subtle liquid reveal
+  const footerName = document.querySelector<HTMLElement>('.footer-name');
+  if (footerName) inkWhenVisible(footerName, 150);
 }
 
 /* ---------- 4. Liquid Image/Visual Mask (organic blob reveal) ---------- */
@@ -500,6 +585,44 @@ function initLiquidImageMasks(): void {
     path.setAttribute('d', makeD(100, 100, 72, 0.35, i * 0.8, 10, 1.05, 0.95));
   });
 
+  // North Star orbit: subtle liquid bloom reveal (decorative visual)
+  const orbit = document.querySelector<HTMLElement>('.northstar-orbit');
+  if (orbit) {
+    if (reduced() || !('IntersectionObserver' in window)) {
+      orbit.style.opacity = '';
+    } else {
+      orbit.style.opacity = '0';
+      orbit.style.transform = 'scale(0.92)';
+      orbit.style.transition = 'opacity 900ms cubic-bezier(0.16,1,0.3,1), transform 1100ms cubic-bezier(0.16,1,0.3,1), clip-path 1200ms cubic-bezier(0.16,1,0.3,1)';
+      orbit.style.clipPath = blobClipPath(50, 60, 0, 0.5, 0);
+      orbit.style.willChange = 'opacity, transform, clip-path';
+      const oio = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          oio.unobserve(entry.target);
+          const el = entry.target as HTMLElement;
+          el.style.opacity = '1';
+          el.style.transform = 'scale(1)';
+          // organic open
+          const t0 = performance.now();
+          const dur = 1200;
+          const tick = (now: number) => {
+            const p = Math.min(1, (now - t0) / dur);
+            const e = 1 - Math.pow(1 - p, 3);
+            const r = e * 88;
+            const wobble = 0.45 * (1 - e * 0.7) + 0.06 * Math.sin(p * Math.PI);
+            el.style.clipPath = blobClipPath(50, 55, r, wobble, p * Math.PI * 1.2);
+            if (p < 1) requestAnimationFrame(tick);
+            else { el.style.clipPath = ''; el.style.willChange = 'auto'; }
+          };
+          requestAnimationFrame(tick);
+        });
+      }, { threshold: 0.2 });
+      oio.observe(orbit);
+      window.setTimeout(() => { if (orbit.style.opacity === '0') { orbit.style.opacity = '1'; orbit.style.transform = ''; orbit.style.clipPath=''; } }, 3000);
+    }
+  }
+
   // Animate project mask blobs when visible (morphing, not hiding content)
   const projectMasks = Array.from(document.querySelectorAll<HTMLElement>('.project-liquid-mask'));
   if (projectMasks.length > 0 && !reduced()) {
@@ -595,8 +718,11 @@ function initFloatingMotion(): void {
     { sel: '.hero-ambient-line--h', ampX: 6, ampY: 0, rot: 0.0, speed: 0.00032 },
     { sel: '.northstar-orbit__ring--a', ampX: 2, ampY: 4, rot: 1.2, speed: 0.0004 },
     { sel: '.northstar-orbit__ring--b', ampX: -3, ampY: 5, rot: -1.0, speed: 0.00034 },
+    { sel: '.northstar-orbit__star', ampX: 1, ampY: 3, rot: 0.0, speed: 0.0005 },
     { sel: '.home-project__liquid-plate', ampX: 2, ampY: 4, rot: 2.5, speed: 0.00045 },
     { sel: '.project-liquid-mask', ampX: 0, ampY: 5, rot: 0.0, speed: 0.00038 },
+    { sel: '.footer-mark', ampX: 0, ampY: 4, rot: 0.0, speed: 0.00032 },
+    { sel: '.liquid-morph-ring', ampX: 1, ampY: 3, rot: 1.5, speed: 0.00028 },
   ];
   defs.forEach((d, i) => {
     document.querySelectorAll<HTMLElement>(d.sel).forEach((el, j) => {

@@ -47,9 +47,19 @@
 .liquid-divider--contact-header { background: transparent; }
 .liquid-divider--journey-groups { background: transparent; margin: 0.25rem 0 0.25rem; opacity: 0.6; }
 
+/* Footer seam */
+.liquid-divider--footer-top {
+  background: #252323;
+  height: clamp(44px, 5vw, 90px);
+  margin: 0 0 -1px;
+  opacity: 0.95;
+}
+.liquid-divider--footer-top .liquid-divider__path--main { opacity: 0.22; }
+.liquid-divider--footer-top .liquid-divider__path--rim { opacity: 0.9; }
+
 /* Make sure sections can host ambient layers */
 .hero, .northstar, .home-preview, .home-journey, .home-explore,
-.about, .skills, .projects, .journey, .contact {
+.about, .skills, .projects, .journey, .contact, .footer {
   position: relative;
 }
 /* Contain ambient overflow where safe (avoid clipping decorative frames) */
@@ -57,6 +67,7 @@
 .contact { overflow: clip; }
 .northstar { overflow: hidden; }
 .home-preview, .home-journey, .home-explore { overflow: hidden; }
+.footer { overflow: hidden; }
 /* about/skills/projects/journey: no overflow clip to preserve existing decorative overhang */
 
 
@@ -79,22 +90,35 @@
 .liquid-ambient--lg { width: clamp(260px, 34vw, 560px); height: clamp(260px, 34vw, 560px); }
 
 /* Placements (page-specific art direction) */
-.liquid-ambient--hero { top: 8%; right: 8%; opacity: 0.7; filter: blur(1px); }
+.liquid-ambient--hero { top: 6%; right: 6%; opacity: 0.72; filter: blur(1px); }
+.liquid-ambient--hero-b { bottom: 8%; left: -6%; opacity: 0.38; filter: blur(10px); mix-blend-mode: normal; }
 .liquid-ambient--northstar { top: 6%; left: 55%; opacity: 0.35; filter: blur(4px); }
+.liquid-ambient--northstar-b { bottom: 10%; left: 6%; opacity: 0.22; filter: blur(8px); mix-blend-mode: normal; }
 .liquid-ambient--home-preview { bottom: 6%; right: -4%; opacity: 0.45; filter: blur(3px); }
+.liquid-ambient--home-preview-b { top: 8%; left: -2%; opacity: 0.22; filter: blur(10px); mix-blend-mode: normal; }
 .liquid-ambient--home-journey { top: 8%; left: -2%; opacity: 0.35; filter: blur(4px); }
-.liquid-ambient--about { top: 10%; right: 2%; opacity: 0.5; filter: blur(2px); }
-.liquid-ambient--about-b { bottom: 8%; left: 4%; opacity: 0.35; filter: blur(4px); }
-.liquid-ambient--skills { top: 4%; left: -3%; opacity: 0.45; filter: blur(2px); }
-.liquid-ambient--projects { top: 6%; right: -2%; opacity: 0.4; filter: blur(3px); }
-.liquid-ambient--projects-b { bottom: 10%; left: 6%; opacity: 0.3; filter: blur(4px); }
-.liquid-ambient--journey { top: 12%; right: 4%; opacity: 0.4; filter: blur(3px); }
+.liquid-ambient--home-journey-b { bottom: 4%; right: 6%; opacity: 0.24; filter: blur(10px); }
+.liquid-ambient--home-explore { top: -6%; right: -6%; opacity: 0.28; filter: blur(8px); mix-blend-mode: normal; }
+.liquid-ambient--about { top: 8%; right: -2%; opacity: 0.45; filter: blur(2px); }
+.liquid-ambient--about-b { bottom: 8%; left: 4%; opacity: 0.32; filter: blur(6px); }
+.liquid-ambient--about-c { top: 42%; left: 38%; opacity: 0.18; filter: blur(14px); mix-blend-mode: normal; }
+.liquid-ambient--skills { top: 4%; left: -4%; opacity: 0.45; filter: blur(2px); }
+.liquid-ambient--skills-b { bottom: 6%; right: 4%; opacity: 0.22; filter: blur(10px); mix-blend-mode: normal; }
+.liquid-ambient--projects { top: 6%; right: -4%; opacity: 0.42; filter: blur(3px); }
+.liquid-ambient--projects-b { bottom: 10%; left: 4%; opacity: 0.28; filter: blur(6px); }
+.liquid-ambient--projects-c { top: 45%; left: 20%; opacity: 0.18; filter: blur(14px); mix-blend-mode: normal; }
+.liquid-ambient--journey { top: 10%; right: 2%; opacity: 0.42; filter: blur(3px); }
+.liquid-ambient--journey-b { bottom: 6%; left: -2%; opacity: 0.22; filter: blur(10px); mix-blend-mode: normal; }
 .liquid-ambient--contact { bottom: -6%; left: -4%; opacity: 0.55; filter: blur(1px); }
+.liquid-ambient--contact-b { top: 8%; right: -2%; opacity: 0.28; filter: blur(8px); mix-blend-mode: normal; }
+.liquid-ambient--footer { top: -8%; right: 6%; opacity: 0.38; filter: blur(2px); }
+.liquid-ambient--footer-b { bottom: 10%; left: -2%; opacity: 0.2; filter: blur(10px); mix-blend-mode: normal; }
 
 /* Ensure content sits above ambient blobs */
 .hero-inner, .northstar .container, .contact .container,
 .about .container, .skills .container, .projects .container, .journey .container,
-.home-preview .container, .home-journey .container, .home-explore .container {
+.home-preview .container, .home-journey .container, .home-explore .container,
+.footer .container, .footer-signature {
   position: relative;
   z-index: 2;
 }
@@ -318,6 +342,8 @@
   border-color: rgba(242,235,221,0.22);
 }
 .liquid-morph-ring--contact::before { border-color: rgba(231,184,63,0.18); }
+.liquid-morph-ring--skills { width: 86px; height: 86px; right: -10px; top: -18px; border-color: rgba(231,184,63,0.18); }
+.liquid-morph-ring--skills::before { border-color: rgba(229,57,53,0.12); }
 .liquid-morph-ring--skills {
   width: 70px; height: 70px; right: 0; top: -10px;
   border-color: rgba(231,184,63,0.22);
