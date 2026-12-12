@@ -54,8 +54,8 @@ export function renderNorthStar(): string {
             </div>
             <p class="northstar-destination__eyebrow">${copy.eyebrow}</p>
             <h3 class="northstar-destination__title">
-              <span class="northstar-destination__title-top">Cyber Security</span>
-              <span class="northstar-destination__title-bottom">Expert</span>
+              <span class="northstar-destination__title-top"><em>Cyber Security</em></span>
+              <span class="northstar-destination__title-bottom"><em>Expert</em></span>
             </h3>
             <p class="northstar-destination__desc">${copy.desc}</p>
             <div class="northstar-destination__rule" aria-hidden="true"></div>

@@ -31,8 +31,8 @@ export function renderFooter(_currentPage: string = 'home'): string {
             <span class="footer-mark__line"></span>
           </div>
           <p class="footer-name">${profile.name}</p>
-          <p class="footer-role">Aspiring Cybersecurity Specialist</p>
-          <p class="footer-tagline">Building, learning, and exploring beyond the ordinary.</p>
+          <p class="footer-role"><em>Aspiring Cybersecurity Specialist</em></p>
+          <p class="footer-tagline"><em>Building, learning, and exploring beyond the ordinary.</em></p>
         </div>
 
         <div class="footer-nav-wrap">

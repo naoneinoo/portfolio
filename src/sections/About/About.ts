@@ -26,7 +26,7 @@ export function renderAbout(): string {
             <div class="about-visual-inner">
               <span class="about-visual-label">PROFILE / ${new Date().getFullYear()}</span>
               <span class="about-visual-big" data-parallax="0.05">BUILD<br><span class="about-visual-outline">LEARN</span><br>SECURE</span>
-              <span class="about-visual-note meta">Cybersecurity direction</span>
+              <span class="about-visual-note meta"><em>Cybersecurity direction</em></span>
             </div>
           </div>
           ${paragraphs}
