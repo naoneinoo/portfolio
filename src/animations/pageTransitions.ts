@@ -96,15 +96,13 @@ export function initPageTransitions(): void {
     morph.style.opacity = '0';
     wrap.style.opacity = '0';
 
-    // Morph: solid color -> page atmosphere -> reveal
+    // Hold full solid color, then fade out slowly to reveal the new page
     const tl = [
-      { t: 0, solid: 1, morph: 0 },
-      { t: 0.28, solid: 1, morph: 0.10 }, // hold solid longer
-      { t: 0.55, solid: 0.72, morph: 0.65 }, // morph slowly
-      { t: 0.82, solid: 0.18, morph: 1 },
-      { t: 1, solid: 0, morph: 0 }
+      { t: 0,    solid: 1,    morph: 0 },
+      { t: 0.45, solid: 1,    morph: 0 },    // hold: one color fills the screen
+      { t: 1,    solid: 0,    morph: 0.15 }  // then slowly fade out
     ];
-    const dur = reduced() ? 80 : 2800;
+    const dur = reduced() ? 80 : 3200;
     const start = performance.now();
     const ease = (p: number) => 1 - Math.pow(1 - p, 3);
     const step = (now: number) => {
@@ -125,7 +123,7 @@ export function initPageTransitions(): void {
     };
     requestAnimationFrame(step);
 
-    window.setTimeout(() => document.documentElement.classList.remove('is-page-entering'), reduced() ? 50 : 4200);
+    window.setTimeout(() => document.documentElement.classList.remove('is-page-entering'), reduced() ? 50 : 5200);
   };
 
   document.documentElement.classList.add('page-enter-ready');
