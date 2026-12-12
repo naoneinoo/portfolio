@@ -338,13 +338,20 @@ body::before {
 :root[data-theme="light"] .hero {
   background: #252323;
   color: #F2EBDD;
+  --color-text: #F2EBDD;
+  --color-secondary: #D8D1C7;
+  --color-muted: #B9B1A5;
+  --color-border: #4A4340;
+  --color-border-strong: #A87916;
 }
 :root[data-theme="light"] .hero .hero-top,
 :root[data-theme="light"] .hero .hero-top-right,
 :root[data-theme="light"] .hero .hero-foot { color: #B9B1A5; }
 :root[data-theme="light"] .hero .hero-lead,
 :root[data-theme="light"] .hero .hero-focus-list li,
-:root[data-theme="light"] .hero .hero-status { color: #D8D1C7; }
+:root[data-theme="light"] .hero .hero-status,
+:root[data-theme="light"] .hero .hero-tagline,
+:root[data-theme="light"] .hero .hero-kicker { color: #D8D1C7; }
 :root[data-theme="light"] .hero .hero-aside { border-left-color: rgba(242,235,221,0.18); }
 :root[data-theme="light"] .hero .btn { border-color: #E7B83F; color: #F2EBDD; }
 :root[data-theme="light"] .hero .btn:hover { background: #E7B83F; color: #252323; }
@@ -356,19 +363,38 @@ body::before {
 :root[data-theme="light"] .home-explore.section {
   background: #F2EBDD;
   color: #252323;
+  --color-text: #252323;
+  --color-secondary: #4A4543;
+  --color-muted: #6A6461;
+  --color-border: #D8D0C2;
+  --color-border-strong: #A87916;
 }
 :root[data-theme="light"] .skills.section,
 :root[data-theme="light"] .workbench.section,
 :root[data-theme="light"] .home-preview.section {
   background: #252323;
   color: #F2EBDD;
+  --color-text: #F2EBDD;
+  --color-secondary: #D8D1C7;
+  --color-muted: #B9B1A5;
+  --color-border: #4A4340;
+  --color-border-strong: #A87916;
 }
-:root[data-theme="light"] .journey.section,
-:root[data-theme="light"] .home-journey.section {
+:root[data-theme="light"] .journey.section {
   background: #35302E;
   color: #F2EBDD;
+  --color-text: #F2EBDD;
+  --color-secondary: #D8D1C7;
+  --color-muted: #B9B1A5;
+  --color-border: #4A4340;
+  --color-border-strong: #A87916;
 }
 :root[data-theme="light"] .contact.section {
   background: #781F2B;
   color: #F2EBDD;
+  --color-text: #F2EBDD;
+  --color-secondary: #E8DCD8;
+  --color-muted: #D8C8C2;
+  --color-border: rgba(242,235,221,0.22);
+  --color-border-strong: #E7B83F;
 }
