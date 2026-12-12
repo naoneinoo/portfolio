@@ -97,13 +97,24 @@ function ensureLayer(): HTMLElement {
           <stop offset="0%" stop-color="#B03A42" stop-opacity="0.22" />
           <stop offset="100%" stop-color="#781F2B" stop-opacity="0.0" />
         </radialGradient>
+        <filter id="liquid-goo" x="-10%" y="-10%" width="130%" height="140%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
+          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -9" result="goo" />
+          <feComposite in="SourceGraphic" in2="goo" operator="atop"/>
+        </filter>
       </defs>
-      <path class="liquid-transition__path-back"></path>
-      <path class="liquid-transition__path-mid"></path>
-      <path class="liquid-transition__path-main"></path>
+      <g class="liquid-transition__goo">
+        <path class="liquid-transition__path-back"></path>
+        <path class="liquid-transition__path-mid"></path>
+        <path class="liquid-transition__path-main"></path>
+        <path class="liquid-transition__path-drop liquid-transition__path-drop--a"></path>
+        <path class="liquid-transition__path-drop liquid-transition__path-drop--b"></path>
+        <path class="liquid-transition__path-drop liquid-transition__path-drop--c"></path>
+      </g>
       <path class="liquid-transition__path-glow" fill="url(#liquid-glow-grad)"></path>
       <path class="liquid-transition__path-sheen"></path>
       <path class="liquid-transition__path-rim"></path>
+      <path class="liquid-transition__path-vortex" fill="none"></path>
     </svg>
   `;
   document.body.appendChild(layer);
@@ -140,6 +151,10 @@ export function initPageTransitions(): void {
   const pathGlow = q('.liquid-transition__path-glow', layer);
   const pathSheen = q('.liquid-transition__path-sheen', layer);
   const pathRim = q('.liquid-transition__path-rim', layer);
+  const pathDropA = q('.liquid-transition__path-drop--a', layer);
+  const pathDropB = q('.liquid-transition__path-drop--b', layer);
+  const pathDropC = q('.liquid-transition__path-drop--c', layer);
+  const pathVortex = q('.liquid-transition__path-vortex', layer);
 
   let rafId = 0;
   let navigating = false;
@@ -149,12 +164,8 @@ export function initPageTransitions(): void {
   const resetLayer = () => {
     stopRaf();
     layer.classList.remove('is-entering', 'is-leaving');
-    pathBack.setAttribute('d', '');
-    pathMid.setAttribute('d', '');
-    pathMain.setAttribute('d', '');
-    pathGlow.setAttribute('d', '');
-    pathSheen.setAttribute('d', '');
-    pathRim.setAttribute('d', '');
+    document.documentElement.classList.remove('is-page-leaving');
+    [pathBack, pathMid, pathMain, pathGlow, pathSheen, pathRim, pathDropA, pathDropB, pathDropC, pathVortex].forEach((p) => p.setAttribute('d', ''));
     navigating = false;
   };
 
@@ -188,6 +199,33 @@ export function initPageTransitions(): void {
     pathGlow.setAttribute('d', makeD(cx, cy, mainR * 0.98, wobble * 0.95, phase + 0.12, BLOB_POINTS, 1, 1));
     pathRim.setAttribute('d', makeD(cx, cy, mainR * 0.992, wobble * 0.98, phase + 0.05, BLOB_POINTS, 1, 1));
     pathSheen.setAttribute('d', makeD(sheenCx, sheenCy, sheenR, wobble * 1.05, phase - 0.35, BLOB_POINTS, 0.99, 1.01));
+
+    // Apocalypse satellite droplets: spread from multiple directions and collide/merge into the main mass.
+    const dropR = Math.max(0, mainR * 0.34);
+    const orbit = mainR * 0.55 + Math.min(w, h) * 0.08;
+    const aA = phase * 0.9;
+    const aB = phase * 0.9 + Math.PI * 0.72;
+    const aC = phase * 0.9 + Math.PI * 1.44;
+    const dAx = cx + Math.cos(aA) * orbit * 0.65 - w * 0.18 * (1 - Math.min(1, mainR / (Math.max(w,h) * 0.7)));
+    const dAy = cy + Math.sin(aA) * orbit * 0.35 - h * 0.10;
+    const dBx = cx + Math.cos(aB) * orbit * 0.55 + w * 0.16 * (1 - Math.min(1, mainR / (Math.max(w,h) * 0.7)));
+    const dBy = cy + Math.sin(aB) * orbit * 0.45 + h * 0.08;
+    const dCx = cx + Math.cos(aC) * orbit * 0.45 + w * 0.04;
+    const dCy = cy + Math.sin(aC) * orbit * 0.60 - h * 0.16;
+    const showDrops = mainR > 18;
+    pathDropA.setAttribute('d', showDrops ? makeD(dAx, dAy, dropR * 0.85, wobble * 1.15, phase + 1.1, 9, 1.05, 0.95) : '');
+    pathDropB.setAttribute('d', showDrops ? makeD(dBx, dBy, dropR * 0.72, wobble * 1.2, phase + 2.0, 9, 0.95, 1.05) : '');
+    pathDropC.setAttribute('d', showDrops ? makeD(dCx, dCy, dropR * 0.62, wobble * 1.25, phase + 2.8, 9, 1.0, 1.0) : '');
+
+    // Vortex ring (subtle) to sell the "liquid apocalypse" swirl
+    if (mainR > 60) {
+      const vr = mainR * 0.72;
+      pathVortex.setAttribute('d', makeD(cx, cy, vr, Math.max(0.15, wobble * 0.55), -phase * 0.8, BLOB_POINTS, 1.0, 1.0));
+      pathVortex.setAttribute('stroke', 'rgba(231,184,63,0.12)');
+      pathVortex.setAttribute('stroke-width', '2');
+    } else {
+      pathVortex.setAttribute('d', '');
+    }
   };
 
   const paintClosed = (w: number, h: number, wobble = 0.35, phase = 0.6) => {
@@ -357,8 +395,9 @@ export function initPageTransitions(): void {
 
       layer.classList.add('is-leaving');
       layer.classList.remove('is-entering');
+      document.documentElement.classList.add('is-page-leaving');
 
-      const duration = 1120;
+      const duration = 1180;
       const t0 = performance.now();
       // fluid surge: quick response, then powerful expansion, gentle settle
       const easeOutCubic = (p: number) => 1 - Math.pow(1 - p, 3);

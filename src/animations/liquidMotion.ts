@@ -289,30 +289,94 @@ function initAmbientLiquids(): void {
 
   if (items.length === 0) return;
 
-  // Pointer-reactive drift (desktop only, subtle)
-  let px = 0, py = 0, ptx = 0, pty = 0;
+  // Pointer-reactive FIELD: directional repulsion (opposite to pointer movement) + proximity push + spring recovery.
+  let px = 0, py = 0, vpx = 0, vpy = 0; // smoothed displacement + velocity
+  let pointerX = -9999, pointerY = -9999, lastPX = -9999, lastPY = -9999;
+  let pointerVX = 0, pointerVY = 0;
+  let pointerActive = false;
   if (canHoverFine()) {
     window.addEventListener('pointermove', (e) => {
-      const nx = (e.clientX / Math.max(1, window.innerWidth)) - 0.5;
-      const ny = (e.clientY / Math.max(1, window.innerHeight)) - 0.5;
-      ptx = nx * 18; pty = ny * 14;
+      if (lastPX > -9000) {
+        pointerVX = e.clientX - lastPX;
+        pointerVY = e.clientY - lastPY;
+        // opposite-direction global impulse (liquid field pushed away from pointer travel)
+        vpx += (-pointerVX) * 0.012;
+        vpy += (-pointerVY) * 0.012;
+        // clamp to avoid wild jumps
+        vpx = Math.max(-3.5, Math.min(3.5, vpx));
+        vpy = Math.max(-3.5, Math.min(3.5, vpy));
+      }
+      lastPX = pointerX = e.clientX;
+      lastPY = pointerY = e.clientY;
+      pointerActive = true;
     }, { passive: true });
-    window.addEventListener('pointerleave', () => { ptx = 0; pty = 0; }, { passive: true });
+    window.addEventListener('pointerleave', () => {
+      pointerActive = false;
+      pointerVX = 0; pointerVY = 0;
+      lastPX = lastPY = pointerX = pointerY = -9999;
+    }, { passive: true });
   }
 
   const render = (now: number) => {
-    px += (ptx - px) * 0.025;
-    py += (pty - py) * 0.025;
+    // global spring recovery toward 0; velocity decays
+    vpx += (-px) * 0.018;
+    vpy += (-py) * 0.018;
+    vpx *= 0.86;
+    vpy *= 0.86;
+    px += vpx;
+    py += vpy;
+    // decay pointer velocity (so a quick flick leaves an impulse)
+    pointerVX *= 0.82;
+    pointerVY *= 0.82;
+
     items.forEach((it, idx) => {
-      const wobble = 0.45 + 0.10 * Math.sin(now * 0.00025 + it.phase);
-      const phase = now * it.speed + it.phase;
-      const d = makeD(it.cx, it.cy, it.r, wobble, phase, 9, it.sx, it.sy);
-      it.path.setAttribute('d', d);
       const depth = 0.35 + (idx % 3) * 0.22;
-      const dx = Math.sin(now * 0.00012 + it.phase) * 10 + px * depth;
-      const dy = Math.cos(now * 0.00010 + it.phase) * 8 + py * depth;
-      const rot = Math.sin(now * 0.00007 + it.phase) * 6 + px * 0.06 * depth;
-      (it.wrap as HTMLElement).style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+      const rect = it.wrap.getBoundingClientRect();
+      const cxw = rect.left + rect.width * 0.5;
+      const cyw = rect.top + rect.height * 0.5;
+
+      // Proximity repulsion: if pointer is near, push blob AWAY from pointer.
+      let repelX = 0;
+      let repelY = 0;
+      let proximity = 0;
+      if (pointerActive && pointerX > -9000) {
+        const dxp = cxw - pointerX;
+        const dyp = cyw - pointerY;
+        const dist = Math.hypot(dxp, dyp) || 1;
+        const radius = Math.max(180, rect.width * 0.9);
+        if (dist < radius) {
+          proximity = 1 - dist / radius;
+          const force = proximity * proximity * 26 * depth;
+          repelX = (dxp / dist) * force;
+          repelY = (dyp / dist) * force;
+        }
+      }
+
+      // Directional velocity push: pointer moving right => liquid pushed left (opposite).
+      // Apply more when pointer is active; impulse is based on pointer velocity.
+      const velInfluence = pointerActive ? 1 : 0.35;
+      const velX = -pointerVX * 0.55 * depth * velInfluence;
+      const velY = -pointerVY * 0.55 * depth * velInfluence;
+
+      // Blend global spring displacement + local repulsion + velocity impulse
+      const localX = px * (depth * 10) + repelX + velX;
+      const localY = py * (depth * 10) + repelY + velY;
+
+      // Organic deformation: wobble increases with proximity / movement
+      const energy = Math.min(1, (Math.abs(pointerVX) + Math.abs(pointerVY)) / 28);
+      const wobbleBoost = proximity * 0.28 + energy * 0.12;
+      const wobble = 0.45 + 0.10 * Math.sin(now * 0.00025 + it.phase) + wobbleBoost;
+      const phase = now * it.speed + it.phase + (pointerVX * 0.0008) - (pointerVY * 0.0006);
+      const stretchX = 1 + Math.max(-0.18, Math.min(0.22, (-pointerVX * 0.003 + localX * 0.001) * depth));
+      const stretchY = 1 + Math.max(-0.18, Math.min(0.22, (-pointerVY * 0.003 + localY * 0.001) * depth));
+
+      const d = makeD(it.cx, it.cy, it.r, wobble, phase, 9, it.sx * stretchX, it.sy * stretchY);
+      it.path.setAttribute('d', d);
+
+      const driftX = Math.sin(now * 0.00012 + it.phase) * 10;
+      const driftY = Math.cos(now * 0.00010 + it.phase) * 8;
+      const rot = Math.sin(now * 0.00007 + it.phase) * 6 + localX * 0.10 - localY * 0.06;
+      (it.wrap as HTMLElement).style.transform = `translate3d(${(driftX + localX).toFixed(1)}px, ${(driftY + localY).toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${(1 + proximity * 0.03).toFixed(3)})`;
     });
   };
 
@@ -786,12 +850,15 @@ function initHeroPointerLiquid(): void {
   const rect = () => hero.getBoundingClientRect();
   const onMove = (e: MouseEvent) => {
     const r = rect();
-    targetX = e.clientX - r.left;
-    targetY = e.clientY - r.top;
-    const dx = (targetX / r.width - 0.5);
-    const dy = (targetY / r.height - 0.5);
-    orbTx = dx * 18;
-    orbTy = dy * 14;
+    const localX = e.clientX - r.left;
+    const localY = e.clientY - r.top;
+    // Directional repulsion: liquid field is pushed AWAY from pointer (opposite side).
+    const dx = (localX / r.width - 0.5);
+    const dy = (localY / r.height - 0.5);
+    targetX = r.width * (0.5 - dx * 0.28);
+    targetY = r.height * (0.5 - dy * 0.28);
+    orbTx = -dx * 22;
+    orbTy = -dy * 18;
     if (!active) { active = true; hero.classList.add('liquid-pointer-active'); }
     if (!raf) raf = requestAnimationFrame(tick);
   };
@@ -903,6 +970,177 @@ function initElasticMorphs(): void {
     ring.setAttribute('aria-hidden', 'true');
     skillsHeader.appendChild(ring);
   }
+  // Footer autonomous morph accent
+  const footerBrand = document.querySelector<HTMLElement>('.footer-brand');
+  if (footerBrand && !footerBrand.querySelector('.liquid-morph-ring')) {
+    const ring = document.createElement('span');
+    ring.className = 'liquid-morph-ring liquid-morph-ring--footer';
+    ring.setAttribute('aria-hidden', 'true');
+    footerBrand.appendChild(ring);
+  }
+}
+
+function initHeroMetaballs(): void {
+  const hero = document.querySelector<HTMLElement>('.hero');
+  if (!hero || hero.querySelector('.liquid-metaballs')) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'liquid-metaballs';
+  wrap.setAttribute('aria-hidden', 'true');
+  wrap.innerHTML = `
+    <svg class="liquid-metaballs__svg" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="metaball-goo">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="18" result="blur" />
+          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -10" result="goo" />
+          <feBlend in="SourceGraphic" in2="goo" />
+        </filter>
+        <linearGradient id="metaball-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="rgba(231,184,63,0.55)" />
+          <stop offset="100%" stop-color="rgba(120,31,43,0.35)" />
+        </linearGradient>
+      </defs>
+      <g filter="url(#metaball-goo)">
+        <circle class="liquid-metaball liquid-metaball--a" cx="260" cy="250" r="78" fill="url(#metaball-fill)"></circle>
+        <circle class="liquid-metaball liquid-metaball--b" cx="360" cy="320" r="58" fill="rgba(229,57,53,0.28)"></circle>
+        <circle class="liquid-metaball liquid-metaball--c" cx="210" cy="360" r="46" fill="rgba(201,155,66,0.30)"></circle>
+        <circle class="liquid-metaball liquid-metaball--d" cx="340" cy="210" r="34" fill="rgba(242,235,221,0.10)"></circle>
+      </g>
+    </svg>`;
+  hero.appendChild(wrap);
+
+  if (reduced()) return;
+  const a = wrap.querySelector<SVGCircleElement>('.liquid-metaball--a')!;
+  const b = wrap.querySelector<SVGCircleElement>('.liquid-metaball--b')!;
+  const c = wrap.querySelector<SVGCircleElement>('.liquid-metaball--c')!;
+  const d = wrap.querySelector<SVGCircleElement>('.liquid-metaball--d')!;
+  let raf = 0; let last = 0; let visible = true;
+  const io = new IntersectionObserver((entries) => { visible = entries.some((e) => e.isIntersecting); if (visible && !raf) raf = requestAnimationFrame(tick); }, { threshold: 0.05 });
+  io.observe(hero);
+  const tick = (now: number) => {
+    if (!visible || document.hidden) { raf = 0; return; }
+    if (now - last > 40) {
+      const t = now * 0.00035;
+      a.setAttribute('cx', (260 + Math.sin(t) * 42).toFixed(1));
+      a.setAttribute('cy', (250 + Math.cos(t * 0.9) * 30).toFixed(1));
+      b.setAttribute('cx', (350 + Math.cos(t * 1.1) * 52).toFixed(1));
+      b.setAttribute('cy', (320 + Math.sin(t * 0.8) * 36).toFixed(1));
+      c.setAttribute('cx', (220 + Math.sin(t * 1.3 + 0.8) * 36).toFixed(1));
+      c.setAttribute('cy', (350 + Math.cos(t * 1.0) * 42).toFixed(1));
+      d.setAttribute('cx', (340 + Math.cos(t * 1.6) * 28).toFixed(1));
+      d.setAttribute('cy', (220 + Math.sin(t * 1.4) * 24).toFixed(1));
+      last = now;
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+
+/* ---------- 9. Directional cursor repulsion for decorative liquid elements ---------- */
+function initCursorRepulsionField(): void {
+  if (!canHoverFine()) return;
+  const selectors = [
+    '.liquid-ambient',
+    '.project-liquid-mask',
+    '.home-project__liquid-plate',
+    '.footer-mark',
+    '.northstar-orbit__ring',
+    '.northstar-orbit__star',
+    '.liquid-morph-ring',
+    '.about-visual-big',
+  ];
+  const nodes = Array.from(document.querySelectorAll<HTMLElement>(selectors.join(',')))
+    .filter((el, i, arr) => arr.indexOf(el) === i);
+  if (nodes.length === 0) return;
+
+  type Item = { el: HTMLElement; ox: number; oy: number; vx: number; vy: number; sx: number; sy: number; baseR: number; };
+  const items: Item[] = nodes.map((el) => ({ el, ox: 0, oy: 0, vx: 0, vy: 0, sx: 1, sy: 1, baseR: 0 }));
+  let pointerX = -9999, pointerY = -9999, pLastX = -9999, pLastY = -9999;
+  let pvx = 0, pvy = 0, active = false;
+  let raf = 0;
+
+  const measure = () => {
+    items.forEach((it) => {
+      const r = it.el.getBoundingClientRect();
+      it.baseR = Math.max(90, Math.max(r.width, r.height) * 0.9);
+    });
+  };
+  measure();
+  window.addEventListener('resize', () => { measure(); }, { passive: true });
+
+  const tick = () => {
+    let moving = false;
+    pvx *= 0.85;
+    pvy *= 0.85;
+    items.forEach((it) => {
+      const r = it.el.getBoundingClientRect();
+      const cx = r.left + r.width / 2 - it.ox;
+      const cy = r.top + r.height / 2 - it.oy;
+      let tx = 0;
+      let ty = 0;
+      let near = 0;
+      if (active && pointerX > -9000) {
+        const dx = cx - pointerX;
+        const dy = cy - pointerY;
+        const dist = Math.hypot(dx, dy) || 1;
+        const radius = it.baseR;
+        if (dist < radius) {
+          near = 1 - dist / radius;
+          const push = near * near * 34;
+          tx += (dx / dist) * push;
+          ty += (dy / dist) * push;
+        }
+        // velocity-based directional repulsion (opposite pointer movement)
+        if (dist < radius * 1.3) {
+          const influence = (1 - Math.min(1, dist / (radius * 1.3))) * 0.9;
+          tx += -pvx * 1.2 * influence;
+          ty += -pvy * 1.2 * influence;
+        }
+      }
+      // spring toward target offset
+      it.vx += (tx - it.ox) * 0.085;
+      it.vy += (ty - it.oy) * 0.085;
+      it.vx *= 0.78;
+      it.vy *= 0.78;
+      it.ox += it.vx;
+      it.oy += it.vy;
+
+      // elastic deformation (squash/stretch) based on movement/pressure
+      const targetSx = 1 + Math.max(-0.12, Math.min(0.16, (-pvx * 0.004) + near * 0.06));
+      const targetSy = 1 + Math.max(-0.12, Math.min(0.16, (-pvy * 0.004) - near * 0.04));
+      it.sx += (targetSx - it.sx) * 0.12;
+      it.sy += (targetSy - it.sy) * 0.12;
+      // recover to 1
+      it.sx += (1 - it.sx) * 0.04;
+      it.sy += (1 - it.sy) * 0.04;
+
+      // Do not fight existing transform on ambient blobs (they animate themselves).
+      // For ambient blobs, use CSS variables consumed by inline transform? easier: apply a wrapper-like effect via filter/translate on child not possible.
+      // So skip elements whose transform is managed by RAF loops (.liquid-ambient, .project-liquid-mask, .home-project__liquid-plate are already animated) and handle them via their own systems.
+      const managed = it.el.classList.contains('liquid-ambient') || it.el.classList.contains('project-liquid-mask') || it.el.classList.contains('home-project__liquid-plate') || it.el.classList.contains('hero-ambient-line') || it.el.classList.contains('northstar-orbit__star');
+      if (!managed) {
+        it.el.style.translate = `${it.ox.toFixed(2)}px ${it.oy.toFixed(2)}px`;
+        it.el.style.scale = `${it.sx.toFixed(3)} ${it.sy.toFixed(3)}`;
+      } else {
+        // managed elements: expose repulsion as CSS vars for optional use
+        it.el.style.setProperty('--repel-x', `${it.ox.toFixed(2)}px`);
+        it.el.style.setProperty('--repel-y', `${it.oy.toFixed(2)}px`);
+        it.el.style.setProperty('--repel-s', `${((it.sx + it.sy) / 2).toFixed(3)}`);
+      }
+
+      if (Math.abs(it.ox) > 0.1 || Math.abs(it.oy) > 0.1 || Math.abs(it.vx) > 0.1 || Math.abs(it.vy) > 0.1 || active) moving = true;
+    });
+    if (moving) raf = requestAnimationFrame(tick); else raf = 0;
+  };
+
+  const ensure = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  window.addEventListener('pointermove', (e) => {
+    if (pLastX > -9000) { pvx = e.clientX - pLastX; pvy = e.clientY - pLastY; }
+    pLastX = pointerX = e.clientX;
+    pLastY = pointerY = e.clientY;
+    active = true;
+    ensure();
+  }, { passive: true });
+  window.addEventListener('pointerleave', () => { active = false; pLastX = pLastY = pointerX = pointerY = -9999; pvx = pvy = 0; ensure(); }, { passive: true });
 }
 
 /* ---------- public init ---------- */
@@ -919,4 +1157,6 @@ export function initLiquidMotion(): void {
   initAboutPointerReaction();
   initContactPointerReaction();
   initElasticMorphs();
+  initHeroMetaballs();
+  initCursorRepulsionField();
 }

@@ -460,3 +460,165 @@
   }
   .liquid-float { transform: none !important; }
 }
+
+/* ---------- Liquid Apocalypse transition extras ---------- */
+.liquid-transition__path-drop--a { fill: #6D1C2A; opacity: 0.92; }
+.liquid-transition__path-drop--b { fill: #511923; opacity: 0.88; }
+.liquid-transition__path-drop--c { fill: #8A2433; opacity: 0.72; }
+.liquid-transition__path-vortex { opacity: 0.9; transform-origin: 50% 50%; }
+.liquid-transition__goo { filter: url(#liquid-goo); }
+
+/* Outgoing page distortion (liquid takeover begins) */
+.page-shell { transition: filter 420ms ease, transform 420ms ease, opacity 420ms ease; will-change: filter, transform; }
+html.is-page-leaving .page-shell {
+  filter: blur(1.5px) saturate(1.08);
+  transform: scale(0.992) translate3d(0, -0.4%, 0);
+}
+html.is-page-entering .page-shell {
+  filter: blur(0.6px);
+}
+
+/* Directional repulsion safety: never move nav/text controls layout */
+.nav, .nav-link, .nav-brand, .nav-toggle, .btn, .footer-link, .project-link, .contact-value-link { translate: none !important; }
+
+/* Liquid glass refraction on contact card/panels */
+.contact-right {
+  background: linear-gradient(180deg, rgba(37,35,35,0.18), rgba(120,31,43,0.08));
+  backdrop-filter: blur(6px) saturate(1.02);
+  -webkit-backdrop-filter: blur(6px) saturate(1.02);
+  border: 1px solid rgba(231,184,63,0.10);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.12), inset 0 1px 0 rgba(242,235,221,0.08);
+}
+.contact-right::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 35% at 20% 15%, rgba(242,235,221,0.10), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 80% 70%, rgba(231,184,63,0.08), transparent 72%);
+  mix-blend-mode: screen;
+  opacity: 0.9;
+}
+.contact-right { position: relative; overflow: hidden; }
+
+.liquid-morph-ring--contact {
+  right: 6%;
+  top: 8%;
+  left: auto;
+  background: radial-gradient(ellipse 70% 70% at 30% 30%, rgba(231,184,63,0.18), rgba(120,31,43,0.10) 60%, transparent 75%);
+}
+
+/* Skills elastic chips / flow feel */
+.skill-item {
+  transition: transform 420ms cubic-bezier(0.16,1,0.3,1), border-color 300ms ease, background-color 300ms ease, color 300ms ease;
+  will-change: transform;
+}
+.skill-group:hover .skill-item:nth-child(3n+1) { transform: translate3d(2px, -2px, 0); }
+.skill-group:hover .skill-item:nth-child(3n+2) { transform: translate3d(-1px, -3px, 0); }
+.skill-group:hover .skill-item:nth-child(3n) { transform: translate3d(1px, -1px, 0); }
+
+/* Projects liquid image distortion on hover (decorative plate) */
+.project-row .project-liquid-mask__svg {
+  transition: transform 600ms cubic-bezier(0.16,1,0.3,1), filter 500ms ease, opacity 500ms ease;
+  transform-origin: 50% 50%;
+}
+.project-row:hover .project-liquid-mask__svg {
+  transform: scale(1.08) rotate(-4deg);
+  filter: blur(0.2px) saturate(1.1);
+}
+.project-row:hover .project-liquid-mask { opacity: 0.78; }
+
+/* Journey liquid flow line */
+.journey-list { position: relative; }
+.journey-list::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, rgba(231,184,63,0.0), rgba(231,184,63,0.35), rgba(229,57,53,0.18), rgba(231,184,63,0.0));
+  filter: blur(0.2px);
+  opacity: 0.7;
+  transform-origin: top;
+}
+.journey-item { transition: transform 500ms cubic-bezier(0.16,1,0.3,1), border-color 350ms ease, background-color 350ms ease; }
+.journey-item:hover { transform: translateX(6px); }
+
+/* Home explore / global links liquid hover */
+.home-link-row { overflow: hidden; }
+.home-link-row::after {
+  content: "";
+  position: absolute;
+  left: -10%;
+  bottom: 0;
+  width: 40%;
+  height: 100%;
+  background: radial-gradient(ellipse 60% 70% at 30% 60%, rgba(231,184,63,0.10), transparent 70%);
+  transform: translateX(-40%);
+  transition: transform 700ms cubic-bezier(0.16,1,0.3,1), opacity 500ms ease;
+  opacity: 0;
+  pointer-events: none;
+}
+.home-link-row:hover::after { transform: translateX(220%); opacity: 1; }
+
+/* Footer ambient autonomous feel */
+.footer .liquid-ambient--footer { opacity: 0.28; }
+.footer .liquid-morph-ring {
+  width: 220px; height: 220px; left: auto; right: 8%; top: 10%;
+  background: radial-gradient(ellipse 70% 70% at 35% 35%, rgba(231,184,63,0.14), rgba(120,31,43,0.10) 60%, transparent 75%);
+}
+
+/* Reduced motion: keep static visuals, disable motion behaviors */
+@media (prefers-reduced-motion: reduce) {
+  .page-shell, .skill-item, .project-row .project-liquid-mask__svg, .journey-item, .home-link-row::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  html.is-page-leaving .page-shell, html.is-page-entering .page-shell { filter: none !important; transform: none !important; }
+  .liquid-ambient, .liquid-divider__path { animation: none !important; }
+}
+
+/* Hero metaballs (autonomous, living) */
+.liquid-metaballs {
+  position: absolute;
+  right: 4%;
+  top: 8%;
+  width: min(42vw, 560px);
+  height: min(42vw, 560px);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.72;
+  mix-blend-mode: screen;
+  filter: blur(0.3px) saturate(1.05);
+}
+.liquid-metaballs__svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.hero .hero-main, .hero .hero-top, .hero .hero-foot { position: relative; z-index: 3; }
+
+/* Footer morph ring */
+.liquid-morph-ring--footer {
+  width: 220px; height: 220px; left: auto; right: 2%; top: -10%;
+  background: radial-gradient(ellipse 70% 70% at 35% 35%, rgba(231,184,63,0.12), rgba(120,31,43,0.10) 60%, transparent 75%);
+}
+
+/* Contact morph ring placement */
+.liquid-morph-ring--contact { width: 240px; height: 240px; right: -20px; top: -30px; left: auto; }
+
+/* Nav/interactive elements must remain stable */
+.nav-link, .btn, .footer-link, .project-link, .contact-value-link, .home-link-row {
+  will-change: transform;
+}
+
+/* Mobile: tone down heavy liquid layers */
+@media (max-width: 768px) {
+  .liquid-metaballs { width: 62vw; height: 62vw; right: -8%; top: 10%; opacity: 0.45; }
+  .liquid-ambient--lg { opacity: 0.45; }
+  .contact-right { backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .liquid-metaballs { display: none !important; }
+  .liquid-ambient { transform: none !important; }
+}
