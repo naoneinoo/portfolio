@@ -419,7 +419,7 @@ function blobClipPath(cx: number, cy: number, r: number, wobble: number, phase: 
 }
 
 function animateBlobReveal(el: HTMLElement, duration = 1200): void {
-  if (reduced()) { el.style.clipPath = ''; el.classList.add('is-liquid-visible'); return; }
+  if (reduced()) { el.style.clipPath = ''; el.classList.remove('liquid-mask-ready'); el.classList.add('is-liquid-visible'); return; }
   const t0 = performance.now();
   const tick = (now: number) => {
     const p = Math.min(1, (now - t0) / duration);
@@ -433,8 +433,8 @@ function animateBlobReveal(el: HTMLElement, duration = 1200): void {
     if (p < 1) {
       requestAnimationFrame(tick);
     } else {
-      el.style.clipPath = 'inset(0% 0% 0% 0% round 2px)';
-      window.setTimeout(() => { el.style.clipPath = ''; }, 150);
+      el.style.clipPath = '';
+      el.classList.remove('liquid-mask-ready');
       el.classList.add('is-liquid-visible');
       el.style.willChange = 'auto';
     }
@@ -472,7 +472,7 @@ function initLiquidImageMasks(): void {
         });
       }, { threshold: 0.2 });
       visuals.forEach((v) => io.observe(v));
-      window.setTimeout(() => { visuals.forEach((v) => { if (!v.classList.contains('is-liquid-visible')) { v.style.clipPath = ''; v.style.opacity = '1'; } }); }, 3000);
+      window.setTimeout(() => { visuals.forEach((v) => { if (!v.classList.contains('is-liquid-visible')) { v.style.clipPath = ''; v.style.opacity = '1'; v.classList.remove('liquid-mask-ready'); v.classList.add('is-liquid-visible'); } }); }, 3000);
     }
   }
 
