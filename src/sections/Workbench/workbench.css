@@ -25,9 +25,12 @@
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.08em;
-  color: var(--color-muted);
+  color: var(--color-secondary);
   text-align: center;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .terminal-bar-meta { text-align: right; }
 
