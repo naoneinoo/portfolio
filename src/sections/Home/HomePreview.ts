@@ -38,6 +38,15 @@ export function renderHomePreview(): string {
   const exploreHeadA = lang === 'id' ? 'Kenali lebih' : 'Know more,';
   const exploreHeadB = lang === 'id' ? 'dekat.' : 'go deeper.';
 
+  // Journey preview (uses existing translated data)
+  const edu = tr.journey.education[2];
+  const milestone = tr.journey.learning[0];
+  const journeyHeadA = lang === 'id' ? 'Pendidikan & fondasi' : 'Education & foundation,';
+  const journeyHeadB = lang === 'id' ? 'yang sedang dibangun.' : 'in progress.';
+  const journeyCta = lang === 'id' ? 'Lihat perjalanan' : 'View journey';
+  const educationLabel = tr.journey.educationLabel || (lang === 'id' ? 'Pendidikan' : 'Education');
+  const learningLabel = tr.journey.learningLabel || (lang === 'id' ? 'Belajar' : 'Learning');
+
   return `
   <section class="section home-preview" aria-labelledby="home-projects-heading">
     <div class="container">
@@ -54,6 +63,42 @@ export function renderHomePreview(): string {
       <div class="home-preview-cta" data-reveal>
         <a class="btn" href="./projects.html" data-magnetic>
           <span>${allProjects}</span>
+          <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section home-journey" aria-labelledby="home-journey-heading">
+    <div class="container">
+      <div class="section-header" data-reveal>
+        <span class="section-index">${tr.journey.index}</span>
+        <div>
+          <p class="label label-line">${tr.journey.label}</p>
+          <h2 class="h2" id="home-journey-heading" style="margin-top:1rem;">${journeyHeadA}<br><span class="home-journey-heading-muted">${journeyHeadB}</span></h2>
+        </div>
+      </div>
+      <div class="home-journey-list">
+        <article class="home-journey-row" data-reveal>
+          <p class="meta home-journey-kind">${educationLabel}</p>
+          <div class="home-journey-main">
+            <p class="meta home-journey-period">${edu.period}</p>
+            <h3 class="home-journey-title">${edu.title}</h3>
+            <p class="home-journey-detail">${edu.detail}</p>
+          </div>
+        </article>
+        <article class="home-journey-row" data-reveal style="--reveal-delay:60ms">
+          <p class="meta home-journey-kind">${learningLabel}</p>
+          <div class="home-journey-main">
+            <p class="meta home-journey-period">${milestone.period}</p>
+            <h3 class="home-journey-title">${milestone.title}</h3>
+            <p class="home-journey-detail">${milestone.detail}</p>
+          </div>
+        </article>
+      </div>
+      <div class="home-preview-cta" data-reveal>
+        <a class="btn" href="./journey.html" data-magnetic>
+          <span>${journeyCta}</span>
           <span class="btn-arrow" aria-hidden="true">&rarr;</span>
         </a>
       </div>
