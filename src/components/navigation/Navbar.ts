@@ -38,10 +38,6 @@ export function renderNavbar(currentPage: string = 'home'): string {
           <span class="nav-control-prefix" aria-hidden="true">/</span>
           <span class="lang-toggle-label">ID</span>
         </button>
-        <button class="nav-control-btn" id="themeToggle" type="button" aria-label="${tr.controls.themeDay}" aria-pressed="false" title="Day mode">
-          <span class="theme-icon" aria-hidden="true"></span>
-          <span class="theme-text nav-control-text">DAY</span>
-        </button>
         <button class="nav-toggle" id="navToggle" aria-label="${tr.nav.menuOpen}" aria-controls="navMenu" aria-expanded="false">
           <span class="nav-toggle-line"></span>
           <span class="nav-toggle-line"></span>

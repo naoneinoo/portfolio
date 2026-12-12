@@ -168,23 +168,3 @@
 }
 
 /* Light mode */
-:root[data-theme="light"] .footer {
-  background: #E8E0D2;
-  color: #252323;
-  border-top-color: #781F2B;
-}
-:root[data-theme="light"] .footer-signature__stroke { -webkit-text-stroke-color: rgba(120,31,43,0.18); }
-:root[data-theme="light"] .footer-signature__solid { color: rgba(37,35,35,0.05); }
-:root[data-theme="light"] .footer-name { color: #252323; }
-:root[data-theme="light"] .footer-role { color: #781F2B; }
-:root[data-theme="light"] .footer-tagline { color: #4A4543; }
-:root[data-theme="light"] .footer-label { color: #781F2B !important; }
-:root[data-theme="light"] .footer-link { color: #4A4543; }
-:root[data-theme="light"] .footer-link:hover { color: #252323; }
-:root[data-theme="light"] .footer-link-label::after { background: #781F2B; }
-:root[data-theme="light"] .footer-bottom .meta { color: #6A6461; }
-:root[data-theme="light"] .footer-built { color: #4A4543; }
-:root[data-theme="light"] .footer-top { border-bottom-color: rgba(37,35,35,0.14); }
-:root[data-theme="light"] .back-to-top { color: #252323; border-color: rgba(37,35,35,0.28); }
-:root[data-theme="light"] .back-to-top:hover { background: #781F2B; color: #F2EBDD; border-color: #781F2B; }
-:root[data-theme="light"] .footer-mark__ah { box-shadow: 4px 4px 0 #252323; }

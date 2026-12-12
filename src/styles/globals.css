@@ -14,9 +14,6 @@ body {
   text-rendering: optimizeLegibility;
   transition: background-color 450ms ease, color 350ms ease;
 }
-:root[data-theme="light"] body {
-  background: var(--bg-primary);
-}
 img, picture, video, canvas, svg { display: block; max-width: 100%; }
 input, button, textarea, select { font: inherit; color: inherit; }
 button { background: none; border: none; cursor: pointer; }

@@ -119,17 +119,6 @@
 .northstar-destination__small { color: #E8DCD8; }
 
 /* Light mode: keep the section light (consistent with "light" theme) */
-:root[data-theme="light"] .northstar { background: #F2EBDD; color: #252323; }
-:root[data-theme="light"] .northstar-title-solid { color: #252323; }
-:root[data-theme="light"] .northstar-title-outline { -webkit-text-stroke-color: #781F2B; }
-:root[data-theme="light"] .northstar-motto { background: #FBF6EF; color: #252323; box-shadow: none; border: 1px solid #D8D0C2; }
-:root[data-theme="light"] .northstar-motto .northstar-card-label { color: #781F2B; }
-:root[data-theme="light"] .northstar-motto-line--serif { color: #252323; }
-:root[data-theme="light"] .northstar-motto-line--solid { color: #252323; }
-:root[data-theme="light"] .northstar-motto-line--solid em { color: #781F2B; }
-:root[data-theme="light"] .northstar-motto-line--outline { -webkit-text-stroke-color: #781F2B; }
-:root[data-theme="light"] .northstar-motto-note { color: #6A6461; }
-:root[data-theme="light"] .northstar-motto-note code { color: #4A4543; }
 
 @media (max-width: 900px) {
   .northstar-grid { grid-template-columns: 1fr; align-items: start; }
@@ -147,8 +136,7 @@
     padding: 1.25rem 1.1rem;
     box-shadow: none;
   }
-  :root[data-theme="light"] .northstar-motto { box-shadow: none; }
-  .northstar-card-label { margin-bottom: 0.9rem; }
+    .northstar-card-label { margin-bottom: 0.9rem; }
   .northstar-motto-line { margin-bottom: 0.25rem; }
   .northstar-motto-line--outline { -webkit-text-stroke-width: 1px; }
   .northstar-motto-note { margin-top: 1.25rem; line-height: 1.7; }
