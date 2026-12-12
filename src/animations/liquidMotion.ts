@@ -125,18 +125,18 @@ function rimPath(w: number, h: number, phase: number, wobble: number): string {
 function initSectionDividers(): void {
   const defs: DividerDef[] = [
     // Home
-    { afterSelector: '.hero', className: 'liquid-divider--hero-to-star', topColor: '#252323', bottomColor: '#F2EBDD', accent: '#C99B42' },
-    { afterSelector: '.northstar', className: 'liquid-divider--star-to-preview', topColor: '#F2EBDD', bottomColor: '#252323', accent: '#781F2B' },
-    { afterSelector: '.home-preview', className: 'liquid-divider--preview-to-journey', topColor: '#252323', bottomColor: '#35302E', accent: '#C99B42' },
-    { afterSelector: '.home-journey', className: 'liquid-divider--journey-to-explore', topColor: '#35302E', bottomColor: '#F2EBDD', accent: '#E7B83F' },
+    { afterSelector: '.hero', className: 'liquid-divider--hero-to-star', topColor: '#242321', bottomColor: '#F2EEE5', accent: '#C99B42' },
+    { afterSelector: '.northstar', className: 'liquid-divider--star-to-preview', topColor: '#F2EEE5', bottomColor: '#242321', accent: '#782B35' },
+    { afterSelector: '.home-preview', className: 'liquid-divider--preview-to-journey', topColor: '#242321', bottomColor: '#2A2927', accent: '#C99B42' },
+    { afterSelector: '.home-journey', className: 'liquid-divider--journey-to-explore', topColor: '#2A2927', bottomColor: '#F2EEE5', accent: '#B69A59' },
     // Inner pages: subtle divider between section header band and content (inserted inside section, after header)
-    { afterSelector: '.about .section-header', className: 'liquid-divider--about-header', topColor: '#F2EBDD', bottomColor: '#F2EBDD', accent: '#781F2B' },
-    { afterSelector: '.skills .section-header', className: 'liquid-divider--skills-header', topColor: '#252323', bottomColor: '#252323', accent: '#E7B83F' },
-    { afterSelector: '.projects .section-header', className: 'liquid-divider--projects-header', topColor: '#252323', bottomColor: '#252323', accent: '#C99B42' },
-    { afterSelector: '.journey .section-header', className: 'liquid-divider--journey-header', topColor: '#35302E', bottomColor: '#35302E', accent: '#E7B83F' },
-    { afterSelector: '.contact .section-header', className: 'liquid-divider--contact-header', topColor: '#781F2B', bottomColor: '#781F2B', accent: '#E7B83F' },
+    { afterSelector: '.about .section-header', className: 'liquid-divider--about-header', topColor: '#F2EEE5', bottomColor: '#F2EEE5', accent: '#782B35' },
+    { afterSelector: '.skills .section-header', className: 'liquid-divider--skills-header', topColor: '#242321', bottomColor: '#242321', accent: '#B69A59' },
+    { afterSelector: '.projects .section-header', className: 'liquid-divider--projects-header', topColor: '#242321', bottomColor: '#242321', accent: '#C99B42' },
+    { afterSelector: '.journey .section-header', className: 'liquid-divider--journey-header', topColor: '#2A2927', bottomColor: '#2A2927', accent: '#B69A59' },
+    { afterSelector: '.contact .section-header', className: 'liquid-divider--contact-header', topColor: '#782B35', bottomColor: '#782B35', accent: '#B69A59' },
     // Journey: flowing transition between education and learning groups
-    { afterSelector: '.journey .journey-group:first-of-type', className: 'liquid-divider--journey-groups', topColor: '#35302E', bottomColor: '#35302E', accent: '#C99B42' },
+    { afterSelector: '.journey .journey-group:first-of-type', className: 'liquid-divider--journey-groups', topColor: '#2A2927', bottomColor: '#2A2927', accent: '#C99B42' },
   ];
 
   const created: { wrap: HTMLElement; main: SVGPathElement; rim: SVGPathElement; back: SVGPathElement | null; phaseOffset: number; ampScale: number }[] = [];

@@ -2,80 +2,90 @@
 .display {
   font-family: var(--font-display);
   font-size: var(--text-display);
-  line-height: 0.92;
-  letter-spacing: -0.03em;
-  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+  font-weight: 700;
   color: var(--color-text);
 }
 .display em, .display .italic {
   font-style: italic;
   color: var(--color-secondary);
+  font-family: var(--font-serif);
+  font-weight: 400;
 }
 
-/* Hollow / outlined typography */
 .text-outline {
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.2px var(--accent-primary);
+  -webkit-text-stroke: 1.1px var(--accent-primary);
   paint-order: stroke fill;
 }
 .text-outline-soft {
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1px rgba(231,184,63,0.75);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--accent-primary) 72%, transparent);
 }
 .text-outline-ivory {
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1px rgba(242,235,221,0.55);
+  -webkit-text-stroke: 1px rgba(242,238,229,0.55);
 }
 .text-outline-fill {
-  -webkit-text-stroke: 1px rgba(231,184,63,0.45);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--accent-primary) 45%, transparent);
   paint-order: stroke fill;
 }
 
 .h2 {
   font-family: var(--font-sans);
   font-size: var(--text-3xl);
-  line-height: 0.98;
-  letter-spacing: -0.03em;
-  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  font-weight: 600;
   text-wrap: balance;
 }
-/* Editorial mix: second line muted (solid, readable) */
 .h2 .about-heading-muted,
 .h2 .projects-heading-muted,
 .h2 .skills-heading-muted,
 .h2 .journey-heading-muted,
 .h2 .workbench-heading-muted,
-.h2 .contact-heading-muted {
+.h2 .contact-heading-muted,
+.h2 .heading-muted {
   color: var(--color-secondary);
   -webkit-text-fill-color: currentColor;
   -webkit-text-stroke: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.serif-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
 }
 .h3 {
   font-family: var(--font-sans);
   font-size: var(--text-xl);
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   font-weight: 500;
   text-wrap: balance;
 }
 
 .body-lg {
   font-size: var(--text-md);
-  line-height: 1.8;
+  line-height: 1.85;
   color: var(--color-secondary);
 }
 .body {
   font-size: var(--text-base);
-  line-height: 1.8;
+  line-height: 1.85;
   color: var(--color-secondary);
 }
 
 .label {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   line-height: 1.4;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -97,7 +107,7 @@
 
 .meta {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   line-height: 1.6;
   letter-spacing: 0.08em;
   color: var(--color-muted);
@@ -105,7 +115,7 @@
 
 .section-index {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   letter-spacing: 0.14em;
   color: var(--color-muted);
 }
@@ -119,7 +129,7 @@ a.inline-link {
 }
 a.inline-link:hover { text-decoration-color: var(--color-text); }
 
-/* ===== Dimensional / outlined typography system ===== */
+/* Compatibility classes (kept, remapped to editorial palette) */
 .type-solid {
   color: var(--color-text);
   -webkit-text-fill-color: currentColor;
@@ -128,48 +138,45 @@ a.inline-link:hover { text-decoration-color: var(--color-text); }
 .type-outline-gold {
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.5px #E7B83F;
+  -webkit-text-stroke: 1.2px var(--color-gold);
   paint-order: stroke fill;
 }
 .type-outline-crimson {
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.5px #E53935;
+  -webkit-text-stroke: 1.2px var(--color-burgundy);
   paint-order: stroke fill;
 }
 .type-outline-bone {
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.5px #F2EBDD;
+  -webkit-text-stroke: 1.2px var(--color-ivory);
   paint-order: stroke fill;
 }
 .type-layered {
-  color: #F2EBDD;
-  -webkit-text-fill-color: #F2EBDD;
-  -webkit-text-stroke: 1px #781F2B;
-  text-shadow: 4px 4px 0 #252323, 5px 5px 0 rgba(0,0,0,0.15);
+  color: var(--color-ivory);
+  -webkit-text-fill-color: var(--color-ivory);
+  -webkit-text-stroke: 1px var(--color-burgundy);
+  text-shadow: 4px 4px 0 var(--color-ink);
   paint-order: stroke fill;
 }
 .type-layered-gold {
-  color: #E7B83F;
-  -webkit-text-fill-color: #E7B83F;
-  -webkit-text-stroke: 1px #252323;
-  text-shadow: 4px 4px 0 rgba(120,31,43,0.55);
+  color: var(--color-gold);
+  -webkit-text-fill-color: var(--color-gold);
+  -webkit-text-stroke: 1px var(--color-ink);
+  text-shadow: 3px 3px 0 rgba(120,43,53,0.35);
   paint-order: stroke fill;
 }
 .type-double-outline {
-  color: #F2EBDD;
-  -webkit-text-fill-color: #F2EBDD;
-  -webkit-text-stroke: 1px #A87916;
-  text-shadow:
-    0 0 0 #A87916,
-    2px 2px 0 #781F2B,
-    4px 4px 0 #252323;
+  color: var(--color-ivory);
+  -webkit-text-fill-color: var(--color-ivory);
+  -webkit-text-stroke: 1px var(--color-gold);
+  text-shadow: 2px 2px 0 var(--color-burgundy), 4px 4px 0 var(--color-ink);
   paint-order: stroke fill;
 }
 @media (max-width: 700px) {
-  .type-layered { text-shadow: 2px 2px 0 #252323; -webkit-text-stroke-width: 0.8px; }
-  .type-layered-gold { text-shadow: 2px 2px 0 rgba(120,31,43,0.45); -webkit-text-stroke-width: 0.8px; }
-  .type-double-outline { text-shadow: 2px 2px 0 #252323; -webkit-text-stroke-width: 0.8px; }
+  .type-layered { text-shadow: 2px 2px 0 var(--color-ink); -webkit-text-stroke-width: 0.8px; }
+  .type-layered-gold { text-shadow: 2px 2px 0 rgba(120,43,53,0.35); -webkit-text-stroke-width: 0.8px; }
+  .type-double-outline { text-shadow: 2px 2px 0 var(--color-ink); -webkit-text-stroke-width: 0.8px; }
   .type-outline-gold, .type-outline-crimson, .type-outline-bone { -webkit-text-stroke-width: 1px; }
 }

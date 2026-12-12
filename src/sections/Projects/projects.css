@@ -8,7 +8,10 @@
   padding: clamp(1.75rem, 3.5vw, 3rem) 0;
   border-top: 1px solid var(--color-border);
   align-items: start;
+  transition: background-color var(--duration-normal) var(--ease-standard);
 }
+.project-row:hover .project-title { color: var(--color-accent-primary); }
+.project-row:hover .project-row-index .meta { color: var(--color-accent-primary); }
 .project-row:last-child { border-bottom: 1px solid var(--color-border); }
 
 .project-row-index { padding-top: 0.5rem; }
@@ -16,12 +19,13 @@
 .project-title {
   font-family: var(--font-display);
   font-size: clamp(1.8rem, 3.4vw, 3.2rem);
-  line-height: 1.0;
-  letter-spacing: -0.03em;
-  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  font-weight: 700;
   color: var(--color-text);
   margin-bottom: 1.1rem;
   max-width: 760px;
+  transition: color var(--duration-normal) var(--ease-standard);
 }
 .project-desc {
   font-size: 0.96rem;

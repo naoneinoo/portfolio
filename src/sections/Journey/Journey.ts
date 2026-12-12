@@ -27,13 +27,13 @@ export function renderJourney(): string {
   return `
   <section class="section journey" id="journey" aria-labelledby="journey-heading">
     <div class="container">
-      <div class="section-header" data-reveal>
-        <span class="section-index">${tr.journey.index}</span>
+      <div class="section-header section-header--split" data-reveal>
         <div>
-          <p class="label label-line">${tr.journey.label}</p>
-          <h2 class="h2" id="journey-heading" style="margin-top:1rem;">${tr.journey.headingA}<br><span class="journey-heading-muted">${tr.journey.headingB}</span></h2>
-          <p class="section-desc">${tr.journey.desc}</p>
+          <span class="section-index">${tr.journey.index}</span>
+          <p class="label label-line" style="margin-top:1rem;">${tr.journey.label}</p>
+          <h1 class="h2" id="journey-heading" style="margin-top:1rem;">${tr.journey.headingA}<br><span class="journey-heading-muted">${tr.journey.headingB}</span></h1>
         </div>
+        <p class="section-desc section-desc--right">${tr.journey.desc}</p>
       </div>
 
       <div class="journey-group">

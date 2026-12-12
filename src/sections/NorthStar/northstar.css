@@ -1,6 +1,4 @@
-.northstar { background: #F2EBDD; color: #252323; overflow: clip; }
-.northstar .label { color: #5A544E; }
-.northstar .section-index { color: #5A544E; }
+.northstar { overflow: clip; }
 .northstar-head { margin-bottom: clamp(2rem, 4vw, 3.5rem); }
 .northstar-title {
   margin-top: 1rem;
@@ -10,13 +8,14 @@
   line-height: 0.9;
   letter-spacing: -0.04em;
 }
-.northstar-title-solid { display:block; color:#252323; }
+.northstar-title-solid { display:block; color: var(--color-text); }
 .northstar-title-outline {
   display:block;
   color: transparent; -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.8px #781F2B;
+  -webkit-text-stroke: 1.5px var(--color-burgundy);
   padding-left: clamp(0rem, 8vw, 10rem);
 }
+:root[data-theme="dark"] .northstar-title-outline { -webkit-text-stroke-color: #C7AE73; }
 
 .northstar-grid {
   display: grid;
@@ -25,53 +24,48 @@
   align-items: stretch;
 }
 .northstar-motto {
-  background: #252323;
-  color: #F2EBDD;
+  background: #242321;
+  color: #F2EEE5;
   padding: clamp(1.75rem, 3vw, 3rem);
   position: relative;
-  box-shadow: none;
-  border: 1px solid #3a3634;
+  border: 1px solid #3A3835;
 }
-.northstar-card-label { color: #E7B83F; margin-bottom: 1.25rem; display:block; }
+.northstar-card-label { color: #B69A59; margin-bottom: 1.25rem; display:block; }
 .northstar-motto-text { margin:0; }
 .northstar-motto-line { display:block; line-height: 0.95; margin-bottom: 0.35rem; }
 .northstar-motto-line--serif {
   font-family: var(--font-serif);
   font-size: clamp(1.8rem, 4.5vw, 4rem);
   font-style: italic;
-  color: #F2EBDD;
+  color: #F2EEE5;
 }
 .northstar-motto-line--solid {
   font-family: "Syne", sans-serif;
   font-weight: 800;
   font-size: clamp(2rem, 5vw, 4.6rem);
   letter-spacing: -0.04em;
-  color: #F2EBDD;
+  color: #F2EEE5;
 }
-.northstar-motto-line--solid em {
-  font-style: normal;
-  color: #E7B83F;
-}
+.northstar-motto-line--solid em { font-style: normal; color: #B69A59; }
 .northstar-motto-line--outline {
   font-family: "Syne", sans-serif;
   font-weight: 800;
   font-size: clamp(1.8rem, 4.6vw, 4.2rem);
   letter-spacing: -0.04em;
   color: transparent; -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.5px #E7B83F;
+  -webkit-text-stroke: 1.4px #B69A59;
   padding-bottom: 0.08em;
 }
-.northstar-motto-note { margin-top: 2rem; color: #B9B1A5; }
-.northstar-motto-note code { color: #D8D1C7; font-size: 0.72rem; }
+.northstar-motto-note { margin-top: 2rem; color: #B0AA9E; }
+.northstar-motto-note code { color: #D8D3C9; font-size: 0.72rem; }
 
 .northstar-destination {
-  background: #781F2B;
-  color: #F2EBDD;
+  background: #782B35;
+  color: #F2EEE5;
   padding: clamp(1.75rem, 3vw, 3rem);
   position: relative;
   overflow: hidden;
-  box-shadow: none;
-  border: 1px solid rgba(242,235,221,0.12);
+  border: 1px solid rgba(242,238,229,0.12);
 }
 .northstar-destination__inner { position: relative; z-index: 2; height: 100%; display:flex; flex-direction:column; }
 .northstar-orbit {
@@ -79,25 +73,23 @@
   width: min(260px, 45vw); height: min(260px, 45vw);
   pointer-events: none;
 }
-.northstar-orbit__ring {
-  position: absolute; border-radius: 50%; border: 1px solid rgba(242,235,221,0.25);
-}
+.northstar-orbit__ring { position: absolute; border-radius: 50%; border: 1px solid rgba(242,238,229,0.22); }
 .northstar-orbit__ring--a { inset: 0; animation: orbitSpin 18s linear infinite; }
-.northstar-orbit__ring--b { inset: 18%; border-color: rgba(231,184,63,0.35); animation: orbitSpin 12s linear infinite reverse; }
+.northstar-orbit__ring--b { inset: 18%; border-color: rgba(182,154,89,0.45); animation: orbitSpin 12s linear infinite reverse; }
 .northstar-orbit__star {
   position: absolute; left: 50%; top: 50%; width: 14px; height: 14px;
-  margin: -7px 0 0 -7px; background: #E7B83F; transform: rotate(45deg);
-  box-shadow: 0 0 0 8px rgba(231,184,63,0.12);
+  margin: -7px 0 0 -7px; background: #B69A59; transform: rotate(45deg);
+  box-shadow: 0 0 0 8px rgba(182,154,89,0.12);
 }
 .northstar-orbit__line {
   position: absolute; left: 50%; top: 10%; bottom: 10%; width: 1px;
-  background: linear-gradient(180deg, transparent, rgba(242,235,221,0.35), transparent);
+  background: linear-gradient(180deg, transparent, rgba(242,238,229,0.35), transparent);
 }
 @keyframes orbitSpin { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
 
 .northstar-destination__eyebrow {
   font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase;
-  color: #F2EBDD; margin-bottom: 1rem; margin-top: auto; padding-top: 3rem;
+  color: #F2EEE5; margin-bottom: 1rem; margin-top: auto; padding-top: 3rem;
 }
 .northstar-destination__title { margin: 0; line-height: 0.88; max-width: 100%; }
 .northstar-destination__title-top {
@@ -106,7 +98,7 @@
   font-size: clamp(1.55rem, 7.2vw, 4.2rem);
   line-height: 0.9;
   letter-spacing: -0.035em;
-  color: #F2EBDD;
+  color: #F2EEE5;
   overflow-wrap: anywhere;
 }
 .northstar-destination__title-bottom {
@@ -115,25 +107,40 @@
   font-size: clamp(1.9rem, 9vw, 5.2rem);
   line-height: 0.9;
   letter-spacing: -0.035em;
-  color: #E7B83F; -webkit-text-fill-color: #E7B83F;
+  color: #D6C28A; -webkit-text-fill-color: #D6C28A;
   -webkit-text-stroke: 0;
   overflow-wrap: anywhere;
   margin-top: 0.08em;
 }
 .northstar-destination__desc {
-  margin-top: 1.5rem; max-width: 340px;
-  font-family: var(--font-serif); font-size: 1.1rem; line-height: 1.7; color: #F2EBDD;
+  margin-top: 1.5rem; max-width: 38rem;
+  font-family: var(--font-serif); font-size: 1.1rem; line-height: 1.75; color: #F2EEE5;
 }
-.northstar-destination__rule { width: 72px; height: 3px; background: #E7B83F; margin: 1.5rem 0 1rem; }
-.northstar-destination__small { color: #E8DCD8; }
+.northstar-destination__rule { width: 72px; height: 2px; background: #B69A59; margin: 1.5rem 0 1rem; }
+.northstar-destination__small { color: #E8E1D8; }
 
-/* Light mode: keep the section light (consistent with "light" theme) */
+/* Light mode: keep manifesto feeling deliberate (paper + ink + burgundy) */
+:root[data-theme="light"] .northstar-motto {
+  background: #FAF9F6;
+  color: #171717;
+  border-color: #D8D2C8;
+}
+:root[data-theme="light"] .northstar-card-label { color: #782B35; }
+:root[data-theme="light"] .northstar-motto-line--serif,
+:root[data-theme="light"] .northstar-motto-line--solid { color: #171717; }
+:root[data-theme="light"] .northstar-motto-line--solid em { color: #782B35; }
+:root[data-theme="light"] .northstar-motto-line--outline { -webkit-text-stroke-color: #782B35; }
+:root[data-theme="light"] .northstar-motto-note { color: #6F6D66; }
+:root[data-theme="light"] .northstar-motto-note code { color: #3E3C38; }
+:root[data-theme="light"] .northstar-destination {
+  background: #782B35;
+  color: #FAF9F6;
+}
 
 @media (max-width: 900px) {
   .northstar-grid { grid-template-columns: 1fr; align-items: start; }
   .northstar-destination__eyebrow { margin-top: 0; padding-top: 1.25rem; }
 }
-
 @media (max-width: 768px) {
   .northstar.section { padding-top: clamp(2.75rem, 7vw, 3.5rem); padding-bottom: clamp(3rem, 8vw, 4rem); }
   .northstar-head { margin-bottom: 1.5rem; }
@@ -141,11 +148,8 @@
   .northstar-title-outline { padding-left: 0; -webkit-text-stroke-width: 1.2px; }
   .northstar-grid { gap: 1rem; }
   .northstar-motto,
-  .northstar-destination {
-    padding: 1.25rem 1.1rem;
-    box-shadow: none;
-  }
-    .northstar-card-label { margin-bottom: 0.9rem; }
+  .northstar-destination { padding: 1.25rem 1.1rem; }
+  .northstar-card-label { margin-bottom: 0.9rem; }
   .northstar-motto-line { margin-bottom: 0.25rem; }
   .northstar-motto-line--outline { -webkit-text-stroke-width: 1px; }
   .northstar-motto-note { margin-top: 1.25rem; line-height: 1.7; }
@@ -156,7 +160,6 @@
   .northstar-destination__rule { margin: 1rem 0 0.85rem; }
   .northstar-orbit { width: 150px; height: 150px; right: -8px; top: 0.5rem; opacity: 0.85; }
 }
-
 @media (max-width: 420px) {
   .northstar.section { padding-top: 2.5rem; padding-bottom: 2.75rem; }
   .northstar-motto,
@@ -165,7 +168,6 @@
   .northstar-destination__title-bottom { font-size: clamp(1.75rem, 8.6vw, 5.2rem); }
   .northstar-orbit { width: 120px; height: 120px; right: -12px; top: 0.25rem; opacity: 0.55; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .northstar-orbit__ring--a,
   .northstar-orbit__ring--b { animation: none !important; }

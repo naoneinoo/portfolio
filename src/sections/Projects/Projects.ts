@@ -56,13 +56,13 @@ export function renderProjects(): string {
   return `
   <section class="section projects" id="projects" aria-labelledby="projects-heading">
     <div class="container">
-      <div class="section-header" data-reveal>
-        <span class="section-index">${tr.projects.index}</span>
+      <div class="section-header section-header--split" data-reveal>
         <div>
-          <p class="label label-line">${tr.projects.label}</p>
-          <h2 class="h2" id="projects-heading" style="margin-top:1rem;">${tr.projects.headingA}<br><span class="projects-heading-muted">${tr.projects.headingB}</span></h2>
-          <p class="section-desc">${tr.projects.desc}</p>
+          <span class="section-index">${tr.projects.index}</span>
+          <p class="label label-line" style="margin-top:1rem;">${tr.projects.label}</p>
+          <h1 class="h2" id="projects-heading" style="margin-top:1rem;">${tr.projects.headingA}<br><span class="projects-heading-muted">${tr.projects.headingB}</span></h1>
         </div>
+        <p class="section-desc section-desc--right">${tr.projects.desc}</p>
       </div>
 
       <div class="projects-list">

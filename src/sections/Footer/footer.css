@@ -1,9 +1,9 @@
 .footer {
   position: relative;
   padding: clamp(3rem, 6vw, 5rem) 0 1.5rem;
-  background: #1A1818;
-  color: #F2EBDD;
-  border-top: 3px solid #E7B83F;
+  background: #171717;
+  color: #F2EEE5;
+  border-top: 1px solid #3A3835;
   overflow: hidden;
 }
 .footer-signature {
@@ -23,14 +23,14 @@
   letter-spacing: -0.04em;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.5px rgba(231,184,63,0.28);
+  -webkit-text-stroke: 1.2px rgba(182,154,89,0.22);
 }
 .footer-signature__solid {
   font-family: "Syne", sans-serif;
   font-weight: 800;
   font-size: clamp(2.2rem, 7vw, 6.5rem);
   letter-spacing: -0.03em;
-  color: rgba(242,235,221,0.06);
+  color: rgba(242,238,229,0.05);
   padding-left: clamp(0rem, 8vw, 10rem);
 }
 .footer-inner { position: relative; z-index: 2; }
@@ -41,7 +41,7 @@
   align-items: start;
   padding-top: clamp(4.5rem, 10vw, 9rem);
   padding-bottom: 2.5rem;
-  border-bottom: 1px solid rgba(242,235,221,0.14);
+  border-bottom: 1px solid rgba(242,238,229,0.14);
 }
 .footer-mark {
   display: inline-flex;
@@ -54,24 +54,19 @@
   font-weight: 800;
   font-size: 1.4rem;
   letter-spacing: 0.1em;
-  color: #252323;
-  background: #E7B83F;
+  color: #F2EEE5;
+  background: #782B35;
   padding: 0.6rem 0.75rem;
   line-height: 1;
-  box-shadow: 4px 4px 0 #781F2B;
 }
-.footer-mark__line {
-  width: 56px;
-  height: 2px;
-  background: #E53935;
-}
+.footer-mark__line { width: 56px; height: 1px; background: #B69A59; }
 .footer-name {
   font-family: "Syne", sans-serif;
   font-size: clamp(1.6rem, 3vw, 2.6rem);
   line-height: 1.05;
   letter-spacing: -0.03em;
   font-weight: 700;
-  color: #F2EBDD;
+  color: #F2EEE5;
   margin-bottom: 0.6rem;
 }
 .footer-role {
@@ -79,48 +74,42 @@
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #E7B83F;
+  color: #B69A59;
   margin-bottom: 1.25rem;
 }
 .footer-tagline {
   font-family: var(--font-serif);
   font-size: clamp(1.1rem, 2vw, 1.5rem);
   line-height: 1.5;
-  color: #D8D1C7;
+  color: #D8D3C9;
   max-width: 520px;
   font-style: italic;
 }
-.footer-label {
-  display: block;
-  margin-bottom: 1.1rem;
-  color: #E7B83F !important;
-}
+.footer-label { display: block; margin-bottom: 1.1rem; color: #B69A59 !important; }
 .footer-nav { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
 .footer-link {
   font-size: 0.9rem;
-  color: #D8D1C7;
+  color: #D8D3C9;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   transition: color 200ms ease, transform 200ms ease;
   position: relative;
 }
-.footer-link-label {
-  position: relative;
-}
+.footer-link-label { position: relative; }
 .footer-link-label::after {
   content: "";
   position: absolute;
   left: 0; bottom: -3px;
   width: 100%; height: 1px;
-  background: #E7B83F;
+  background: #B69A59;
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 280ms cubic-bezier(.16,1,.3,1);
 }
-.footer-link:hover { color: #F2EBDD; transform: translateX(4px); }
+.footer-link:hover { color: #F2EEE5; transform: translateX(4px); }
 .footer-link:hover .footer-link-label::after { transform: scaleX(1); }
-.footer-link-arrow { color: #A87916; font-size: 0.85em; }
+.footer-link-arrow { color: #B69A59; font-size: 0.85em; }
 .footer-handle-block { margin-top: 1.75rem; }
 
 .footer-bottom {
@@ -131,8 +120,8 @@
   padding-top: 1.25rem;
   flex-wrap: wrap;
 }
-.footer-bottom .meta { color: #B9B1A5; }
-.footer-built { color: #D8D1C7; }
+.footer-bottom .meta { color: #A9A398; }
+.footer-built { color: #D8D3C9; }
 
 .footer-backtop {
   display: inline-flex;
@@ -140,8 +129,8 @@
   gap: 0.65rem;
   padding: 0.8rem 1rem;
   min-height: 44px;
-  border: 1px solid rgba(242,235,221,0.25);
-  color: #F2EBDD;
+  border: 1px solid rgba(242,238,229,0.25);
+  color: #F2EEE5;
   background: transparent;
   font-family: var(--font-mono);
   font-size: 0.68rem;
@@ -152,9 +141,9 @@
 }
 .footer-backtop:hover {
   transform: translateY(-3px);
-  border-color: #E7B83F;
-  color: #252323;
-  background: #E7B83F;
+  border-color: #B69A59;
+  color: #171717;
+  background: #B69A59;
 }
 
 @media (max-width: 980px) {

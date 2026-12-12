@@ -10,6 +10,8 @@ import { renderJourney } from '../sections/Journey/Journey';
 import { renderContact } from '../sections/Contact/Contact';
 import { renderHomePreview } from '../sections/Home/HomePreview';
 import { renderNorthStar } from '../sections/NorthStar/NorthStar';
+import { renderWorkbench } from '../sections/Workbench/Workbench';
+import { initTerminal, initTerminalBoot } from '../sections/Workbench/terminal';
 import { initReveal } from '../animations/reveal';
 import { initTextSplit } from '../animations/textSplit';
 import { initScrollProgress } from '../components/effects/ScrollProgress';
@@ -36,6 +38,7 @@ function renderPage(page: string): string {
     case 'projects': return renderProjects();
     case 'skills': return renderSkills();
     case 'journey': return renderJourney();
+    case 'workbench': return renderWorkbench();
     case 'contact': return renderContact();
     case 'home':
     default:
@@ -68,6 +71,8 @@ function initAll(): void {
   safe('textSplit', initTextSplit);
   safe('liquidMotion', initLiquidMotion);
   safe('reveal', initReveal);
+  safe('terminalBoot', initTerminalBoot);
+  safe('terminal', initTerminal);
   safe('scrollProgress', initScrollProgress);
   safe('backToTop', initBackToTop);
   safe('parallax', initParallax);
@@ -104,6 +109,7 @@ function syncStaticText(): void {
     projects: `${tr.nav.projects} — Alvino Haviz Abqori`,
     skills: `${tr.nav.skills} — Alvino Haviz Abqori`,
     journey: `${tr.nav.journey} — Alvino Haviz Abqori`,
+    workbench: `${tr.nav.workbench} — Alvino Haviz Abqori`,
     contact: `${tr.nav.contact} — Alvino Haviz Abqori`,
   };
   document.title = titles[page] || tr.meta.title;

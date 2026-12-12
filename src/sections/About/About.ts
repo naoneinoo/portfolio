@@ -11,21 +11,22 @@ export function renderAbout(): string {
   return `
   <section class="section about" id="about" aria-labelledby="about-heading">
     <div class="container">
-      <div class="section-header" data-reveal>
-        <span class="section-index">${tr.about.index}</span>
+      <div class="section-header section-header--split" data-reveal>
         <div>
-          <p class="label label-line">${tr.about.label}</p>
-          <h2 class="h2" id="about-heading" data-split="words" style="margin-top:1rem;">${tr.about.headingA}<br><span class="about-heading-muted">${tr.about.headingB}</span></h2>
+          <span class="section-index">${tr.about.index}</span>
+          <p class="label label-line" style="margin-top:1rem;">${tr.about.label}</p>
+          <h1 class="h2" id="about-heading" data-split="words" style="margin-top:1rem;">${tr.about.headingA}<br><span class="about-heading-muted">${tr.about.headingB}</span></h1>
         </div>
+        <p class="section-desc section-desc--right">${tr.about.paragraphs[0]}</p>
       </div>
 
       <div class="about-layout">
         <div class="about-body">
           <div class="about-visual" data-reveal="mask" aria-hidden="true">
             <div class="about-visual-inner">
-              <span class="about-visual-label">AH / ${new Date().getFullYear()}</span>
-              <span class="about-visual-big" data-parallax="0.05">BUILD<br>LEARN<br>SECURE</span>
-              <span class="about-visual-line"></span>
+              <span class="about-visual-label">PROFILE / ${new Date().getFullYear()}</span>
+              <span class="about-visual-big" data-parallax="0.05">BUILD<br><span class="about-visual-outline">LEARN</span><br>SECURE</span>
+              <span class="about-visual-note meta">Cybersecurity direction</span>
             </div>
           </div>
           ${paragraphs}

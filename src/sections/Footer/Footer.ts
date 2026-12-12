@@ -11,6 +11,7 @@ export function renderFooter(_currentPage: string = 'home'): string {
     { label: tr.nav.skills, href: './skills.html' },
     { label: tr.nav.projects, href: './projects.html' },
     { label: tr.nav.journey, href: './journey.html' },
+    { label: tr.nav.workbench, href: './workbench.html' },
     { label: tr.nav.contact, href: './contact.html' },
   ].map((item) => `<li><a class="footer-link" href="${item.href}" data-page-link><span class="footer-link-label">${item.label}</span></a></li>`).join('');
 

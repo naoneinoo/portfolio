@@ -11,17 +11,17 @@ export function renderContact(): string {
   return `
   <section class="section contact" id="contact" aria-labelledby="contact-heading">
     <div class="container">
-      <div class="section-header" data-reveal>
-        <span class="section-index">${tr.contact.index}</span>
+      <div class="section-header section-header--split" data-reveal>
         <div>
-          <p class="label label-line">${tr.contact.label}</p>
-          <h2 class="h2" id="contact-heading" data-text-reveal="tracking" style="margin-top:1rem;">${tr.contact.headingA}<br><span class="contact-heading-muted">${tr.contact.headingB}</span></h2>
+          <span class="section-index">${tr.contact.index}</span>
+          <p class="label label-line" style="margin-top:1rem;">${tr.contact.label}</p>
+          <h1 class="h2" id="contact-heading" style="margin-top:1rem;">${tr.contact.headingA}<br><span class="contact-heading-muted">${tr.contact.headingB}</span></h1>
         </div>
+        <p class="section-desc section-desc--right">${tr.contact.lead}</p>
       </div>
 
       <div class="contact-layout">
         <div class="contact-left" data-reveal>
-          <p class="contact-lead">${tr.contact.lead}</p>
           <p class="contact-body">${tr.contact.body}</p>
           <div class="contact-actions">
             <a class="btn" href="${githubProfile}" target="_blank" rel="noopener noreferrer" data-magnetic>

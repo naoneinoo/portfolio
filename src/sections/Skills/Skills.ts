@@ -18,13 +18,13 @@ export function renderSkills(): string {
   return `
   <section class="section skills" id="skills" aria-labelledby="skills-heading">
     <div class="container">
-      <div class="section-header" data-reveal>
-        <span class="section-index">${tr.skills.index}</span>
+      <div class="section-header section-header--split" data-reveal>
         <div>
-          <p class="label label-line">${tr.skills.label}</p>
-          <h2 class="h2" id="skills-heading" data-split="chars" style="margin-top:1rem;">${tr.skills.headingA}<br><span class="skills-heading-muted">${tr.skills.headingB}</span></h2>
-          <p class="section-desc">${tr.skills.desc}</p>
+          <span class="section-index">${tr.skills.index}</span>
+          <p class="label label-line" style="margin-top:1rem;">${tr.skills.label}</p>
+          <h1 class="h2" id="skills-heading" style="margin-top:1rem;">${tr.skills.headingA}<br><span class="skills-heading-muted">${tr.skills.headingB}</span></h1>
         </div>
+        <p class="section-desc section-desc--right">${tr.skills.desc}</p>
       </div>
 
       <div class="skills-grid">

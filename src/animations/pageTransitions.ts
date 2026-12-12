@@ -89,7 +89,7 @@ function ensureLayer(): HTMLElement {
           <stop offset="100%" stop-color="#252323" />
         </linearGradient>
         <radialGradient id="liquid-glow-grad" cx="32%" cy="28%" r="72%">
-          <stop offset="0%" stop-color="#E7B83F" stop-opacity="0.28" />
+          <stop offset="0%" stop-color="#B69A59" stop-opacity="0.28" />
           <stop offset="35%" stop-color="#C99B42" stop-opacity="0.16" />
           <stop offset="68%" stop-color="#781F2B" stop-opacity="0.0" />
           <stop offset="100%" stop-color="#252323" stop-opacity="0.0" />
@@ -224,7 +224,7 @@ export function initPageTransitions(): void {
     if (mainR > 70) {
       const vr = mainR * 0.72;
       pathVortex.setAttribute('d', makeD(cx, cy, vr, Math.max(0.15, wobble * 0.5), -phase * 0.8, 10, 1.0, 1.0));
-      pathVortex.style.stroke = 'rgba(231,184,63,0.11)';
+      pathVortex.style.stroke = 'rgba(182,154,89,0.11)';
       pathVortex.style.strokeWidth = '2';
     } else {
       pathVortex.setAttribute('d', '');

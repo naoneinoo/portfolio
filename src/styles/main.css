@@ -17,6 +17,7 @@
 @import "../sections/Contact/contact.css";
 @import "../sections/NorthStar/northstar.css";
 @import "../sections/Home/home.css";
+@import "../sections/Workbench/workbench.css";
 
 @import "./atmosphere.css";
 @import "./liquid.css";

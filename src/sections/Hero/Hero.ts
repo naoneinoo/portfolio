@@ -17,31 +17,31 @@ export function renderHero(): string {
         <span class="hero-top-left">
           <span class="label-line">${tr.hero.label} / ${year}</span>
         </span>
-        <span class="hero-top-right">${tr.hero.role}</span>
+        <span class="hero-top-right">${profile.location} — ${profile.handle}</span>
       </div>
 
       <div class="hero-main">
         <p class="hero-kicker label" data-hero-reveal style="--hero-delay:350ms">
           <span class="hero-kicker-rule" aria-hidden="true"></span>
-          ${profile.handle} — ${profile.location}
+          ${tr.hero.role}
         </p>
 
         <h1 class="hero-title display" aria-label="Alvino Haviz Abqori">
           <span class="hero-line-reveal">
             <span class="hero-line-reveal-inner" style="--line-delay:120ms">
-              <span class="hero-title-line" data-parallax="0.06">Alvino Haviz</span>
+              <span class="hero-title-line" data-parallax="0.06">Alvino</span>
             </span>
           </span>
           <span class="hero-line-reveal">
             <span class="hero-line-reveal-inner" style="--line-delay:240ms">
-              <span class="hero-title-line hero-title-line--indent text-outline" data-parallax="0.1">Abqori<span class="hero-title-dot">.</span></span>
+              <span class="hero-title-line hero-title-line--indent" data-parallax="0.1"><span class="text-outline">Haviz</span> Abqori<span class="hero-title-dot">.</span></span>
             </span>
           </span>
         </h1>
 
         <div class="hero-bottom">
           <div class="hero-intro" data-hero-reveal style="--hero-delay:650ms">
-            <p class="hero-tagline">${tr.hero.tagline}</p>
+            <p class="hero-tagline"><span class="serif-italic">${tr.hero.tagline}</span></p>
             <p class="hero-typing" aria-label="${tr.hero.role}">
               <span class="hero-typing-prefix" aria-hidden="true">&gt; </span>
               <span class="typewriter" id="heroTypewriter" data-typewriter></span>
@@ -62,16 +62,16 @@ export function renderHero(): string {
 
           <div class="hero-aside" data-hero-reveal style="--hero-delay:800ms">
             <div class="hero-aside-block">
+              <p class="label">${tr.hero.statusLabel}</p>
+              <p class="hero-status"><span class="hero-status-dot" aria-hidden="true"></span>${tr.hero.status}</p>
+            </div>
+            <div class="hero-aside-block">
               <p class="label">${tr.hero.focusLabel}</p>
               <ul class="hero-focus-list">
                 ${tr.hero.focus.map((item) => `<li>${item}</li>`).join('')}
               </ul>
             </div>
-            <div class="hero-aside-block">
-              <p class="label">${tr.hero.statusLabel}</p>
-              <p class="hero-status"><span class="hero-status-dot" aria-hidden="true"></span>${tr.hero.status}</p>
-            </div>
-            <div class="hero-aside-block">
+            <div class="hero-aside-block hero-aside-block--meta">
               <p class="label">Alias</p>
               <p class="hero-status">${profile.alias}</p>
             </div>
@@ -82,7 +82,7 @@ export function renderHero(): string {
       <div class="hero-foot meta" data-hero-reveal style="--hero-delay:1050ms">
         <span>${tr.hero.scroll}</span>
         <span class="hero-foot-line" aria-hidden="true"></span>
-        <span>${tr.hero.label}</span>
+        <span>01 / 06</span>
       </div>
     </div>
   </section>`;

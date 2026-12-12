@@ -111,3 +111,26 @@
   .section-header { grid-template-columns: 1fr; gap: 0.5rem; }
   .section-header .section-index { padding-top: 0; }
 }
+
+/* Editorial section header */
+.section-header--split {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.7fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: end;
+}
+.section-desc--right {
+  justify-self: end;
+  margin-top: 0;
+  padding-bottom: 0.5rem;
+  max-width: 34rem;
+}
+.section-header--editorial .section-desc { max-width: 42rem; }
+
+@media (max-width: 900px) {
+  .section-header--split {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  .section-desc--right { justify-self: start; max-width: 640px; padding-bottom: 0; }
+}

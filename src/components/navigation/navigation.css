@@ -207,3 +207,18 @@
   .nav-brand-name { display: none; }
   .nav-control-btn { padding: 0.35rem 0.5rem; }
 }
+
+/* Theme toggle refinement */
+.nav-control-btn--theme .theme-icon { color: var(--color-accent); }
+.nav-control-btn--theme .theme-text { font-size: 0.62rem; }
+@media (max-width: 520px) {
+  .nav-control-btn--theme .theme-text { display: none; }
+  .nav-control-btn--theme { padding-inline: 0.6rem; }
+}
+.nav-brand-mark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+}
+.nav-link.is-active .nav-link-index { color: var(--color-accent); }

@@ -9,7 +9,8 @@ export function renderNavbar(currentPage: string = 'home'): string {
     { label: tr.nav.projects, href: './projects.html', page: 'projects', index: '02' },
     { label: tr.nav.skills, href: './skills.html', page: 'skills', index: '03' },
     { label: tr.nav.journey, href: './journey.html', page: 'journey', index: '04' },
-    { label: tr.nav.contact, href: './contact.html', page: 'contact', index: '05' },
+    { label: tr.nav.workbench, href: './workbench.html', page: 'workbench', index: '05' },
+    { label: tr.nav.contact, href: './contact.html', page: 'contact', index: '06' },
   ];
 
   const links = navItems.map((item) => {
@@ -36,6 +37,10 @@ export function renderNavbar(currentPage: string = 'home'): string {
         <button class="nav-control-btn" id="langToggle" type="button" aria-label="${tr.controls.langLabel}" title="Switch language">
           <span class="nav-control-prefix" aria-hidden="true">/</span>
           <span class="lang-toggle-label">ID</span>
+        </button>
+        <button class="nav-control-btn nav-control-btn--theme" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Light mode">
+          <span class="theme-icon" aria-hidden="true"></span>
+          <span class="theme-text">LIGHT</span>
         </button>
         <button class="nav-toggle" id="navToggle" aria-label="${tr.nav.menuOpen}" aria-controls="navMenu" aria-expanded="false">
           <span class="nav-toggle-line"></span>
