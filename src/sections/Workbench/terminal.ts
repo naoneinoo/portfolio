@@ -118,6 +118,85 @@ const COMMANDS: Record<string, () => string> = {
   clear: () => '__CLEAR__',
 };
 
+function typeText(el: HTMLElement, text: string, speed: number): Promise<void> {
+  return new Promise((resolve) => {
+    let i = 0;
+    el.textContent = '';
+    const tick = () => {
+      i += 1;
+      el.textContent = text.slice(0, i);
+      if (i < text.length) {
+        window.setTimeout(tick, speed);
+      } else {
+        resolve();
+      }
+    };
+    tick();
+  });
+}
+
+export function initTerminalBoot(): void {
+  const frame = document.querySelector<HTMLElement>('.terminal-frame[data-terminal-animate]');
+  if (!frame) return;
+  if ((frame as any).__bootBound) return;
+  (frame as any).__bootBound = true;
+
+  const target = frame.querySelector<HTMLElement>('[data-term-type]');
+  const delayed = frame.querySelector<HTMLElement>('[data-term-reveal]');
+  if (!target) return;
+
+  const fullText = target.textContent || '';
+  const speed = Math.max(18, parseInt(target.dataset.termSpeed || '28', 10) || 28);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Prepare: hide delayed line until typing completes
+  if (delayed) {
+    delayed.style.opacity = '0';
+    delayed.style.transform = 'translateX(-6px)';
+    delayed.style.transition = 'opacity 350ms cubic-bezier(0.22,1,0.36,1), transform 350ms cubic-bezier(0.22,1,0.36,1)';
+  }
+
+  if (reduced) {
+    target.textContent = fullText;
+    if (delayed) { delayed.style.opacity = '1'; delayed.style.transform = 'none'; }
+    return;
+  }
+
+  target.textContent = '';
+  let started = false;
+
+  const run = async () => {
+    if (started) return;
+    started = true;
+    // small delay so frame reveal settles
+    await new Promise((r) => window.setTimeout(r, 300));
+    await typeText(target, fullText, speed);
+    if (delayed) {
+      delayed.style.opacity = '1';
+      delayed.style.transform = 'translateX(0)';
+    }
+  };
+
+  // Trigger when frame becomes visible (reveal adds .is-visible)
+  if (frame.classList.contains('is-visible')) {
+    void run();
+    return;
+  }
+
+  const obs = new MutationObserver(() => {
+    if (frame.classList.contains('is-visible')) {
+      obs.disconnect();
+      void run();
+    }
+  });
+  obs.observe(frame, { attributes: true, attributeFilter: ['class'] });
+
+  // Fallback: if already in view but reveal hasn't toggled yet
+  window.setTimeout(() => {
+    if (!started && frame.classList.contains('is-visible')) { obs.disconnect(); void run(); }
+  }, 1200);
+}
+
 export function initTerminal(): void {
   const input = document.getElementById('terminalInput') as HTMLInputElement | null;
   const output = document.getElementById('terminalOutput');

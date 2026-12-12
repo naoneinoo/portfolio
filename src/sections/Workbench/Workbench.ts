@@ -14,7 +14,7 @@ export function renderWorkbench(): string {
         </div>
       </div>
 
-      <div class="terminal-frame" data-reveal>
+      <div class="terminal-frame" data-reveal data-terminal-animate>
         <div class="terminal-bar">
           <div class="terminal-dots" aria-hidden="true">
             <span></span><span></span><span></span>
@@ -24,8 +24,8 @@ export function renderWorkbench(): string {
         </div>
         <div class="terminal-body" id="terminalBody">
           <div class="terminal-output" id="terminalOutput" aria-live="polite" aria-label="${tr.workbench.outputAria}">
-            <div class="term-line"><span class="term-dim">${tr.workbench.welcome1}</span></div>
-            <div class="term-line"><span class="term-dim">${tr.workbench.welcome2} </span><span class="term-accent">help</span><span class="term-dim"> ${tr.workbench.welcome3}</span></div>
+            <div class="term-line"><span class="term-dim" data-term-type data-term-speed="28">${tr.workbench.welcome1}</span></div>
+            <div class="term-line term-line--delayed" data-term-reveal><span class="term-dim">${tr.workbench.welcome2} </span><span class="term-accent">help</span><span class="term-dim"> ${tr.workbench.welcome3}</span></div>
             <div class="term-line term-line--spacer"></div>
           </div>
           <div class="terminal-input-row">

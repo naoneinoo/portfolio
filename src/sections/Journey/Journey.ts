@@ -36,15 +36,15 @@ export function renderJourney(): string {
         </div>
       </div>
 
-      <div class="journey-group" data-reveal>
-        <p class="label label-line journey-group-label">${tr.journey.educationLabel || 'Education'}</p>
+      <div class="journey-group">
+        <p class="label label-line journey-group-label" data-reveal="fade">${tr.journey.educationLabel || 'Education'}</p>
         <div class="journey-list">
           ${renderItems(education, 0)}
         </div>
       </div>
 
-      <div class="journey-group" data-reveal>
-        <p class="label label-line journey-group-label">${tr.journey.learningLabel || 'Learning'}</p>
+      <div class="journey-group">
+        <p class="label label-line journey-group-label" data-reveal="fade">${tr.journey.learningLabel || 'Learning'}</p>
         <div class="journey-list">
           ${renderItems(learning, education.length)}
         </div>

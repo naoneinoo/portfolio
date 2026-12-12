@@ -22,7 +22,7 @@ export function renderSkills(): string {
         <span class="section-index">${tr.skills.index}</span>
         <div>
           <p class="label label-line">${tr.skills.label}</p>
-          <h2 class="h2" id="skills-heading" style="margin-top:1rem;">${tr.skills.headingA}<br><span class="skills-heading-muted">${tr.skills.headingB}</span></h2>
+          <h2 class="h2" id="skills-heading" data-split="chars" style="margin-top:1rem;">${tr.skills.headingA}<br><span class="skills-heading-muted">${tr.skills.headingB}</span></h2>
           <p class="section-desc">${tr.skills.desc}</p>
         </div>
       </div>

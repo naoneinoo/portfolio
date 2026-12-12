@@ -15,7 +15,7 @@ export function renderContact(): string {
         <span class="section-index">${tr.contact.index}</span>
         <div>
           <p class="label label-line">${tr.contact.label}</p>
-          <h2 class="h2" id="contact-heading" style="margin-top:1rem;">${tr.contact.headingA}<br><span class="contact-heading-muted">${tr.contact.headingB}</span></h2>
+          <h2 class="h2" id="contact-heading" data-text-reveal="tracking" style="margin-top:1rem;">${tr.contact.headingA}<br><span class="contact-heading-muted">${tr.contact.headingB}</span></h2>
         </div>
       </div>
 

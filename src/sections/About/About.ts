@@ -3,7 +3,9 @@ import { t } from '../../i18n';
 
 export function renderAbout(): string {
   const tr = t();
-  const paragraphs = tr.about.paragraphs.map((p) => `<p class="body about-p">${p}</p>`).join('');
+  const paragraphs = tr.about.paragraphs
+    .map((p, i) => `<p class="body about-p" data-reveal="blur" style="--reveal-delay:${120 + i * 100}ms">${p}</p>`)
+    .join('');
   const focus = tr.about.focus.map((item) => `<li>${item}</li>`).join('');
 
   return `
@@ -13,12 +15,12 @@ export function renderAbout(): string {
         <span class="section-index">${tr.about.index}</span>
         <div>
           <p class="label label-line">${tr.about.label}</p>
-          <h2 class="h2" id="about-heading" style="margin-top:1rem;">${tr.about.headingA}<br><span class="about-heading-muted">${tr.about.headingB}</span></h2>
+          <h2 class="h2" id="about-heading" data-split="words" style="margin-top:1rem;">${tr.about.headingA}<br><span class="about-heading-muted">${tr.about.headingB}</span></h2>
         </div>
       </div>
 
       <div class="about-layout">
-        <div class="about-body" data-reveal>
+        <div class="about-body">
           <div class="about-visual" data-reveal="mask" aria-hidden="true">
             <div class="about-visual-inner">
               <span class="about-visual-label">AH / ${new Date().getFullYear()}</span>
@@ -29,7 +31,7 @@ export function renderAbout(): string {
           ${paragraphs}
         </div>
 
-        <aside class="about-aside" data-reveal style="--reveal-delay:100ms" aria-label="${tr.about.profileLabel}">
+        <aside class="about-aside" data-reveal style="--reveal-delay:150ms" aria-label="${tr.about.profileLabel}">
           <div class="about-card">
             <div class="about-card-top">
               <span class="label">${tr.about.profileLabel}</span>
