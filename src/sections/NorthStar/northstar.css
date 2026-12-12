@@ -25,9 +25,10 @@
 .northstar-motto {
   background: #252323;
   color: #F2EBDD;
-  padding: clamp(1.5rem, 3vw, 2.8rem);
+  padding: clamp(1.75rem, 3vw, 3rem);
   position: relative;
-  box-shadow: 10px 10px 0 #D8D0C2;
+  box-shadow: none;
+  border: 1px solid #3a3634;
 }
 .northstar-card-label { color: #E7B83F; margin-bottom: 1.25rem; display:block; }
 .northstar-motto-text { margin:0; }
@@ -64,10 +65,11 @@
 .northstar-destination {
   background: #781F2B;
   color: #F2EBDD;
-  padding: clamp(1.5rem, 3vw, 2.8rem);
+  padding: clamp(1.75rem, 3vw, 3rem);
   position: relative;
   overflow: hidden;
-  box-shadow: 10px 10px 0 #252323;
+  box-shadow: none;
+  border: 1px solid rgba(242,235,221,0.12);
 }
 .northstar-destination__inner { position: relative; z-index: 2; height: 100%; display:flex; flex-direction:column; }
 .northstar-orbit {
@@ -120,7 +122,7 @@
 :root[data-theme="light"] .northstar { background: #F2EBDD; color: #252323; }
 :root[data-theme="light"] .northstar-title-solid { color: #252323; }
 :root[data-theme="light"] .northstar-title-outline { -webkit-text-stroke-color: #781F2B; }
-:root[data-theme="light"] .northstar-motto { background: #FBF6EF; color: #252323; box-shadow: 10px 10px 0 #E6DCCB; }
+:root[data-theme="light"] .northstar-motto { background: #FBF6EF; color: #252323; box-shadow: none; border: 1px solid #D8D0C2; }
 :root[data-theme="light"] .northstar-motto .northstar-card-label { color: #781F2B; }
 :root[data-theme="light"] .northstar-motto-line--serif { color: #252323; }
 :root[data-theme="light"] .northstar-motto-line--solid { color: #252323; }
@@ -135,8 +137,8 @@
 }
 @media (max-width: 700px) {
   .northstar-title-outline { padding-left: 0; -webkit-text-stroke-width: 1.2px; }
-  .northstar-motto, .northstar-destination { box-shadow: 6px 6px 0 #D8D0C2; }
-  :root[data-theme="light"] .northstar-motto { box-shadow: 6px 6px 0 #E6DCCB; }
+  .northstar-motto, .northstar-destination { box-shadow: none; }
+  :root[data-theme="light"] .northstar-motto { box-shadow: none; }
   .northstar-motto-line--outline { -webkit-text-stroke-width: 1px; }
   .northstar-destination__title-bottom { -webkit-text-stroke-width: 1.2px; }
   .northstar-orbit { width: 180px; height: 180px; right: -10px; top: 0.5rem; }
