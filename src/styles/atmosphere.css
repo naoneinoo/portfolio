@@ -231,6 +231,7 @@ body::before {
 .workbench .section-index { color: #E7B83F !important; }
 .workbench .label-line { color: #D8D1C7 !important; }
 .workbench .label-line::before { background: #E7B83F !important; }
+.workbench .h2 { color: #F2EBDD; }
 .workbench .h2 .workbench-heading-muted { color: #D8D1C7; -webkit-text-stroke: 0; -webkit-text-fill-color: currentColor; }
 .terminal-frame {
   border: 1px solid #4A4340;
