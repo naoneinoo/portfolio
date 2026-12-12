@@ -436,6 +436,7 @@ function liquidWipeReveal(el: HTMLElement, delay = 0): void {
     } else {
       el.style.clipPath = '';
       el.style.willChange = 'auto';
+      el.classList.remove('liquid-reveal-ready');
       el.classList.add('is-liquid-visible');
     }
   };
@@ -448,7 +449,7 @@ function setupLiquidRevealGroup(targets: HTMLElement[], stagger = 180): void {
   const uniq = targets.filter((el, i) => targets.indexOf(el) === i && !el.hasAttribute('data-liquid-reveal') && !el.hasAttribute('data-hero-reveal') && !el.hasAttribute('data-reveal'));
   if (uniq.length === 0) return;
   if (reduced() || !('IntersectionObserver' in window)) {
-    uniq.forEach((el) => { el.style.clipPath = ''; el.style.opacity = '1'; el.classList.add('is-liquid-visible'); });
+    uniq.forEach((el) => { el.style.clipPath = ''; el.style.opacity = '1'; el.classList.remove('liquid-reveal-ready'); el.classList.add('is-liquid-visible'); });
     return;
   }
   uniq.forEach((el) => {
@@ -467,7 +468,7 @@ function setupLiquidRevealGroup(targets: HTMLElement[], stagger = 180): void {
   }, { threshold: 0.25 });
   uniq.forEach((el) => io.observe(el));
   window.setTimeout(() => {
-    uniq.forEach((el) => { if (!el.classList.contains('is-liquid-visible')) { el.style.clipPath = ''; el.style.opacity = '1'; } });
+    uniq.forEach((el) => { if (!el.classList.contains('is-liquid-visible')) { el.style.clipPath = ''; el.style.opacity = '1'; el.classList.remove('liquid-reveal-ready'); el.classList.add('is-liquid-visible'); } });
   }, 3500);
 }
 

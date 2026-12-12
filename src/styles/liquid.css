@@ -130,6 +130,10 @@
   clip-path: inset(0 100% 0 0 round 0 0 0 0);
   will-change: clip-path;
 }
+[data-liquid-reveal].liquid-reveal-ready.is-liquid-visible {
+  clip-path: none;
+  will-change: auto;
+}
 .liquid-text-ink {
   position: relative;
   display: inline;
