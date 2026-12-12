@@ -4,7 +4,8 @@ function reduced() { return prefersReducedMotion(); }
 
 const SESSION_KEY = 'pt-liquid';
 const COVER_COLOR = '#2A1A1D'; // dark wine-black (burgundy + soft black)
-const BLOB_POINTS = 12;
+const BLOB_POINTS = 10;
+const FRAME_MS = 1000 / 60;
 
 /* ---------- organic blob path ---------- */
 type Pt = { x: number; y: number };
@@ -97,9 +98,9 @@ function ensureLayer(): HTMLElement {
           <stop offset="0%" stop-color="#B03A42" stop-opacity="0.22" />
           <stop offset="100%" stop-color="#781F2B" stop-opacity="0.0" />
         </radialGradient>
-        <filter id="liquid-goo" x="-10%" y="-10%" width="130%" height="140%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
-          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -9" result="goo" />
+        <filter id="liquid-goo" x="-5%" y="-5%" width="115%" height="125%" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="goo" />
           <feComposite in="SourceGraphic" in2="goo" operator="atop"/>
         </filter>
       </defs>
@@ -122,6 +123,9 @@ function ensureLayer(): HTMLElement {
 }
 
 function setSvgSize(svg: SVGSVGElement, w: number, h: number) {
+  const size = `${w} ${h}`;
+  if (svg.dataset.size === size) return;
+  svg.dataset.size = size;
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   svg.setAttribute('width', String(w));
   svg.setAttribute('height', String(h));
@@ -142,6 +146,7 @@ function q(sel: string, root: ParentNode): SVGPathElement {
   // safety: never leave page hidden if something fails
   window.setTimeout(() => document.getElementById('pt-prime')?.remove(), 6000);
 })();
+
 export function initPageTransitions(): void {
   const layer = ensureLayer();
   const svg = layer.querySelector<SVGSVGElement>('.liquid-transition__svg')!;
@@ -164,7 +169,7 @@ export function initPageTransitions(): void {
   const resetLayer = () => {
     stopRaf();
     layer.classList.remove('is-entering', 'is-leaving');
-    document.documentElement.classList.remove('is-page-leaving');
+    document.documentElement.classList.remove('is-page-leaving', 'is-page-entering');
     [pathBack, pathMid, pathMain, pathGlow, pathSheen, pathRim, pathDropA, pathDropB, pathDropC, pathVortex].forEach((p) => p.setAttribute('d', ''));
     navigating = false;
   };
@@ -179,13 +184,11 @@ export function initPageTransitions(): void {
     h: number,
     spread = 1,
   ) => {
-    setSvgSize(svg, w, h);
     const mainR = Math.max(0, r);
     const backR = mainR > 0 ? mainR * (1.08 + 0.012 * spread) + 26 * spread : 0;
     const midR = mainR > 0 ? mainR * (1.035 + 0.008 * spread) + 12 * spread : 0;
     const sheenR = mainR > 0 ? mainR * 0.965 : 0;
 
-    // Organic drift per layer for depth (not a static concentric scale)
     const backCx = cx + (w * 0.012) * spread;
     const backCy = cy + (h * 0.010) * spread;
     const midCx = cx - (w * 0.006) * spread;
@@ -200,35 +203,36 @@ export function initPageTransitions(): void {
     pathRim.setAttribute('d', makeD(cx, cy, mainR * 0.992, wobble * 0.98, phase + 0.05, BLOB_POINTS, 1, 1));
     pathSheen.setAttribute('d', makeD(sheenCx, sheenCy, sheenR, wobble * 1.05, phase - 0.35, BLOB_POINTS, 0.99, 1.01));
 
-    // Apocalypse satellite droplets: spread from multiple directions and collide/merge into the main mass.
-    const dropR = Math.max(0, mainR * 0.34);
-    const orbit = mainR * 0.55 + Math.min(w, h) * 0.08;
+    // Satellite droplets: fewer points than the main mass to keep cost down.
+    const dropR = Math.max(0, mainR * 0.32);
+    const orbit = mainR * 0.52 + Math.min(w, h) * 0.07;
     const aA = phase * 0.9;
-    const aB = phase * 0.9 + Math.PI * 0.72;
-    const aC = phase * 0.9 + Math.PI * 1.44;
-    const dAx = cx + Math.cos(aA) * orbit * 0.65 - w * 0.18 * (1 - Math.min(1, mainR / (Math.max(w,h) * 0.7)));
-    const dAy = cy + Math.sin(aA) * orbit * 0.35 - h * 0.10;
-    const dBx = cx + Math.cos(aB) * orbit * 0.55 + w * 0.16 * (1 - Math.min(1, mainR / (Math.max(w,h) * 0.7)));
-    const dBy = cy + Math.sin(aB) * orbit * 0.45 + h * 0.08;
+    const aB = phase * 0.9 + Math.PI * 0.76;
+    const aC = phase * 0.9 + Math.PI * 1.48;
+    const cover = 1 - Math.min(1, mainR / (Math.max(w, h) * 0.7));
+    const dAx = cx + Math.cos(aA) * orbit * 0.65 - w * 0.16 * cover;
+    const dAy = cy + Math.sin(aA) * orbit * 0.35 - h * 0.09;
+    const dBx = cx + Math.cos(aB) * orbit * 0.55 + w * 0.14 * cover;
+    const dBy = cy + Math.sin(aB) * orbit * 0.45 + h * 0.07;
     const dCx = cx + Math.cos(aC) * orbit * 0.45 + w * 0.04;
-    const dCy = cy + Math.sin(aC) * orbit * 0.60 - h * 0.16;
-    const showDrops = mainR > 18;
-    pathDropA.setAttribute('d', showDrops ? makeD(dAx, dAy, dropR * 0.85, wobble * 1.15, phase + 1.1, 9, 1.05, 0.95) : '');
-    pathDropB.setAttribute('d', showDrops ? makeD(dBx, dBy, dropR * 0.72, wobble * 1.2, phase + 2.0, 9, 0.95, 1.05) : '');
-    pathDropC.setAttribute('d', showDrops ? makeD(dCx, dCy, dropR * 0.62, wobble * 1.25, phase + 2.8, 9, 1.0, 1.0) : '');
+    const dCy = cy + Math.sin(aC) * orbit * 0.58 - h * 0.14;
+    const showDrops = mainR > 20;
+    pathDropA.setAttribute('d', showDrops ? makeD(dAx, dAy, dropR * 0.85, wobble * 1.05, phase + 1.1, 8, 1.05, 0.95) : '');
+    pathDropB.setAttribute('d', showDrops ? makeD(dBx, dBy, dropR * 0.72, wobble * 1.1, phase + 2.0, 8, 0.95, 1.05) : '');
+    pathDropC.setAttribute('d', showDrops ? makeD(dCx, dCy, dropR * 0.6, wobble * 1.12, phase + 2.8, 8, 1.0, 1.0) : '');
 
-    // Vortex ring (subtle) to sell the "liquid apocalypse" swirl
-    if (mainR > 60) {
+    if (mainR > 70) {
       const vr = mainR * 0.72;
-      pathVortex.setAttribute('d', makeD(cx, cy, vr, Math.max(0.15, wobble * 0.55), -phase * 0.8, BLOB_POINTS, 1.0, 1.0));
-      pathVortex.setAttribute('stroke', 'rgba(231,184,63,0.12)');
-      pathVortex.setAttribute('stroke-width', '2');
+      pathVortex.setAttribute('d', makeD(cx, cy, vr, Math.max(0.15, wobble * 0.5), -phase * 0.8, 10, 1.0, 1.0));
+      pathVortex.style.stroke = 'rgba(231,184,63,0.11)';
+      pathVortex.style.strokeWidth = '2';
     } else {
       pathVortex.setAttribute('d', '');
     }
   };
 
   const paintClosed = (w: number, h: number, wobble = 0.35, phase = 0.6) => {
+    setSvgSize(svg, w, h);
     const cx = w * 0.5;
     const cy = h * 0.5;
     const maxR = Math.hypot(w, h) * 0.9;
@@ -242,6 +246,7 @@ export function initPageTransitions(): void {
       return;
     }
     sessionStorage.removeItem(SESSION_KEY);
+    stopRaf();
 
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -259,24 +264,24 @@ export function initPageTransitions(): void {
 
     // Paint full cover synchronously before removing the prime so no flash.
     paintClosed(w, h, 0.45, 0.4);
-    // remove prime (reveals page-shell underneath, but liquid covers it)
     document.getElementById('pt-prime')?.remove();
 
     if (reduced()) {
-      // Accessibility fallback: simple quick dissolve, no morph motion
       layer.classList.remove('is-entering');
       resetLayer();
       document.documentElement.classList.remove('is-page-entering');
       return;
     }
 
-    const duration = 1350;
+    const duration = 1200;
     const t0 = performance.now();
+    let last = 0;
     const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
 
     const tick = (now: number) => {
+      if (last && now - last < FRAME_MS * 0.75) { rafId = requestAnimationFrame(tick); return; }
+      last = now;
       const p = Math.min(1, (now - t0) / duration);
-      const e = easeOut(p);
 
       // Main body opens first; back/mid linger slightly for layered "peel/melt" depth.
       const mainP = Math.min(1, p * 1.06);
@@ -286,35 +291,29 @@ export function initPageTransitions(): void {
       const midP = Math.max(0, Math.min(1, (p - 0.03) / 0.97));
       const midE = easeOut(midP);
 
-      const wobbleMain = 0.62 + 0.28 * Math.sin(p * Math.PI) + 0.10 * (1 - p);
+      const wobbleMain = 0.58 + 0.24 * Math.sin(p * Math.PI) + 0.08 * (1 - p);
       const phase = p * Math.PI * 2.0;
 
-      setSvgSize(svg, w, h);
       // back layer (lingers)
-      {
-        const r = maxR * 1.12 * (1 - backE);
-        const cx = startCx + (endCx - startCx) * (backE * 0.72);
-        const cy = startCy + (endCy - startCy) * (backE * 0.72);
-        pathBack.setAttribute('d', makeD(cx + w * 0.012, cy + h * 0.01, r, wobbleMain * 0.78, phase + 0.9, BLOB_POINTS, 1.02, 0.98));
-      }
+      const backR = maxR * 1.12 * (1 - backE);
+      const backCx = startCx + (endCx - startCx) * (backE * 0.72);
+      const backCy = startCy + (endCy - startCy) * (backE * 0.72);
+      pathBack.setAttribute('d', makeD(backCx + w * 0.012, backCy + h * 0.01, Math.max(0, backR), wobbleMain * 0.78, phase + 0.9, BLOB_POINTS, 1.02, 0.98));
+
       // mid layer
-      {
-        const r = maxR * 1.05 * (1 - midE);
-        const cx = startCx + (endCx - startCx) * (midE * 0.78);
-        const cy = startCy + (endCy - startCy) * (midE * 0.78);
-        pathMid.setAttribute('d', makeD(cx - w * 0.006, cy + h * 0.004, r, wobbleMain * 0.9, phase + 0.42, BLOB_POINTS, 1.01, 0.99));
-      }
-      // main layer (opens)
-      {
-        const r = maxR * (1 - mainE);
-        const cx = startCx + (endCx - startCx) * (mainE * 0.86);
-        const cy = startCy + (endCy - startCy) * (mainE * 0.86);
-        const d = makeD(cx, cy, r, wobbleMain, phase, BLOB_POINTS, 1, 1);
-        pathMain.setAttribute('d', d);
-        pathGlow.setAttribute('d', makeD(cx, cy, r * 0.98, wobbleMain * 0.95, phase + 0.12, BLOB_POINTS, 1, 1));
-        pathRim.setAttribute('d', makeD(cx, cy, r * 0.992, wobbleMain * 0.98, phase + 0.05, BLOB_POINTS, 1, 1));
-        pathSheen.setAttribute('d', makeD(cx - w * 0.012, cy - h * 0.01, r * 0.96, wobbleMain * 1.05, phase - 0.35, BLOB_POINTS, 0.99, 1.01));
-      }
+      const midR = maxR * 1.05 * (1 - midE);
+      const midCx = startCx + (endCx - startCx) * (midE * 0.78);
+      const midCy = startCy + (endCy - startCy) * (midE * 0.78);
+      pathMid.setAttribute('d', makeD(midCx - w * 0.006, midCy + h * 0.004, Math.max(0, midR), wobbleMain * 0.9, phase + 0.42, BLOB_POINTS, 1.01, 0.99));
+
+      // main layer + detail layers follow main mass (keeps drops/rim in sync)
+      const mainR = maxR * (1 - mainE);
+      const cx = startCx + (endCx - startCx) * (mainE * 0.86);
+      const cy = startCy + (endCy - startCy) * (mainE * 0.86);
+      paintFrame(cx, cy, mainR, wobbleMain, phase, w, h, 1);
+      // Re-apply layered peel offsets for back/mid (paintFrame painted centered back/mid).
+      pathBack.setAttribute('d', makeD(backCx + w * 0.012, backCy + h * 0.01, Math.max(0, backR), wobbleMain * 0.78, phase + 0.9, BLOB_POINTS, 1.02, 0.98));
+      pathMid.setAttribute('d', makeD(midCx - w * 0.006, midCy + h * 0.004, Math.max(0, midR), wobbleMain * 0.9, phase + 0.42, BLOB_POINTS, 1.01, 0.99));
 
       if (p < 1) {
         rafId = requestAnimationFrame(tick);
@@ -325,10 +324,10 @@ export function initPageTransitions(): void {
     };
     rafId = requestAnimationFrame(tick);
 
-    // Let content reveals start as the liquid opens (tuned to match new duration)
+    // Let content reveals start as the liquid opens.
     window.setTimeout(() => {
       document.documentElement.classList.remove('is-page-entering');
-    }, 1550);
+    }, 1350);
   };
 
   document.documentElement.classList.add('page-enter-ready');
@@ -396,43 +395,43 @@ export function initPageTransitions(): void {
       layer.classList.add('is-leaving');
       layer.classList.remove('is-entering');
       document.documentElement.classList.add('is-page-leaving');
+      setSvgSize(svg, w, h);
 
-      const duration = 1180;
+      const duration = 1050;
       const t0 = performance.now();
-      // fluid surge: quick response, then powerful expansion, gentle settle
+      let last = 0;
       const easeOutCubic = (p: number) => 1 - Math.pow(1 - p, 3);
       const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 
       const tick = (now: number) => {
+        if (last && now - last < FRAME_MS * 0.75) { rafId = requestAnimationFrame(tick); return; }
+        last = now;
         const p = Math.min(1, (now - t0) / duration);
 
-        // "Response first" then takeover surge.
-        // 0..0.16: bloom from menu point (small but visible) — tactile response
+        // 0..0.16: bloom from menu point (tactile response)
         // 0.16..1: liquid surges to full-screen takeover
         const bloom = easeOutCubic(Math.min(1, p / 0.16));
         const surge = easeInOut(Math.max(0, (p - 0.10) / 0.90));
         const r = maxR * (0.10 * bloom + 0.90 * surge);
 
-        // Drift toward center as it fills, feels like liquid flooding the space
+        // Drift toward center as it fills.
         const drift = easeOutCubic(p);
         const cx = originX + (w * 0.5 - originX) * (drift * 0.22);
         const cy = originY + (h * 0.5 - originY) * (drift * 0.22);
 
-        // Wobble stays alive during expansion (organic deformation), calms near full cover
-        const wobble = 0.78 - 0.26 * easeOutCubic(p) + 0.14 * Math.sin(p * Math.PI * 2.2) * (1 - p * 0.55);
-        const phase = p * Math.PI * 2.4;
+        const wobble = 0.72 - 0.24 * easeOutCubic(p) + 0.12 * Math.sin(p * Math.PI * 2.0) * (1 - p * 0.55);
+        const phase = p * Math.PI * 2.2;
 
         paintFrame(cx, cy, r, wobble, phase, w, h, 1);
 
         if (p < 1) {
           rafId = requestAnimationFrame(tick);
         } else {
-          // hold fully covered for a beat, then navigate
           paintClosed(w, h, 0.32, phase + 0.2);
           sessionStorage.setItem(SESSION_KEY, '1');
           window.setTimeout(() => {
             window.location.href = url.href;
-          }, 100);
+          }, 80);
         }
       };
 

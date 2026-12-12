@@ -193,6 +193,7 @@ function initSectionDividers(): void {
   let last = 0;
   const tick = (now: number) => {
     if (visibleCount <= 0) { raf = 0; return; }
+    if (document.documentElement.classList.contains('is-page-leaving') || document.documentElement.classList.contains('is-page-entering')) { raf = requestAnimationFrame(tick); last = now; return; }
     if (now - last > 42) { render(now); last = now; }
     raf = requestAnimationFrame(tick);
   };
@@ -388,6 +389,7 @@ function initAmbientLiquids(): void {
   let last = 0;
   const tick = (now: number) => {
     if (visible <= 0) { raf = 0; return; }
+    if (document.documentElement.classList.contains('is-page-leaving') || document.documentElement.classList.contains('is-page-entering')) { raf = requestAnimationFrame(tick); last = now; return; }
     if (now - last > 48) { render(now); last = now; }
     raf = requestAnimationFrame(tick);
   };
@@ -699,7 +701,7 @@ function initLiquidImageMasks(): void {
     };
     render(0);
     let visible = 0; let raf = 0; let last = 0;
-    const tick = (now: number) => { if (visible <= 0) { raf = 0; return; } if (now - last > 60) { render(now); last = now; } raf = requestAnimationFrame(tick); };
+    const tick = (now: number) => { if (visible <= 0) { raf = 0; return; } if (document.documentElement.classList.contains('is-page-leaving') || document.documentElement.classList.contains('is-page-entering')) { raf = requestAnimationFrame(tick); last = now; return; } if (now - last > 60) { render(now); last = now; } raf = requestAnimationFrame(tick); };
     const ensure = () => { if (!raf && visible > 0) raf = requestAnimationFrame(tick); };
     const io = new IntersectionObserver((entries) => { entries.forEach((e) => { visible += e.isIntersecting ? 1 : -1; }); if (visible < 0) visible = 0; ensure(); }, { threshold: 0.01 });
     items.forEach((it) => io.observe(it.wrap));
@@ -802,6 +804,7 @@ function initFloatingMotion(): void {
   let last = 0;
   const tick = (now: number) => {
     if (visible.size === 0) { raf = 0; return; }
+    if (document.documentElement.classList.contains('is-page-leaving') || document.documentElement.classList.contains('is-page-entering')) { raf = requestAnimationFrame(tick); last = now; return; }
     if (now - last > 40) { // ~25fps
       floaters.forEach((f) => {
         if (!visible.has(f.el)) return;

@@ -468,14 +468,22 @@
 .liquid-transition__path-vortex { opacity: 0.9; transform-origin: 50% 50%; }
 .liquid-transition__goo { filter: url(#liquid-goo); }
 
+@media (pointer: coarse), (max-width: 768px) {
+  .liquid-transition__goo { filter: none; }
+}
+
 /* Outgoing page distortion (liquid takeover begins) */
-.page-shell { transition: filter 420ms ease, transform 420ms ease, opacity 420ms ease; will-change: filter, transform; }
+.page-shell {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease;
+}
 html.is-page-leaving .page-shell {
-  filter: blur(1.5px) saturate(1.08);
-  transform: scale(0.992) translate3d(0, -0.4%, 0);
+  transform: scale(0.985) translate3d(0, -0.5%, 0);
+  opacity: 0.96;
+  will-change: transform, opacity;
 }
 html.is-page-entering .page-shell {
-  filter: blur(0.6px);
+  opacity: 0.995;
+  will-change: opacity;
 }
 
 /* Directional repulsion safety: never move nav/text controls layout */
