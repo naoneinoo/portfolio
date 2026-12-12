@@ -49,6 +49,17 @@ body::before {
 .hero-title-line { position: relative; display: inline-block; max-width: 100%; }
 .hero-title-line--indent::before,
 .hero-title-line--indent::after { content: none !important; }
+.hero-title-line:not(.hero-title-line--indent) {
+  color: #F2EBDD;
+  -webkit-text-fill-color: #F2EBDD;
+  -webkit-text-stroke: 0;
+}
+.hero-title-line--indent.text-outline {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.6px #E7B83F;
+  paint-order: stroke fill;
+}
 
 /* ===== ABOUT (Bone White, burgundy/crimson highlights) ===== */
 .about.section {
