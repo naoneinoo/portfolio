@@ -130,8 +130,8 @@ export function initPageTransitions(): void {
       vx: (Math.random() - 0.5) * 0.35,
     })) : [];
 
-    const holdMs = reduced() ? 0 : 2200;   // pause while one color fills screen
-    const fadeMs = reduced() ? 80 : 1600;  // then fade out (particles)
+    const holdMs = reduced() ? 0 : 2600;   // pause while one color fills screen
+    const fadeMs = reduced() ? 80 : 1800;  // then fade out (particles)
     const start = performance.now() + holdMs;
     const ease = (p: number) => 1 - Math.pow(1 - p, 3);
 
@@ -175,7 +175,7 @@ export function initPageTransitions(): void {
     requestAnimationFrame(step);
 
     // allow content reveals only after hold + most of fade (no collision)
-    const revealAfter = reduced() ? 50 : (2200 + 1600 + 1200);
+    const revealAfter = reduced() ? 50 : (2600 + 1800 + 1200);
     window.setTimeout(() => document.documentElement.classList.remove('is-page-entering'), revealAfter);
   };
 
@@ -260,25 +260,25 @@ export function initPageTransitions(): void {
       { color: dest.solid, opacity: 1 }
     ], { duration: 2600, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
 
-    // 2) Solid takes over only after zoom has filled the screen, then holds
+    // 2) Solid takes over only after zoom has fully filled the screen, then holds
     solid.animate([
       { opacity: 0 },
-      { opacity: 0, offset: 0.72 },
-      { opacity: 1, offset: 0.86 },
+      { opacity: 0, offset: 0.82 },
+      { opacity: 1, offset: 0.92 },
       { opacity: 1 }
-    ], { duration: 3200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    ], { duration: 3600, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
 
     // Hide letter once solid has fully covered
     wrap.animate([
       { opacity: 1 },
-      { opacity: 1, offset: 0.88 },
+      { opacity: 1, offset: 0.92 },
       { opacity: 0 }
-    ], { duration: 3200, easing: 'ease', fill: 'forwards' });
+    ], { duration: 3600, easing: 'ease', fill: 'forwards' });
 
     // Store destination color for the incoming page to morph from
     sessionStorage.setItem('pt-color', dest.solid);
 
     // Navigate after full solid hold
-    window.setTimeout(() => { window.location.href = url.href; }, 3400);
+    window.setTimeout(() => { window.location.href = url.href; }, 3900);
   }, { capture: true });
 }
