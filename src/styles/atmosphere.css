@@ -24,6 +24,23 @@ body::before {
   opacity: 0.88;
   pointer-events: none;
 }
+@media (max-width: 1024px) {
+  .hero::after {
+    width: min(34vw, 320px);
+    opacity: 0.72;
+  }
+}
+@media (max-width: 768px) {
+  .hero::after {
+    width: min(42vw, 220px);
+    top: 0;
+    right: 0;
+    bottom: auto;
+    height: min(52vw, 240px);
+    clip-path: polygon(24% 0, 100% 0, 100% 100%, 0% 100%);
+    opacity: 0.62;
+  }
+}
 .hero-ambient-orb {
   background: radial-gradient(circle at 35% 35%, rgba(231,184,63,0.14), rgba(229,57,53,0.05) 45%, transparent 70%) !important;
 }
