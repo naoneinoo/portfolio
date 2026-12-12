@@ -55,10 +55,10 @@ body::before {
   -webkit-text-stroke: 0;
 }
 .hero-title-line--indent.text-outline {
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.6px #E7B83F;
-  paint-order: stroke fill;
+  color: #E7B83F;
+  -webkit-text-fill-color: #E7B83F;
+  -webkit-text-stroke: 0;
+  paint-order: normal;
 }
 
 /* ===== ABOUT (Bone White, burgundy/crimson highlights) ===== */
@@ -105,7 +105,7 @@ body::before {
 .about-visual-label { color: #E7B83F; }
 .about-visual-big { color: rgba(242,235,221,0.08); }
 .about-visual-line { background: rgba(229,57,53,0.75); }
-.about .h2 .about-heading-muted { -webkit-text-stroke-color: rgba(120,31,43,0.55); color: transparent; }
+.about .h2 .about-heading-muted { color: #6A5F5C; -webkit-text-stroke: 0; -webkit-text-fill-color: currentColor; }
 
 /* ===== PROJECTS (Bone White, editorial open list) ===== */
 .projects.section {
@@ -120,7 +120,7 @@ body::before {
 .projects .section-index { color: #781F2B !important; }
 .projects .label-line { color: #4A4543 !important; }
 .projects .label-line::before { background: #E53935 !important; }
-.projects .h2 .projects-heading-muted { -webkit-text-stroke-color: rgba(120,31,43,0.45); }
+.projects .h2 .projects-heading-muted { color: #6A5F5C; -webkit-text-stroke: 0; -webkit-text-fill-color: currentColor; }
 
 /* Editorial project rows: open, no box-shadow, no colored stripe */
 .project-row {
@@ -160,7 +160,7 @@ body::before {
 .skills .section-index { color: #E7B83F !important; }
 .skills .label-line { color: #D8D1C7 !important; }
 .skills .label-line::before { background: #E53935 !important; }
-.skills .h2 .skills-heading-muted { -webkit-text-stroke-color: rgba(231,184,63,0.55); }
+.skills .h2 .skills-heading-muted { color: #D8D1C7; -webkit-text-stroke: 0; -webkit-text-fill-color: currentColor; }
 .skills-grid { gap: 0; border-top: 1px solid #4A4340; }
 .skill-group {
   background: transparent;
@@ -193,7 +193,7 @@ body::before {
 .journey .section-index { color: #E7B83F !important; }
 .journey .label-line { color: #D8D1C7 !important; }
 .journey .label-line::before { background: #E7B83F !important; }
-.journey .h2 .journey-heading-muted { -webkit-text-stroke-color: rgba(231,184,63,0.55); }
+.journey .h2 .journey-heading-muted { color: #D8D1C7; -webkit-text-stroke: 0; -webkit-text-fill-color: currentColor; }
 .journey-list { border-top: 1px solid #4A4340; position: relative; }
 .journey-list::before { content: none; }
 .journey-item {
@@ -214,7 +214,7 @@ body::before {
 .workbench .section-index { color: #E7B83F !important; }
 .workbench .label-line { color: #D8D1C7 !important; }
 .workbench .label-line::before { background: #E7B83F !important; }
-.workbench .h2 .workbench-heading-muted { -webkit-text-stroke-color: rgba(231,184,63,0.55); }
+.workbench .h2 .workbench-heading-muted { color: #D8D1C7; -webkit-text-stroke: 0; -webkit-text-fill-color: currentColor; }
 .terminal-frame {
   border: 1px solid #4A4340;
   box-shadow: 0 16px 48px rgba(0,0,0,0.22);
@@ -245,7 +245,7 @@ body::before {
 .contact .label-line { color: #E8DCD8 !important; }
 .contact .label-line::before { background: #E7B83F !important; }
 .contact .h2 { color: #F2EBDD; }
-.contact .h2 .contact-heading-muted { -webkit-text-stroke-color: rgba(231,184,63,0.6); }
+.contact .h2 .contact-heading-muted { color: #E8DCD8; -webkit-text-stroke: 0; -webkit-text-fill-color: currentColor; }
 .contact .contact-lead { color: #F2EBDD; }
 .contact .contact-body { color: #E8DCD8; }
 .contact .contact-value { color: #F2EBDD; }
@@ -264,7 +264,7 @@ body::before {
 .home-preview .label-line { color: #D8D1C7 !important; }
 .home-preview .label-line::before { background: #E53935 !important; }
 .home-preview .h2 { color: #F2EBDD; }
-.home-preview .h2 .projects-heading-muted { -webkit-text-stroke-color: rgba(231,184,63,0.55); }
+.home-preview .h2 .projects-heading-muted { color: #D8D1C7; -webkit-text-stroke: 0; -webkit-text-fill-color: currentColor; }
 .home-projects-grid { gap: 0; border-top: 1px solid #4A4340; }
 .home-project {
   background: transparent;
@@ -290,7 +290,7 @@ body::before {
 .home-explore .label-line { color: #4A4543 !important; }
 .home-explore .label-line::before { background: #E53935 !important; }
 .home-explore .h2 { color:#252323; }
-.home-explore .h2 .projects-heading-muted { -webkit-text-stroke-color: rgba(120,31,43,0.45); }
+.home-explore .h2 .projects-heading-muted { color: #6A5F5C; -webkit-text-stroke: 0; -webkit-text-fill-color: currentColor; }
 .home-link-row { border-bottom-color:#D8D0C2; }
 .home-link-label { color: #252323; }
 
