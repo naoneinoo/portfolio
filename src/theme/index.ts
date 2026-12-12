@@ -83,7 +83,7 @@ function spawnThemeParticles(target: Theme): void {
 export function toggleTheme(): void {
   const current = (document.documentElement.getAttribute('data-theme') as Theme) || 'dark';
   const next = current === 'dark' ? 'light' : 'dark';
-  spawnThemeParticles(next);
+  try { spawnThemeParticles(next); } catch {}
   setTheme(next);
 }
 
