@@ -237,7 +237,7 @@ export function initPageTransitions(): void {
     layer.classList.add('is-leaving');
 
     // Scale letter so it fully covers viewport (100%+)
-    const targetScale = Math.max((vw * 4.5) / Math.max(rect.width, 1), (vh * 4.5) / Math.max(rect.height, 1), 28);
+    const targetScale = Math.max((vw * 10) / Math.max(rect.width, 1), (vh * 10) / Math.max(rect.height, 1), 80);
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
     const moveX = (vw / 2 - centerX);
