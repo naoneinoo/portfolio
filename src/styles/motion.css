@@ -707,7 +707,7 @@ body.cursor-hidden .cursor-ring { opacity: 0; }
   z-index: 0;
   opacity: 0.9;
 }
-/* Liquid morph page transition */
+/* Liquid morph page transition — full-screen liquid takeover */
 .liquid-transition {
   position: fixed;
   inset: 0;
@@ -715,10 +715,11 @@ body.cursor-hidden .cursor-ring { opacity: 0; }
   pointer-events: none;
   visibility: hidden;
   overflow: hidden;
+  contain: layout paint style;
 }
 .liquid-transition.is-leaving {
   visibility: visible;
-  pointer-events: auto;
+  pointer-events: auto; /* block clicks during takeover */
 }
 .liquid-transition.is-entering {
   visibility: visible;
@@ -731,31 +732,72 @@ body.cursor-hidden .cursor-ring { opacity: 0; }
   height: 100%;
   display: block;
 }
+/* Layered liquid depth: back = deep crimson shadow, mid = body, main = brand gradient, glow = gold warmth, rim = gold edge */
 .liquid-transition__path-back {
-  fill: #511923;
+  fill: #3A1018;
+  opacity: 0.96;
+}
+.liquid-transition__path-mid {
+  fill: #6B1B28;
+  opacity: 0.94;
 }
 .liquid-transition__path-main {
   fill: url(#liquid-fill-grad);
+  opacity: 0.985;
+}
+.liquid-transition__path-glow {
+  mix-blend-mode: screen;
+  opacity: 0.9;
 }
 .liquid-transition__path-rim {
   fill: none;
-  stroke: rgba(231, 184, 63, 0.28);
-  stroke-width: 1.2;
+  stroke: rgba(201, 155, 66, 0.55);
+  stroke-width: 1.6;
   vector-effect: non-scaling-stroke;
+  opacity: 0.9;
+}
+.liquid-transition__path-sheen {
+  fill: none;
+  stroke: rgba(242, 235, 221, 0.18);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.75;
+}
+
+/* Subtle vignette pulse during takeover for cinematic depth */
+.liquid-transition::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(176, 48, 56, 0.10), transparent 70%),
+    radial-gradient(ellipse 120% 120% at 50% 50%, transparent 40%, rgba(37, 35, 35, 0.35) 100%);
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+.liquid-transition.is-leaving::after,
+.liquid-transition.is-entering::after {
+  opacity: 1;
 }
 
 /* Hold content reveals while liquid morph settles on enter */
 html.is-page-entering [data-reveal] {
-  transition-delay: calc(var(--reveal-delay, 0ms) + 900ms) !important;
+  transition-delay: calc(var(--reveal-delay, 0ms) + 1050ms) !important;
   transition-duration: 1100ms !important;
 }
 html.is-page-entering .hero.hero-animate [data-hero-reveal] {
-  transition-delay: calc(var(--hero-delay, 0ms) + 850ms) !important;
+  transition-delay: calc(var(--hero-delay, 0ms) + 980ms) !important;
   transition-duration: 1000ms !important;
 }
 html.is-page-entering .hero.hero-animate .hero-line-reveal-inner {
-  transition-delay: calc(var(--line-delay, 0ms) + 780ms) !important;
+  transition-delay: calc(var(--line-delay, 0ms) + 900ms) !important;
   transition-duration: 1200ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-transition__path-glow,
+  .liquid-transition__path-sheen { display: none; }
+  .liquid-transition::after { transition: none; }
 }
 /* ---------- Reduced motion: disable entrance animations ---------- */
 @media (prefers-reduced-motion: reduce) {
