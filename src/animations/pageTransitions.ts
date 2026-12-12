@@ -130,8 +130,8 @@ export function initPageTransitions(): void {
       vx: (Math.random() - 0.5) * 0.35,
     })) : [];
 
-    const holdMs = reduced() ? 0 : 2600;   // pause while one color fills screen
-    const fadeMs = reduced() ? 80 : 1800;  // then fade out (particles)
+    const holdMs = reduced() ? 0 : 1000;   // pause 1s while one color fills screen
+    const fadeMs = reduced() ? 80 : 1400;  // then fade out (particles)
     const start = performance.now() + holdMs;
     const ease = (p: number) => 1 - Math.pow(1 - p, 3);
 
@@ -175,7 +175,7 @@ export function initPageTransitions(): void {
     requestAnimationFrame(step);
 
     // allow content reveals only after hold + most of fade (no collision)
-    const revealAfter = reduced() ? 50 : 9000; // keep delays active long enough for staggered reveals
+    const revealAfter = reduced() ? 50 : 10000; // keep delays active long enough for staggered reveals
     window.setTimeout(() => document.documentElement.classList.remove('is-page-entering'), revealAfter);
   };
 
