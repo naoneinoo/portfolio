@@ -2,8 +2,9 @@ import { prefersReducedMotion } from '../lib/utils';
 
 function reduced(): boolean { return prefersReducedMotion(); }
 function canHover(): boolean { return window.matchMedia('(hover: hover) and (pointer: fine)').matches; }
+function canHoverFine(): boolean { return canHover() && !reduced(); }
 
-/* ---------- organic blob path (small, local copy) ---------- */
+/* ---------- organic blob helpers ---------- */
 type Pt = { x: number; y: number };
 
 function blobPoints(
@@ -51,31 +52,29 @@ interface DividerDef {
   topColor: string;
   bottomColor: string;
   accent?: string;
-  flip?: boolean;
 }
 
-function buildDividerSvg(def: DividerDef): HTMLElement {
+function buildDividerSvg(className: string, accent: string): HTMLElement {
   const wrap = document.createElement('div');
-  wrap.className = `liquid-divider ${def.className}`;
+  wrap.className = `liquid-divider ${className}`;
   wrap.setAttribute('aria-hidden', 'true');
   const uid = `ld-${Math.random().toString(36).slice(2, 8)}`;
   wrap.innerHTML = `
     <svg class="liquid-divider__svg" viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="${uid}-g" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="${def.accent || def.topColor}" stop-opacity="0.0" />
-          <stop offset="50%" stop-color="${def.accent || def.topColor}" stop-opacity="0.55" />
-          <stop offset="100%" stop-color="${def.accent || def.topColor}" stop-opacity="0.0" />
+          <stop offset="0%" stop-color="${accent}" stop-opacity="0.0" />
+          <stop offset="50%" stop-color="${accent}" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="${accent}" stop-opacity="0.0" />
         </linearGradient>
       </defs>
-      <path class="liquid-divider__path liquid-divider__path--main" fill="${def.topColor}"></path>
+      <path class="liquid-divider__path liquid-divider__path--main" fill="${accent}"></path>
       <path class="liquid-divider__path liquid-divider__path--rim" fill="none" stroke="url(#${uid}-g)" stroke-width="1.2" opacity="0.8"></path>
     </svg>`;
   return wrap;
 }
 
-function dividerPath(w: number, h: number, phase: number, wobble: number, flip: boolean): string {
-  // A horizontal organic edge: top anchored, bottom edge wobbles.
+function dividerPath(w: number, h: number, phase: number, wobble: number): string {
   const steps = 12;
   const pts: Pt[] = [];
   const baseY = h * 0.45;
@@ -89,7 +88,6 @@ function dividerPath(w: number, h: number, phase: number, wobble: number, flip: 
     const y = baseY + wave;
     pts.push({ x, y });
   }
-  // build a closed shape covering the "top" color side
   let d = `M 0 0 L ${w.toFixed(1)} 0 L ${w.toFixed(1)} ${pts[pts.length - 1].y.toFixed(2)}`;
   for (let i = pts.length - 2; i >= 0; i--) {
     const p = pts[i];
@@ -99,11 +97,6 @@ function dividerPath(w: number, h: number, phase: number, wobble: number, flip: 
     d += ` Q ${next.x.toFixed(2)} ${next.y.toFixed(2)} ${cx.toFixed(2)} ${cy.toFixed(2)}`;
   }
   d += ` L 0 ${pts[0].y.toFixed(2)} Z`;
-
-  if (flip) {
-    // mirror vertically
-    return d; // keep simple; we use flip by swapping colors/order
-  }
   return d;
 }
 
@@ -126,41 +119,36 @@ function rimPath(w: number, h: number, phase: number, wobble: number): string {
 
 function initSectionDividers(): void {
   const defs: DividerDef[] = [
-    {
-      afterSelector: '.hero',
-      className: 'liquid-divider--hero-to-star',
-      topColor: '#252323',   // hero (dark)
-      bottomColor: '#F2EBDD', // northstar (bone)
-      accent: '#C99B42',
-    },
-    {
-      afterSelector: '.northstar',
-      className: 'liquid-divider--star-to-preview',
-      topColor: '#F2EBDD',   // northstar (bone)
-      bottomColor: '#252323', // home-preview (dark)
-      accent: '#781F2B',
-    },
-    {
-      afterSelector: '.home-journey',
-      className: 'liquid-divider--journey-to-explore',
-      topColor: '#35302E',   // home-journey (charcoal)
-      bottomColor: '#F2EBDD', // home-explore (bone)
-      accent: '#E7B83F',
-    },
+    // Home
+    { afterSelector: '.hero', className: 'liquid-divider--hero-to-star', topColor: '#252323', bottomColor: '#F2EBDD', accent: '#C99B42' },
+    { afterSelector: '.northstar', className: 'liquid-divider--star-to-preview', topColor: '#F2EBDD', bottomColor: '#252323', accent: '#781F2B' },
+    { afterSelector: '.home-preview', className: 'liquid-divider--preview-to-journey', topColor: '#252323', bottomColor: '#35302E', accent: '#C99B42' },
+    { afterSelector: '.home-journey', className: 'liquid-divider--journey-to-explore', topColor: '#35302E', bottomColor: '#F2EBDD', accent: '#E7B83F' },
+    // Inner pages: subtle divider between section header band and content (inserted inside section, after header)
+    { afterSelector: '.about .section-header', className: 'liquid-divider--about-header', topColor: '#F2EBDD', bottomColor: '#F2EBDD', accent: '#781F2B' },
+    { afterSelector: '.skills .section-header', className: 'liquid-divider--skills-header', topColor: '#252323', bottomColor: '#252323', accent: '#E7B83F' },
+    { afterSelector: '.projects .section-header', className: 'liquid-divider--projects-header', topColor: '#252323', bottomColor: '#252323', accent: '#C99B42' },
+    { afterSelector: '.journey .section-header', className: 'liquid-divider--journey-header', topColor: '#35302E', bottomColor: '#35302E', accent: '#E7B83F' },
+    { afterSelector: '.contact .section-header', className: 'liquid-divider--contact-header', topColor: '#781F2B', bottomColor: '#781F2B', accent: '#E7B83F' },
+    // Journey: flowing transition between education and learning groups
+    { afterSelector: '.journey .journey-group:first-of-type', className: 'liquid-divider--journey-groups', topColor: '#35302E', bottomColor: '#35302E', accent: '#C99B42' },
   ];
 
-  const created: { wrap: HTMLElement; main: SVGPathElement; rim: SVGPathElement; phaseOffset: number }[] = [];
+  const created: { wrap: HTMLElement; main: SVGPathElement; rim: SVGPathElement; phaseOffset: number; ampScale: number }[] = [];
 
   defs.forEach((def, idx) => {
     const anchor = document.querySelector(def.afterSelector);
     if (!anchor || !anchor.parentNode) return;
-    // avoid duplicates
-    if (anchor.nextElementSibling?.classList.contains('liquid-divider')) return;
-    const wrap = buildDividerSvg(def);
+    if (anchor.nextElementSibling?.classList.contains(def.className)) return;
+    if (anchor.nextElementSibling?.classList.contains('liquid-divider') && def.className.startsWith('liquid-divider--hero')) return;
+    // avoid duplicates by class
+    if (anchor.parentNode.querySelector(`:scope > .${def.className}`)) return;
+    const wrap = buildDividerSvg(def.className, def.accent || '#C99B42');
     anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
     const main = wrap.querySelector<SVGPathElement>('.liquid-divider__path--main')!;
     const rim = wrap.querySelector<SVGPathElement>('.liquid-divider__path--rim')!;
-    created.push({ wrap, main, rim, phaseOffset: idx * 1.3 });
+    const ampScale = def.className.includes('header') || def.className.includes('groups') ? 0.45 : 1;
+    created.push({ wrap, main, rim, phaseOffset: idx * 1.1, ampScale });
   });
 
   if (created.length === 0) return;
@@ -169,57 +157,47 @@ function initSectionDividers(): void {
     created.forEach((item, idx) => {
       const rect = item.wrap.getBoundingClientRect();
       const w = Math.max(320, rect.width || 1440);
-      const h = Math.max(56, rect.height || 90);
+      const h = Math.max(36, rect.height || 90);
       const phase = t * 0.00022 + item.phaseOffset;
-      const wobble = 0.55 + 0.08 * Math.sin(t * 0.00018 + idx);
-      item.main.setAttribute('d', dividerPath(w, h, phase, wobble, false));
+      const wobble = (0.55 + 0.08 * Math.sin(t * 0.00018 + idx)) * item.ampScale;
+      item.main.setAttribute('d', dividerPath(w, h, phase, wobble));
       item.rim.setAttribute('d', rimPath(w, h, phase, wobble));
       const svg = item.wrap.querySelector('svg');
       if (svg) svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     });
   };
 
-  // initial paint
   render(0);
+  if (reduced()) return;
 
-  if (reduced()) return; // static organic shape is enough
-
-  // Animate only when any divider is visible
   let visibleCount = 0;
   let raf = 0;
   let last = 0;
-
   const tick = (now: number) => {
     if (visibleCount <= 0) { raf = 0; return; }
-    if (now - last > 42) { // ~24fps, light
-      render(now);
-      last = now;
-    }
+    if (now - last > 42) { render(now); last = now; }
     raf = requestAnimationFrame(tick);
   };
   const ensure = () => { if (!raf && visibleCount > 0) raf = requestAnimationFrame(tick); };
-
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => { visibleCount += e.isIntersecting ? 1 : -1; });
     if (visibleCount < 0) visibleCount = 0;
     ensure();
   }, { threshold: 0.01 });
-
   created.forEach((c) => io.observe(c.wrap));
 }
 
-/* ---------- 2. Ambient Liquid Background ---------- */
+/* ---------- 2. Ambient Liquid Background (per-page) ---------- */
 interface AmbientDef {
   sectionSelector: string;
   className: string;
   colors: [string, string];
-  opacity?: number;
-  size?: number;
+  size?: 'sm' | 'md' | 'lg';
 }
 
 function createAmbientBlob(def: AmbientDef): HTMLElement {
   const wrap = document.createElement('div');
-  wrap.className = `liquid-ambient ${def.className}`;
+  wrap.className = `liquid-ambient ${def.className} liquid-ambient--${def.size || 'md'}`;
   wrap.setAttribute('aria-hidden', 'true');
   const uid = `la-${Math.random().toString(36).slice(2, 8)}`;
   wrap.innerHTML = `
@@ -237,29 +215,32 @@ function createAmbientBlob(def: AmbientDef): HTMLElement {
 
 function initAmbientLiquids(): void {
   const defs: AmbientDef[] = [
-    {
-      sectionSelector: '.hero',
-      className: 'liquid-ambient--hero',
-      colors: ['rgba(231,184,63,0.28)', 'rgba(120,31,43,0.10)'],
-    },
-    {
-      sectionSelector: '.contact',
-      className: 'liquid-ambient--contact',
-      colors: ['rgba(231,184,63,0.22)', 'rgba(242,235,221,0.06)'],
-    },
-    {
-      sectionSelector: '.northstar',
-      className: 'liquid-ambient--northstar',
-      colors: ['rgba(229,57,53,0.18)', 'rgba(231,184,63,0.10)'],
-    },
+    // Home
+    { sectionSelector: '.hero', className: 'liquid-ambient--hero', colors: ['rgba(231,184,63,0.28)', 'rgba(120,31,43,0.10)'], size: 'lg' },
+    { sectionSelector: '.northstar', className: 'liquid-ambient--northstar', colors: ['rgba(229,57,53,0.18)', 'rgba(231,184,63,0.10)'], size: 'md' },
+    { sectionSelector: '.home-preview', className: 'liquid-ambient--home-preview', colors: ['rgba(201,155,66,0.18)', 'rgba(120,31,43,0.08)'], size: 'md' },
+    { sectionSelector: '.home-journey', className: 'liquid-ambient--home-journey', colors: ['rgba(231,184,63,0.14)', 'rgba(201,155,66,0.06)'], size: 'sm' },
+    // About
+    { sectionSelector: '.about', className: 'liquid-ambient--about', colors: ['rgba(120,31,43,0.10)', 'rgba(231,184,63,0.14)'], size: 'md' },
+    { sectionSelector: '.about', className: 'liquid-ambient--about-b', colors: ['rgba(231,184,63,0.10)', 'rgba(242,235,221,0.04)'], size: 'sm' },
+    // Skills
+    { sectionSelector: '.skills', className: 'liquid-ambient--skills', colors: ['rgba(231,184,63,0.16)', 'rgba(120,31,43,0.10)'], size: 'lg' },
+    // Projects
+    { sectionSelector: '.projects', className: 'liquid-ambient--projects', colors: ['rgba(201,155,66,0.16)', 'rgba(242,235,221,0.04)'], size: 'md' },
+    { sectionSelector: '.projects', className: 'liquid-ambient--projects-b', colors: ['rgba(120,31,43,0.12)', 'rgba(231,184,63,0.06)'], size: 'sm' },
+    // Journey
+    { sectionSelector: '.journey', className: 'liquid-ambient--journey', colors: ['rgba(231,184,63,0.14)', 'rgba(120,31,43,0.10)'], size: 'md' },
+    // Contact
+    { sectionSelector: '.contact', className: 'liquid-ambient--contact', colors: ['rgba(231,184,63,0.22)', 'rgba(242,235,221,0.06)'], size: 'lg' },
   ];
 
-  const items: { wrap: HTMLElement; path: SVGPathElement; phase: number; speed: number; cx: number; cy: number; r: number }[] = [];
+  const items: { wrap: HTMLElement; path: SVGPathElement; phase: number; speed: number; cx: number; cy: number; r: number; sx: number; sy: number }[] = [];
 
   defs.forEach((def, i) => {
     const section = document.querySelector<HTMLElement>(def.sectionSelector);
     if (!section) return;
-    // Ensure the section can host absolutely positioned child
+    // avoid duplicates
+    if (section.querySelector(`.${def.className.replace(/\s+/g, '.')}`)) return;
     const pos = window.getComputedStyle(section).position;
     if (pos === 'static') section.style.position = 'relative';
     const wrap = createAmbientBlob(def);
@@ -268,8 +249,10 @@ function initAmbientLiquids(): void {
     items.push({
       wrap, path,
       phase: i * 1.7,
-      speed: 0.00018 + i * 0.00003,
-      cx: 100, cy: 100, r: 72,
+      speed: 0.00016 + (i % 3) * 0.00003,
+      cx: 100, cy: 100, r: def.size === 'lg' ? 74 : def.size === 'sm' ? 66 : 70,
+      sx: 1 + (i % 2) * 0.06,
+      sy: 0.9 + (i % 3) * 0.04,
     });
   });
 
@@ -279,9 +262,8 @@ function initAmbientLiquids(): void {
     items.forEach((it) => {
       const wobble = 0.45 + 0.10 * Math.sin(now * 0.00025 + it.phase);
       const phase = now * it.speed + it.phase;
-      const d = makeD(it.cx, it.cy, it.r, wobble, phase, 9, 1, 0.92);
+      const d = makeD(it.cx, it.cy, it.r, wobble, phase, 9, it.sx, it.sy);
       it.path.setAttribute('d', d);
-      // very subtle drift via transform (GPU-friendly)
       const dx = Math.sin(now * 0.00012 + it.phase) * 10;
       const dy = Math.cos(now * 0.00010 + it.phase) * 8;
       const rot = Math.sin(now * 0.00007 + it.phase) * 6;
@@ -297,10 +279,7 @@ function initAmbientLiquids(): void {
   let last = 0;
   const tick = (now: number) => {
     if (visible <= 0) { raf = 0; return; }
-    if (now - last > 48) { // ~20fps is enough for ambient
-      render(now);
-      last = now;
-    }
+    if (now - last > 48) { render(now); last = now; }
     raf = requestAnimationFrame(tick);
   };
   const ensure = () => { if (!raf && visible > 0) raf = requestAnimationFrame(tick); };
@@ -317,11 +296,9 @@ function liquidWipeReveal(el: HTMLElement, delay = 0): void {
   if (reduced()) {
     el.style.clipPath = '';
     el.style.opacity = '1';
+    el.classList.add('is-liquid-visible');
     return;
   }
-  const reduce = reduced();
-  if (reduce) return;
-
   const duration = 1100;
   const start = performance.now() + delay;
   el.style.willChange = 'clip-path';
@@ -330,15 +307,11 @@ function liquidWipeReveal(el: HTMLElement, delay = 0): void {
   const tick = (now: number) => {
     const t = Math.max(0, now - start);
     const p = Math.min(1, t / duration);
-    // easeOutCubic
     const e = 1 - Math.pow(1 - p, 3);
-    // progress of wipe (0 -> 100%)
-    const progress = e * 112; // overshoot a bit so wave clears
-    // build a wavy right edge using polygon points
+    const progress = e * 112;
     const steps = 10;
-    const wobble = (1 - e) * 10; // wave amplitude fades out
+    const wobble = (1 - e) * 10;
     let poly = 'polygon(0% 0%,';
-    // top edge goes to right boundary at progress
     for (let i = 0; i <= steps; i++) {
       const y = (i / steps) * 100;
       const wave = Math.sin((i / steps) * Math.PI * 2.2 + p * Math.PI * 2) * wobble;
@@ -347,7 +320,6 @@ function liquidWipeReveal(el: HTMLElement, delay = 0): void {
     }
     poly += ' 0% 100%)';
     el.style.clipPath = poly;
-
     if (p < 1) {
       requestAnimationFrame(tick);
     } else {
@@ -357,57 +329,75 @@ function liquidWipeReveal(el: HTMLElement, delay = 0): void {
     }
   };
 
-  // initial hidden state
   el.style.clipPath = 'polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)';
   requestAnimationFrame(tick);
 }
 
-function initLiquidTextReveals(): void {
-  const targets = Array.from(document.querySelectorAll<HTMLElement>('.northstar-motto-line'));
-  if (targets.length === 0) return;
-
+function setupLiquidRevealGroup(targets: HTMLElement[], stagger = 180): void {
+  const uniq = targets.filter((el, i) => targets.indexOf(el) === i && !el.hasAttribute('data-liquid-reveal'));
+  if (uniq.length === 0) return;
   if (reduced() || !('IntersectionObserver' in window)) {
-    targets.forEach((el) => { el.style.clipPath = ''; el.style.opacity = '1'; });
+    uniq.forEach((el) => { el.style.clipPath = ''; el.style.opacity = '1'; el.classList.add('is-liquid-visible'); });
     return;
   }
-
-  // Neutralize parent mask reveal so it doesn't double-mask the liquid wipe
-  const mottoContainer = document.querySelector<HTMLElement>('.northstar-motto[data-reveal]');
-  if (mottoContainer) {
-    mottoContainer.removeAttribute('data-reveal');
-    mottoContainer.style.clipPath = '';
-    mottoContainer.style.opacity = '1';
-    mottoContainer.classList.add('is-visible');
-  }
-
-  // Mark targets ready
-  targets.forEach((el) => {
+  uniq.forEach((el) => {
     el.setAttribute('data-liquid-reveal', '');
     el.classList.add('liquid-reveal-ready');
     el.style.clipPath = 'polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)';
   });
-
   const io = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       const el = entry.target as HTMLElement;
       io.unobserve(el);
-      const idx = targets.indexOf(el);
-      liquidWipeReveal(el, Math.max(0, idx) * 180);
+      const idx = uniq.indexOf(el);
+      liquidWipeReveal(el, Math.max(0, idx) * stagger);
     });
   }, { threshold: 0.25 });
-
-  targets.forEach((el) => io.observe(el));
-
-  // Safety fallback: never leave text hidden
+  uniq.forEach((el) => io.observe(el));
   window.setTimeout(() => {
-    targets.forEach((el) => {
-      if (!el.classList.contains('is-liquid-visible')) {
-        el.style.clipPath = '';
-        el.style.opacity = '1';
-      }
-    });
-  }, 3000);
+    uniq.forEach((el) => { if (!el.classList.contains('is-liquid-visible')) { el.style.clipPath = ''; el.style.opacity = '1'; } });
+  }, 3500);
+}
+
+function initLiquidTextReveals(): void {
+  // NorthStar motto (dramatic, existing) - keep
+  const mottoLines = Array.from(document.querySelectorAll<HTMLElement>('.northstar-motto-line'));
+  if (mottoLines.length > 0) {
+    const mottoContainer = document.querySelector<HTMLElement>('.northstar-motto[data-reveal]');
+    if (mottoContainer) {
+      mottoContainer.removeAttribute('data-reveal');
+      mottoContainer.style.clipPath = '';
+      mottoContainer.style.opacity = '1';
+      mottoContainer.classList.add('is-visible');
+    }
+    setupLiquidRevealGroup(mottoLines, 180);
+  }
+
+  // About: subtle liquid text reveal on heading muted line
+  const aboutMuted = document.querySelector<HTMLElement>('.about-heading-muted');
+  if (aboutMuted) setupLiquidRevealGroup([aboutMuted], 0);
+
+  // Contact: elegant liquid reveal on heading muted line
+  const contactMuted = document.querySelector<HTMLElement>('.contact-heading-muted');
+  if (contactMuted) setupLiquidRevealGroup([contactMuted], 0);
+
+  // Skills: fluid reveal on heading muted
+  const skillsMuted = document.querySelector<HTMLElement>('.skills-heading-muted');
+  if (skillsMuted) setupLiquidRevealGroup([skillsMuted], 0);
+
+  // Projects: subtle reveal on heading muted
+  const projectsMuted = document.querySelector<HTMLElement>('.projects-heading-muted');
+  if (projectsMuted) setupLiquidRevealGroup([projectsMuted], 0);
+
+  // Journey: flowing reveal on heading muted
+  const journeyMuted = document.querySelector<HTMLElement>('.journey-heading-muted');
+  if (journeyMuted) setupLiquidRevealGroup([journeyMuted], 0);
+
+  // Home preview: reveal muted headings
+  document.querySelectorAll<HTMLElement>('.home-journey-heading-muted, .home-explore .projects-heading-muted').forEach((el) => {
+    setupLiquidRevealGroup([el], 0);
+  });
 }
 
 /* ---------- 4. Liquid Image/Visual Mask (organic blob reveal) ---------- */
@@ -428,84 +418,115 @@ function blobClipPath(cx: number, cy: number, r: number, wobble: number, phase: 
   return `polygon(${pts.join(',')})`;
 }
 
-function initLiquidImageMasks(): void {
-  const visuals = Array.from(document.querySelectorAll<HTMLElement>('.about-visual'));
-  if (visuals.length === 0) return;
-
-  // Add sheen
-  visuals.forEach((v) => {
-    if (!v.querySelector('.about-visual__liquid-sheen')) {
-      const sheen = document.createElement('span');
-      sheen.className = 'about-visual__liquid-sheen';
-      sheen.setAttribute('aria-hidden', 'true');
-      v.appendChild(sheen);
+function animateBlobReveal(el: HTMLElement, duration = 1200): void {
+  if (reduced()) { el.style.clipPath = ''; el.classList.add('is-liquid-visible'); return; }
+  const t0 = performance.now();
+  const tick = (now: number) => {
+    const p = Math.min(1, (now - t0) / duration);
+    const e = 1 - Math.pow(1 - p, 3);
+    const r = e * 88;
+    const wobble = 0.55 * (1 - e * 0.65) + 0.08 * Math.sin(p * Math.PI);
+    const phase = p * Math.PI * 1.4;
+    const cx = 45 + (50 - 45) * e;
+    const cy = 62 - (62 - 50) * e;
+    el.style.clipPath = blobClipPath(cx, cy, r, wobble, phase);
+    if (p < 1) {
+      requestAnimationFrame(tick);
+    } else {
+      el.style.clipPath = 'inset(0% 0% 0% 0% round 2px)';
+      window.setTimeout(() => { el.style.clipPath = ''; }, 150);
+      el.classList.add('is-liquid-visible');
+      el.style.willChange = 'auto';
     }
-  });
+  };
+  el.style.willChange = 'clip-path';
+  requestAnimationFrame(tick);
+}
 
-  if (reduced() || !('IntersectionObserver' in window)) {
-    // let existing reveal/mask handle it
-    visuals.forEach((v) => v.classList.add('is-liquid-visible'));
-    return;
+function initLiquidImageMasks(): void {
+  // About visual (existing)
+  const visuals = Array.from(document.querySelectorAll<HTMLElement>('.about-visual'));
+  if (visuals.length > 0) {
+    visuals.forEach((v) => {
+      if (!v.querySelector('.about-visual__liquid-sheen')) {
+        const sheen = document.createElement('span');
+        sheen.className = 'about-visual__liquid-sheen';
+        sheen.setAttribute('aria-hidden', 'true');
+        v.appendChild(sheen);
+      }
+    });
+    if (reduced() || !('IntersectionObserver' in window)) {
+      visuals.forEach((v) => v.classList.add('is-liquid-visible'));
+    } else {
+      visuals.forEach((v) => {
+        v.classList.add('liquid-mask-ready');
+        v.removeAttribute('data-reveal');
+        v.style.opacity = '1';
+        v.style.clipPath = blobClipPath(50, 60, 0, 0.5, 0);
+      });
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          io.unobserve(entry.target);
+          animateBlobReveal(entry.target as HTMLElement);
+        });
+      }, { threshold: 0.2 });
+      visuals.forEach((v) => io.observe(v));
+      window.setTimeout(() => { visuals.forEach((v) => { if (!v.classList.contains('is-liquid-visible')) { v.style.clipPath = ''; v.style.opacity = '1'; } }); }, 3000);
+    }
   }
 
-  // Take over from the plain mask reveal: we'll use our own clip-path animation
-  visuals.forEach((v) => {
-    v.classList.add('liquid-mask-ready');
-    v.removeAttribute('data-reveal'); // prevent conflict with reveal.ts
-    v.style.opacity = '1';
-    // start hidden as a small blob
-    v.style.clipPath = blobClipPath(50, 60, 0, 0.5, 0);
+  // Projects: organic image masking on decorative visual plates (injected)
+  const projectRows = Array.from(document.querySelectorAll<HTMLElement>('.project-row'));
+  projectRows.forEach((row, i) => {
+    if (row.querySelector('.project-liquid-mask')) return;
+    const mask = document.createElement('div');
+    mask.className = 'project-liquid-mask';
+    mask.setAttribute('aria-hidden', 'true');
+    const uid = `pm-${i}-${Math.random().toString(36).slice(2, 6)}`;
+    mask.innerHTML = `
+      <svg class="project-liquid-mask__svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="${uid}-g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="rgba(231,184,63,0.22)" />
+            <stop offset="100%" stop-color="rgba(120,31,43,0.18)" />
+          </linearGradient>
+        </defs>
+        <path class="project-liquid-mask__path" fill="url(#${uid}-g)"></path>
+      </svg>`;
+    row.appendChild(mask);
+    const path = mask.querySelector<SVGPathElement>('.project-liquid-mask__path')!;
+    // static shape initially
+    path.setAttribute('d', makeD(100, 100, 72, 0.35, i * 0.8, 10, 1.05, 0.95));
   });
 
-  const animateReveal = (el: HTMLElement) => {
-    const duration = 1200;
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - t0) / duration);
-      const e = 1 - Math.pow(1 - p, 3); // easeOutCubic
-      // radius grows from 0 to ~85% (enough to cover rect)
-      const r = e * 88;
-      // wobble lively early, settles
-      const wobble = 0.55 * (1 - e * 0.65) + 0.08 * Math.sin(p * Math.PI);
-      const phase = p * Math.PI * 1.4;
-      // center drifts slightly upward as it reveals
-      const cx = 45 + (50 - 45) * e;
-      const cy = 62 - (62 - 50) * e;
-      el.style.clipPath = blobClipPath(cx, cy, r, wobble, phase);
-      if (p < 1) {
-        requestAnimationFrame(tick);
-      } else {
-        // fully reveal with clean inset
-        el.style.clipPath = 'inset(0% 0% 0% 0% round 2px)';
-        // after a moment, remove clip-path so it doesn't create a stacking context issue
-        window.setTimeout(() => { el.style.clipPath = ''; }, 150);
-        el.classList.add('is-liquid-visible');
-        el.style.willChange = 'auto';
-      }
+  // Animate project mask blobs when visible (morphing, not hiding content)
+  const projectMasks = Array.from(document.querySelectorAll<HTMLElement>('.project-liquid-mask'));
+  if (projectMasks.length > 0 && !reduced()) {
+    const items = projectMasks.map((wrap, i) => ({ wrap, path: wrap.querySelector<SVGPathElement>('.project-liquid-mask__path')!, phase: i * 1.1 }));
+    const render = (now: number) => {
+      items.forEach((it) => {
+        const wobble = 0.38 + 0.12 * Math.sin(now * 0.00035 + it.phase);
+        it.path.setAttribute('d', makeD(100, 100, 72, wobble, now * 0.00028 + it.phase, 10, 1.05, 0.95));
+      });
     };
-    el.style.willChange = 'clip-path';
-    requestAnimationFrame(tick);
-  };
+    render(0);
+    let visible = 0; let raf = 0; let last = 0;
+    const tick = (now: number) => { if (visible <= 0) { raf = 0; return; } if (now - last > 60) { render(now); last = now; } raf = requestAnimationFrame(tick); };
+    const ensure = () => { if (!raf && visible > 0) raf = requestAnimationFrame(tick); };
+    const io = new IntersectionObserver((entries) => { entries.forEach((e) => { visible += e.isIntersecting ? 1 : -1; }); if (visible < 0) visible = 0; ensure(); }, { threshold: 0.01 });
+    items.forEach((it) => io.observe(it.wrap));
+  }
 
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      const el = entry.target as HTMLElement;
-      io.unobserve(el);
-      animateReveal(el);
-    });
-  }, { threshold: 0.2 });
-
-  visuals.forEach((v) => io.observe(v));
-
-  window.setTimeout(() => {
-    visuals.forEach((v) => {
-      if (!v.classList.contains('is-liquid-visible')) {
-        v.style.clipPath = '';
-        v.style.opacity = '1';
-      }
-    });
-  }, 3000);
+  // Home project cards: organic mask reveal on a decorative plate
+  const homeCards = Array.from(document.querySelectorAll<HTMLElement>('.home-project'));
+  homeCards.forEach((card, i) => {
+    if (card.querySelector('.home-project__liquid-plate')) return;
+    const plate = document.createElement('span');
+    plate.className = 'home-project__liquid-plate';
+    plate.setAttribute('aria-hidden', 'true');
+    card.appendChild(plate);
+  });
 }
 
 /* ---------- 5. Liquid Hover Interaction ---------- */
@@ -520,19 +541,112 @@ function initLiquidButtonHovers(): void {
   });
 }
 
-/* ---------- 6. Interactive Liquid Elements (pointer-reactive) ---------- */
+function initOrganicCardHovers(): void {
+  // Add a liquid accent blob to selected cards (decorative only)
+  const selectors = [
+    '.skill-group',
+    '.project-row',
+    '.journey-item',
+    '.home-journey-row',
+    '.contact-row',
+    '.home-link-row',
+  ];
+  const cards = Array.from(document.querySelectorAll<HTMLElement>(selectors.join(',')));
+  cards.forEach((card) => {
+    if (card.querySelector('.liquid-hover-blob')) return;
+    const blob = document.createElement('span');
+    blob.className = 'liquid-hover-blob';
+    blob.setAttribute('aria-hidden', 'true');
+    card.appendChild(blob);
+  });
+
+  // Elastic morph on pointer move inside cards (subtle, desktop only)
+  if (!canHoverFine()) return;
+  cards.forEach((card) => {
+    const blob = card.querySelector<HTMLElement>('.liquid-hover-blob');
+    if (!blob) return;
+    let raf = 0;
+    const onMove = (e: MouseEvent) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = card.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / Math.max(1, r.width)) * 100;
+        const y = ((e.clientY - r.top) / Math.max(1, r.height)) * 100;
+        blob.style.setProperty('--hx', `${x.toFixed(1)}%`);
+        blob.style.setProperty('--hy', `${y.toFixed(1)}%`);
+      });
+    };
+    const onLeave = () => { blob.style.removeProperty('--hx'); blob.style.removeProperty('--hy'); };
+    card.addEventListener('mousemove', onMove);
+    card.addEventListener('mouseleave', onLeave);
+  });
+}
+
+/* ---------- 6. Floating Motion (decorative elements only) ---------- */
+function initFloatingMotion(): void {
+  if (reduced()) return;
+  // Decorative selectors that are safe to float (no text blocks)
+  const floaters: { el: HTMLElement; ampX: number; ampY: number; rot: number; speed: number; phase: number }[] = [];
+  const defs: Array<{ sel: string; ampX: number; ampY: number; rot: number; speed: number }> = [
+    { sel: '.about-visual-big', ampX: 0, ampY: 6, rot: 0.0, speed: 0.00055 },
+    { sel: '.about-visual-label', ampX: 2, ampY: 3, rot: 0.0, speed: 0.0007 },
+    { sel: '.hero-ambient-line--v', ampX: 0, ampY: 8, rot: 0.0, speed: 0.00035 },
+    { sel: '.hero-ambient-line--h', ampX: 6, ampY: 0, rot: 0.0, speed: 0.00032 },
+    { sel: '.northstar-orbit__ring--a', ampX: 2, ampY: 4, rot: 1.2, speed: 0.0004 },
+    { sel: '.northstar-orbit__ring--b', ampX: -3, ampY: 5, rot: -1.0, speed: 0.00034 },
+    { sel: '.home-project__liquid-plate', ampX: 2, ampY: 4, rot: 2.5, speed: 0.00045 },
+    { sel: '.project-liquid-mask', ampX: 0, ampY: 5, rot: 0.0, speed: 0.00038 },
+  ];
+  defs.forEach((d, i) => {
+    document.querySelectorAll<HTMLElement>(d.sel).forEach((el, j) => {
+      el.classList.add('liquid-float');
+      floaters.push({ el, ampX: d.ampX, ampY: d.ampY, rot: d.rot, speed: d.speed, phase: i * 0.9 + j * 0.7 });
+    });
+  });
+  if (floaters.length === 0) return;
+
+  // Only animate when visible
+  const visible = new Set<HTMLElement>();
+  let raf = 0;
+  let last = 0;
+  const tick = (now: number) => {
+    if (visible.size === 0) { raf = 0; return; }
+    if (now - last > 40) { // ~25fps
+      floaters.forEach((f) => {
+        if (!visible.has(f.el)) return;
+        const t = now * f.speed + f.phase;
+        const y = Math.sin(t) * f.ampY;
+        const x = Math.cos(t * 0.85) * f.ampX;
+        const r = Math.sin(t * 0.7) * f.rot;
+        f.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${r.toFixed(2)}deg)`;
+      });
+      last = now;
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  const ensure = () => { if (!raf && visible.size > 0) raf = requestAnimationFrame(tick); };
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      const el = e.target as HTMLElement;
+      if (e.isIntersecting) visible.add(el); else { visible.delete(el); el.style.transform = ''; }
+    });
+    ensure();
+  }, { threshold: 0.01 });
+  floaters.forEach((f) => io.observe(f.el));
+}
+
+/* ---------- 7. Interactive / pointer-reactive (selective) ---------- */
 function initHeroPointerLiquid(): void {
   const hero = document.querySelector<HTMLElement>('.hero');
   if (!hero) return;
-  if (reduced() || !canHover()) return;
+  if (!canHoverFine()) return;
 
-  // Add a pointer-follow blob
   let blob = hero.querySelector<HTMLElement>('.hero-pointer-blob');
   if (!blob) {
     blob = document.createElement('div');
     blob.className = 'hero-pointer-blob';
     blob.setAttribute('aria-hidden', 'true');
-    // append inside hero (positioned)
     hero.appendChild(blob);
   }
 
@@ -544,52 +658,28 @@ function initHeroPointerLiquid(): void {
   let active = false;
 
   const rect = () => hero.getBoundingClientRect();
-
   const onMove = (e: MouseEvent) => {
     const r = rect();
     targetX = e.clientX - r.left;
     targetY = e.clientY - r.top;
-    // orb drifts opposite/softly
     const dx = (targetX / r.width - 0.5);
     const dy = (targetY / r.height - 0.5);
     orbTx = dx * 18;
     orbTy = dy * 14;
-    if (!active) {
-      active = true;
-      hero.classList.add('liquid-pointer-active');
-    }
+    if (!active) { active = true; hero.classList.add('liquid-pointer-active'); }
     if (!raf) raf = requestAnimationFrame(tick);
   };
-
-  const onLeave = () => {
-    active = false;
-    hero.classList.remove('liquid-pointer-active');
-    orbTx = 0; orbTy = 0;
-    // let it settle
-    if (!raf) raf = requestAnimationFrame(tick);
-  };
+  const onLeave = () => { active = false; hero.classList.remove('liquid-pointer-active'); orbTx = 0; orbTy = 0; if (!raf) raf = requestAnimationFrame(tick); };
 
   const tick = () => {
-    // lerp blob toward pointer
     curX += (targetX - curX) * 0.10;
     curY += (targetY - curY) * 0.10;
     orbX += (orbTx - orbX) * 0.08;
     orbY += (orbTy - orbY) * 0.08;
-
-    if (blob) {
-      blob.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) scale(${active ? 1 : 0.85})`;
-    }
-    if (orb) {
-      orb.style.setProperty('--lx', `${orbX.toFixed(2)}px`);
-      orb.style.setProperty('--ly', `${orbY.toFixed(2)}px`);
-    }
-
+    if (blob) blob.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) scale(${active ? 1 : 0.85})`;
+    if (orb) { orb.style.setProperty('--lx', `${orbX.toFixed(2)}px`); orb.style.setProperty('--ly', `${orbY.toFixed(2)}px`); }
     const moving = active || Math.abs(targetX - curX) > 0.5 || Math.abs(targetY - curY) > 0.5 || Math.abs(orbTx - orbX) > 0.2 || Math.abs(orbTy - orbY) > 0.2;
-    if (moving) {
-      raf = requestAnimationFrame(tick);
-    } else {
-      raf = 0;
-    }
+    if (moving) raf = requestAnimationFrame(tick); else raf = 0;
   };
 
   hero.addEventListener('mousemove', onMove);
@@ -600,7 +690,7 @@ function initNorthStarPointerReaction(): void {
   const section = document.querySelector<HTMLElement>('.northstar');
   const star = section?.querySelector<HTMLElement>('.northstar-orbit__star');
   if (!section || !star) return;
-  if (reduced() || !canHover()) return;
+  if (!canHoverFine()) return;
 
   const onMove = (e: MouseEvent) => {
     const r = star.getBoundingClientRect();
@@ -615,6 +705,80 @@ function initNorthStarPointerReaction(): void {
   section.addEventListener('mouseleave', onLeave);
 }
 
+function initAboutPointerReaction(): void {
+  const visual = document.querySelector<HTMLElement>('.about-visual');
+  if (!visual) return;
+  if (!canHoverFine()) return;
+  let raf = 0;
+  const onMove = (e: MouseEvent) => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const r = visual.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+      const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+      visual.style.setProperty('--atx', `${(dx * 6).toFixed(2)}px`);
+      visual.style.setProperty('--aty', `${(dy * 6).toFixed(2)}px`);
+      visual.classList.add('is-pointer-near');
+    });
+  };
+  const onLeave = () => { visual.classList.remove('is-pointer-near'); visual.style.removeProperty('--atx'); visual.style.removeProperty('--aty'); };
+  visual.addEventListener('mousemove', onMove);
+  visual.addEventListener('mouseleave', onLeave);
+}
+
+function initContactPointerReaction(): void {
+  const section = document.querySelector<HTMLElement>('.contact');
+  if (!section) return;
+  if (!canHoverFine()) return;
+  // gentle parallax on ambient blob (handled by CSS vars)
+  const blob = section.querySelector<HTMLElement>('.liquid-ambient--contact');
+  if (!blob) return;
+  let raf = 0;
+  const onMove = (e: MouseEvent) => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const r = section.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+      const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+      blob.style.marginLeft = `${(dx * 10).toFixed(1)}px`;
+      blob.style.marginTop = `${(dy * 10).toFixed(1)}px`;
+    });
+  };
+  const onLeave = () => { blob.style.marginLeft = ''; blob.style.marginTop = ''; };
+  section.addEventListener('mousemove', onMove);
+  section.addEventListener('mouseleave', onLeave);
+}
+
+/* ---------- 8. Elastic morph on decorative shapes (CSS-driven, JS marks readiness) ---------- */
+function initElasticMorphs(): void {
+  // Add a morphing decorative ring to northstar destination
+  const dest = document.querySelector<HTMLElement>('.northstar-destination__inner');
+  if (dest && !dest.querySelector('.liquid-morph-ring')) {
+    const ring = document.createElement('span');
+    ring.className = 'liquid-morph-ring';
+    ring.setAttribute('aria-hidden', 'true');
+    dest.appendChild(ring);
+  }
+  // Add a subtle morph accent to contact
+  const contactLeft = document.querySelector<HTMLElement>('.contact-left');
+  if (contactLeft && !contactLeft.querySelector('.liquid-morph-ring')) {
+    const ring = document.createElement('span');
+    ring.className = 'liquid-morph-ring liquid-morph-ring--contact';
+    ring.setAttribute('aria-hidden', 'true');
+    contactLeft.appendChild(ring);
+  }
+  // Add morph accent to skills header area
+  const skillsHeader = document.querySelector<HTMLElement>('.skills .section-header > div');
+  if (skillsHeader && !skillsHeader.querySelector('.liquid-morph-ring')) {
+    const ring = document.createElement('span');
+    ring.className = 'liquid-morph-ring liquid-morph-ring--skills';
+    ring.setAttribute('aria-hidden', 'true');
+    skillsHeader.appendChild(ring);
+  }
+}
+
 /* ---------- public init ---------- */
 export function initLiquidMotion(): void {
   initSectionDividers();
@@ -622,6 +786,11 @@ export function initLiquidMotion(): void {
   initLiquidTextReveals();
   initLiquidImageMasks();
   initLiquidButtonHovers();
+  initOrganicCardHovers();
+  initFloatingMotion();
   initHeroPointerLiquid();
   initNorthStarPointerReaction();
+  initAboutPointerReaction();
+  initContactPointerReaction();
+  initElasticMorphs();
 }
