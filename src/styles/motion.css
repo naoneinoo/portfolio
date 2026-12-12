@@ -3,7 +3,7 @@
 /* Base reveal (existing) + variants */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(24px);
   transition:
     opacity var(--duration-slow) var(--ease-smooth),
     transform var(--duration-slow) var(--ease-smooth);
@@ -12,6 +12,30 @@
 }
 [data-reveal].is-visible {
   opacity: 1;
+  transform: translateY(0);
+}
+
+/* Section headers: slide from left for variety */
+.section-header[data-reveal] {
+  transform: translateX(-20px);
+}
+.section-header[data-reveal].is-visible {
+  transform: translateX(0);
+}
+
+/* Cards/items: softer lift */
+.project-row[data-reveal],
+.journey-item[data-reveal],
+.home-project[data-reveal],
+.home-journey-row[data-reveal],
+.skill-group[data-reveal] {
+  transform: translateY(16px);
+}
+.project-row[data-reveal].is-visible,
+.journey-item[data-reveal].is-visible,
+.home-project[data-reveal].is-visible,
+.home-journey-row[data-reveal].is-visible,
+.skill-group[data-reveal].is-visible {
   transform: translateY(0);
 }
 
