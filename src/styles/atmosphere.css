@@ -226,28 +226,6 @@ body::before {
 .journey-detail { color: #D8D1C7; }
 .journey-index { color: #B9B1A5; }
 
-/* ===== WORKBENCH (Soft Black, warm charcoal terminal) ===== */
-.workbench.section { background: #252323; color: #F2EBDD; }
-.workbench .section-index { color: #E7B83F !important; }
-.workbench .label-line { color: #D8D1C7 !important; }
-.workbench .label-line::before { background: #E7B83F !important; }
-.workbench .h2 { color: #F2EBDD; }
-.workbench .h2 .workbench-heading-muted { color: #D8D1C7; -webkit-text-stroke: 0; -webkit-text-fill-color: currentColor; }
-.terminal-frame {
-  border: 1px solid #4A4340;
-  box-shadow: 0 16px 48px rgba(0,0,0,0.22);
-  background: #1E1C1C;
-  position: relative;
-}
-.terminal-frame::before { content: none; }
-.terminal-bar { background: #35302E !important; border-bottom: 1px solid #4A4340; }
-.terminal-body { background: #1E1C1C; }
-.terminal-foot { background: #2B2827; border-top: 1px solid #4A4340; color: #B9B1A5; }
-.term-prompt-user { color: #E7B83F !important; }
-.term-accent { color: #E7B83F !important; }
-.term-dim { color: #B9B1A5; }
-.term-plain { color: #E8E1D6; }
-.term-error { color: #E53935; }
 
 /* ===== CONTACT (Deep Burgundy) ===== */
 .contact.section {

@@ -13,7 +13,6 @@ export default defineConfig({
         projects: 'projects.html',
         skills: 'skills.html',
         journey: 'journey.html',
-        workbench: 'workbench.html',
         contact: 'contact.html',
       },
     },

@@ -7,7 +7,6 @@ import { renderAbout } from '../sections/About/About';
 import { renderProjects } from '../sections/Projects/Projects';
 import { renderSkills } from '../sections/Skills/Skills';
 import { renderJourney } from '../sections/Journey/Journey';
-import { renderWorkbench } from '../sections/Workbench/Workbench';
 import { renderContact } from '../sections/Contact/Contact';
 import { renderHomePreview } from '../sections/Home/HomePreview';
 import { renderNorthStar } from '../sections/NorthStar/NorthStar';
@@ -15,7 +14,6 @@ import { initReveal } from '../animations/reveal';
 import { initTextSplit } from '../animations/textSplit';
 import { initScrollProgress } from '../components/effects/ScrollProgress';
 import { initBackToTop } from '../components/ui/BackToTop';
-import { initTerminal, initTerminalBoot } from '../sections/Workbench/terminal';
 import { initHeroMotion } from '../animations/heroMotion';
 import { initParallax } from '../animations/parallax';
 import { initMagnetic } from '../animations/magnetic';
@@ -37,7 +35,6 @@ function renderPage(page: string): string {
     case 'projects': return renderProjects();
     case 'skills': return renderSkills();
     case 'journey': return renderJourney();
-    case 'workbench': return renderWorkbench();
     case 'contact': return renderContact();
     case 'home':
     default:
@@ -71,8 +68,6 @@ function initAll(): void {
   safe('reveal', initReveal);
   safe('scrollProgress', initScrollProgress);
   safe('backToTop', initBackToTop);
-  safe('terminal', initTerminal);
-  safe('terminalBoot', initTerminalBoot);
   safe('parallax', initParallax);
   safe('magnetic', initMagnetic);
   safe('typewriter', initTypewriter);
@@ -107,7 +102,6 @@ function syncStaticText(): void {
     projects: `${tr.nav.projects} — Alvino Haviz Abqori`,
     skills: `${tr.nav.skills} — Alvino Haviz Abqori`,
     journey: `${tr.nav.journey} — Alvino Haviz Abqori`,
-    workbench: `${tr.nav.workbench} — Alvino Haviz Abqori`,
     contact: `${tr.nav.contact} — Alvino Haviz Abqori`,
   };
   document.title = titles[page] || tr.meta.title;

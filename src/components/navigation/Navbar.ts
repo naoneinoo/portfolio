@@ -9,8 +9,7 @@ export function renderNavbar(currentPage: string = 'home'): string {
     { label: tr.nav.projects, href: './projects.html', page: 'projects', index: '02' },
     { label: tr.nav.skills, href: './skills.html', page: 'skills', index: '03' },
     { label: tr.nav.journey, href: './journey.html', page: 'journey', index: '04' },
-    { label: tr.nav.workbench, href: './workbench.html', page: 'workbench', index: '05' },
-    { label: tr.nav.contact, href: './contact.html', page: 'contact', index: '06' },
+    { label: tr.nav.contact, href: './contact.html', page: 'contact', index: '05' },
   ];
 
   const links = navItems.map((item) => {

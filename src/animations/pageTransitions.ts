@@ -8,7 +8,6 @@ const PAGE_COLORS: Record<string, { solid: string; glow: string; bg: string }> =
   projects:  { solid: '#781F2B', glow: '#E53935', bg: '#252323' },
   skills:    { solid: '#511923', glow: '#E7B83F', bg: '#252323' },
   journey:   { solid: '#35302E', glow: '#C99B42', bg: '#252323' },
-  workbench: { solid: '#252323', glow: '#E7B83F', bg: '#1E1C1C' },
   contact:   { solid: '#781F2B', glow: '#E7B83F', bg: '#252323' },
 };
 
@@ -18,7 +17,6 @@ function getPageFromHref(href: string): string {
   if (p.endsWith('/projects.html') || p.endsWith('/projects')) return 'projects';
   if (p.endsWith('/skills.html') || p.endsWith('/skills')) return 'skills';
   if (p.endsWith('/journey.html') || p.endsWith('/journey')) return 'journey';
-  if (p.endsWith('/workbench.html') || p.endsWith('/workbench')) return 'workbench';
   if (p.endsWith('/contact.html') || p.endsWith('/contact')) return 'contact';
   return 'home';
 }
@@ -81,6 +79,8 @@ function pageTheme(): { solid: string; glow: string; bg: string } {
   style.id = 'pt-prime';
   style.textContent = `body{background:${color} !important;} .page-shell{opacity:0 !important;}`;
   document.head.appendChild(style);
+  // safety: never leave page hidden if something fails
+  window.setTimeout(() => document.getElementById('pt-prime')?.remove(), 6000);
 })();
 
 export function initPageTransitions(): void {

@@ -696,6 +696,17 @@ body.cursor-hidden .cursor-ring { opacity: 0; }
   50.01%, 100% { opacity: 0; }
 }
 
+
+/* Ambient particles */
+.ambient-particles {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.9;
+}
 /* Typographic portal page transition */
 .typo-transition {
   position: fixed;
