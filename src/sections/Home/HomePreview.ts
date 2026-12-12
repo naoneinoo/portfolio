@@ -111,7 +111,7 @@ export function renderHomePreview(): string {
         <span class="section-index">/ ${explore}</span>
         <div>
           <p class="label label-line">${lang === 'id' ? 'Navigasi' : 'Navigation'}</p>
-          <h2 class="h2" id="home-explore-heading" style="margin-top:1rem;">${exploreHeadA}<br><span class="projects-heading-muted">${exploreHeadB}</span></h2>
+          <h2 class="h2" id="home-explore-heading" style="margin-top:1rem;">${exploreHeadA} <span class="projects-heading-muted">${exploreHeadB}</span></h2>
         </div>
       </div>
       <div class="home-links">

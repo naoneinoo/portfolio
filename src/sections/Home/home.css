@@ -104,6 +104,27 @@
 }
 .home-journey-heading-muted { color: var(--color-secondary); }
 
+/* Refined heading scale for home preview sections */
+.home-journey .h2,
+.home-explore .h2 {
+  font-size: clamp(1.6rem, 5.4vw, 3.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+.home-journey .home-journey-heading-muted,
+.home-explore .projects-heading-muted {
+  font-size: 0.9em;
+  line-height: 1.05;
+}
+.home-explore .h2 {
+  font-size: clamp(1.45rem, 5.2vw, 3.2rem);
+}
+.home-explore .projects-heading-muted { display: inline; }
+.home-journey .section-header,
+.home-explore .section-header {
+  margin-bottom: clamp(1.25rem, 3vw, 2.25rem);
+}
+
 @media (max-width: 800px) {
   .home-journey-row {
     grid-template-columns: 1fr;

@@ -8,30 +8,30 @@
 }
 .footer-signature {
   position: absolute;
-  left: 0; right: 0; top: clamp(1rem, 3vw, 2rem);
+  left: 0; right: 0; top: clamp(1.25rem, 3vw, 2.5rem);
   pointer-events: none;
   display: flex;
   flex-direction: column;
-  line-height: 0.82;
+  line-height: 0.86;
   padding: 0 var(--gutter);
-  opacity: 0.9;
+  opacity: 0.45;
 }
 .footer-signature__stroke {
   font-family: "Syne", sans-serif;
   font-weight: 800;
-  font-size: clamp(3.2rem, 11vw, 10rem);
-  letter-spacing: -0.04em;
+  font-size: clamp(2rem, 7vw, 6.5rem);
+  letter-spacing: -0.03em;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.2px rgba(182,154,89,0.22);
+  -webkit-text-stroke: 1px rgba(182,154,89,0.16);
 }
 .footer-signature__solid {
   font-family: "Syne", sans-serif;
   font-weight: 800;
-  font-size: clamp(2.2rem, 7vw, 6.5rem);
-  letter-spacing: -0.03em;
-  color: rgba(242,238,229,0.05);
-  padding-left: clamp(0rem, 8vw, 10rem);
+  font-size: clamp(1.4rem, 4.8vw, 4.2rem);
+  letter-spacing: -0.02em;
+  color: rgba(242,238,229,0.04);
+  padding-left: clamp(0rem, 6vw, 8rem);
 }
 .footer-inner { position: relative; z-index: 2; }
 .footer-top {
@@ -39,7 +39,7 @@
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.55fr) minmax(0, 0.55fr);
   gap: 2.5rem 3rem;
   align-items: start;
-  padding-top: clamp(4.5rem, 10vw, 9rem);
+  padding-top: clamp(3rem, 7vw, 6rem);
   padding-bottom: 2.5rem;
   border-bottom: 1px solid rgba(242,238,229,0.14);
 }
