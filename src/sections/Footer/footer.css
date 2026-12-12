@@ -134,11 +134,12 @@
 .footer-bottom .meta { color: #B9B1A5; }
 .footer-built { color: #D8D1C7; }
 
-.back-to-top {
+.footer-backtop {
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
   padding: 0.8rem 1rem;
+  min-height: 44px;
   border: 1px solid rgba(242,235,221,0.25);
   color: #F2EBDD;
   background: transparent;
@@ -149,7 +150,7 @@
   cursor: pointer;
   transition: transform 200ms ease, border-color 200ms ease, color 200ms ease, background-color 200ms ease;
 }
-.back-to-top:hover {
+.footer-backtop:hover {
   transform: translateY(-3px);
   border-color: #E7B83F;
   color: #252323;
@@ -166,5 +167,3 @@
   .footer-signature__stroke { -webkit-text-stroke-width: 1px; }
   .footer-bottom { flex-direction: column; align-items: flex-start; }
 }
-
-/* Light mode */

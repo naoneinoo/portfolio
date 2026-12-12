@@ -51,8 +51,8 @@ export function renderFooter(_currentPage: string = 'home'): string {
 
       <div class="footer-bottom">
         <p class="meta">&copy; ${year} ${profile.name}. <span class="footer-built">Built with intent.</span></p>
-        <button type="button" id="backToTop" class="back-to-top" aria-label="${tr.footer.backToTop}">
-          <span class="back-to-top__text">Back to top</span>
+        <button type="button" id="backToTop" class="footer-backtop" aria-label="${tr.footer.backToTop}">
+          <span class="footer-backtop__text">${tr.footer.backToTop}</span>
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
         </button>
       </div>
