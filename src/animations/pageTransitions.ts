@@ -130,8 +130,8 @@ export function initPageTransitions(): void {
       vx: (Math.random() - 0.5) * 0.35,
     })) : [];
 
-    const holdMs = reduced() ? 0 : 1800;   // pause while one color fills screen
-    const fadeMs = reduced() ? 80 : 1200;  // then fade out (particles)
+    const holdMs = reduced() ? 0 : 2200;   // pause while one color fills screen
+    const fadeMs = reduced() ? 80 : 1600;  // then fade out (particles)
     const start = performance.now() + holdMs;
     const ease = (p: number) => 1 - Math.pow(1 - p, 3);
 
@@ -175,7 +175,7 @@ export function initPageTransitions(): void {
     requestAnimationFrame(step);
 
     // allow content reveals only after hold + most of fade (no collision)
-    const revealAfter = reduced() ? 50 : (1800 + 1200 + 300);
+    const revealAfter = reduced() ? 50 : (2200 + 1600 + 1200);
     window.setTimeout(() => document.documentElement.classList.remove('is-page-entering'), revealAfter);
   };
 
@@ -243,42 +243,42 @@ export function initPageTransitions(): void {
     const moveX = (vw / 2 - centerX);
     const moveY = (vh / 2 - centerY);
 
-    // 1) Letter zooms from real position to fullscreen takeover
+    // 1) Letter zooms from real position until it fills the screen (content stays visible behind)
     wrap.animate([
       { transform: 'translate3d(0,0,0) scale(1)', opacity: 1, filter: 'blur(0px)' },
-      { transform: `translate3d(${moveX * 0.15}px, ${moveY * 0.15}px, 0) scale(${targetScale * 0.10})`, opacity: 1, filter: 'blur(0px)', offset: 0.22 },
-      { transform: `translate3d(${moveX * 0.6}px, ${moveY * 0.6}px, 0) scale(${targetScale * 0.58})`, opacity: 1, filter: 'blur(0.2px)', offset: 0.58 },
-      { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale})`, opacity: 1, filter: 'blur(0px)', offset: 0.82 },
+      { transform: `translate3d(${moveX * 0.12}px, ${moveY * 0.12}px, 0) scale(${targetScale * 0.12})`, opacity: 1, filter: 'blur(0px)', offset: 0.18 },
+      { transform: `translate3d(${moveX * 0.55}px, ${moveY * 0.55}px, 0) scale(${targetScale * 0.55})`, opacity: 1, filter: 'blur(0px)', offset: 0.52 },
+      { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale})`, opacity: 1, filter: 'blur(0px)', offset: 0.78 },
       { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale * 1.02})`, opacity: 1, filter: 'blur(0px)' }
-    ], { duration: 2400, easing: 'cubic-bezier(0.65, 0, 0.2, 1)', fill: 'forwards' });
+    ], { duration: 2600, easing: 'cubic-bezier(0.65, 0, 0.2, 1)', fill: 'forwards' });
 
-    // Letter color shifts toward destination solid color
+    // Letter color shifts toward destination solid color as it fills the screen
     letterEl.animate([
       { color: color, opacity: 1 },
       { color: color, opacity: 1, offset: 0.35 },
-      { color: dest.glow, opacity: 1, offset: 0.7 },
+      { color: dest.glow, opacity: 1, offset: 0.72 },
       { color: dest.solid, opacity: 1 }
-    ], { duration: 2400, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    ], { duration: 2600, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
 
-    // 2) Solid color takes over fully (covers everything) and holds
+    // 2) Solid takes over only after zoom has filled the screen, then holds
     solid.animate([
       { opacity: 0 },
-      { opacity: 0, offset: 0.55 },
-      { opacity: 1, offset: 0.78 },
+      { opacity: 0, offset: 0.72 },
+      { opacity: 1, offset: 0.86 },
       { opacity: 1 }
-    ], { duration: 2800, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    ], { duration: 3200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
 
     // Hide letter once solid has fully covered
     wrap.animate([
       { opacity: 1 },
-      { opacity: 1, offset: 0.8 },
+      { opacity: 1, offset: 0.88 },
       { opacity: 0 }
-    ], { duration: 2600, easing: 'ease', fill: 'forwards' });
+    ], { duration: 3200, easing: 'ease', fill: 'forwards' });
 
     // Store destination color for the incoming page to morph from
     sessionStorage.setItem('pt-color', dest.solid);
 
     // Navigate after full solid hold
-    window.setTimeout(() => { window.location.href = url.href; }, 2700);
+    window.setTimeout(() => { window.location.href = url.href; }, 3400);
   }, { capture: true });
 }
