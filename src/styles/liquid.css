@@ -1,0 +1,291 @@
+/* ===========================================
+   LIQUID MOTION IDENTITY
+   Cohesive organic motion language.
+   Selective, GPU-friendly, reduced-motion aware.
+   =========================================== */
+
+/* ---------- Section Morphing: liquid dividers ---------- */
+.liquid-divider {
+  position: relative;
+  width: 100%;
+  height: clamp(56px, 7vw, 110px);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+  /* pull sections together so the shape feels like a real transition */
+  margin: -1px 0;
+}
+.liquid-divider__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.liquid-divider__path {
+  transition: fill 400ms ease;
+}
+/* color pairings (top color bleeds into bottom section) */
+.liquid-divider--hero-to-star {
+  background: #F2EBDD; /* northstar bg (next section) */
+  margin-top: -2px;
+}
+.liquid-divider--star-to-preview {
+  background: #252323; /* home-preview bg */
+}
+.liquid-divider--journey-to-explore {
+  background: #F2EBDD; /* home-explore bg */
+}
+
+/* Make sure sections can host ambient layers */
+.hero { position: relative; }
+.northstar { position: relative; }
+.home-preview { position: relative; }
+.home-journey { position: relative; }
+.home-explore { position: relative; }
+.contact { position: relative; overflow: clip; }
+
+/* ---------- Ambient Liquid Background ---------- */
+.liquid-ambient {
+  position: absolute;
+  width: clamp(220px, 32vw, 520px);
+  height: clamp(220px, 32vw, 520px);
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(2px) saturate(1.05);
+  opacity: 0.85;
+  mix-blend-mode: screen;
+  will-change: transform;
+  transform: translate3d(0,0,0);
+}
+.liquid-ambient__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.liquid-ambient--hero {
+  top: 8%;
+  right: 8%;
+  width: clamp(260px, 34vw, 560px);
+  height: clamp(260px, 34vw, 560px);
+  opacity: 0.7;
+  mix-blend-mode: screen;
+  filter: blur(1px);
+}
+.liquid-ambient--contact {
+  bottom: -6%;
+  left: -4%;
+  width: clamp(240px, 30vw, 480px);
+  height: clamp(240px, 30vw, 480px);
+  opacity: 0.55;
+  mix-blend-mode: screen;
+  filter: blur(1px);
+}
+.liquid-ambient--northstar {
+  top: 6%;
+  left: 55%;
+  width: clamp(180px, 22vw, 340px);
+  height: clamp(180px, 22vw, 340px);
+  opacity: 0.35;
+  mix-blend-mode: screen;
+  filter: blur(4px);
+}
+
+/* Ensure content sits above ambient blobs */
+.hero-inner, .northstar .container, .contact .container { position: relative; z-index: 2; }
+.hero-ambient { z-index: 1; }
+
+/* ---------- Liquid Text Reveal ---------- */
+/* Applied to elements marked with [data-liquid-reveal] */
+[data-liquid-reveal] {
+  --liquid-reveal-p: 0;
+  /* fallback: visible */
+}
+[data-liquid-reveal].liquid-reveal-ready {
+  /* organic reveal via clip-path (animated by JS) */
+  clip-path: inset(0 100% 0 0 round 0 0 0 0);
+  will-change: clip-path;
+}
+[data-liquid-reveal].liquid-reveal-ready.is-liquid-visible {
+  /* JS animates clip-path; this class is a marker */
+}
+
+/* A soft liquid highlight underline that grows with reveal */
+.liquid-text-ink {
+  position: relative;
+  display: inline;
+  background-image: linear-gradient(
+    120deg,
+    rgba(231, 184, 63, 0.0) 0%,
+    rgba(231, 184, 63, 0.22) 18%,
+    rgba(229, 57, 53, 0.10) 60%,
+    rgba(231, 184, 63, 0.0) 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 0% 55%;
+  background-position: 0 88%;
+  transition: background-size 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.liquid-text-ink.is-inked {
+  background-size: 100% 55%;
+}
+
+/* ---------- Liquid Image / Visual Mask ---------- */
+.about-visual.liquid-mask-ready {
+  /* JS will drive clip-path; keep a safe initial state */
+  clip-path: inset(6% 6% 6% 6% round 40% 45% 38% 44% / 42% 40% 46% 44%);
+  transition: none;
+  will-change: clip-path;
+}
+.about-visual.liquid-mask-ready.is-liquid-visible {
+  /* animated by JS */
+}
+/* when JS not active, preserve existing reveal behavior */
+.about-visual:not(.liquid-mask-ready)[data-reveal="mask"] {
+  /* handled by existing motion.css */
+}
+
+/* A gentle inner liquid sheen that appears after reveal */
+.about-visual__liquid-sheen {
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(ellipse 60% 45% at 30% 35%, rgba(231,184,63,0.16), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 70% 70%, rgba(229,57,53,0.10), transparent 70%);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.96) translate3d(0,0,0);
+  transition: opacity 900ms ease, transform 1200ms cubic-bezier(0.16, 1, 0.3, 1);
+  mix-blend-mode: screen;
+}
+.about-visual.is-liquid-visible .about-visual__liquid-sheen {
+  opacity: 1;
+  transform: scale(1) translate3d(0,0,0);
+}
+
+/* ---------- Liquid Hover Interaction ---------- */
+.btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn .btn-liquid {
+  position: absolute;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  transform: scale(0.2) translate3d(0,0,0);
+  opacity: 0;
+  transition:
+    transform 520ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 420ms ease,
+    border-radius 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 58% 42% 48% 52% / 44% 56% 44% 56%;
+  background: radial-gradient(ellipse 80% 80% at 30% 30%, rgba(231,184,63,0.28), rgba(120,31,43,0.18) 60%, rgba(231,184,63,0.0) 100%);
+  filter: blur(0.5px);
+}
+.btn > span, .btn .btn-arrow { position: relative; z-index: 1; }
+.btn:hover .btn-liquid,
+.btn:focus-visible .btn-liquid {
+  transform: scale(1) translate3d(0,0,0);
+  opacity: 1;
+  border-radius: 44% 56% 52% 48% / 56% 44% 58% 42%;
+}
+/* For ghost buttons, keep it subtler */
+.btn-ghost .btn-liquid {
+  background: radial-gradient(ellipse 80% 80% at 30% 30%, rgba(231,184,63,0.18), rgba(242,235,221,0.06) 60%, rgba(231,184,63,0.0) 100%);
+}
+/* Contact section button sits on burgundy */
+.contact .btn .btn-liquid {
+  background: radial-gradient(ellipse 80% 80% at 30% 30%, rgba(242,235,221,0.35), rgba(255,255,255,0.08) 60%, rgba(255,255,255,0.0) 100%);
+}
+
+/* Organic hover on home project cards (subtle border-radius morph via shadow/glow) */
+.home-project {
+  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1), background-color 400ms ease;
+}
+.home-project::after {
+  content: "";
+  position: absolute;
+  top: 10%;
+  right: 8%;
+  width: 90px;
+  height: 90px;
+  background: radial-gradient(circle at 35% 35%, rgba(231,184,63,0.18), rgba(229,57,53,0.06) 55%, transparent 72%);
+  border-radius: 58% 42% 54% 46% / 45% 55% 45% 55%;
+  opacity: 0;
+  transform: scale(0.6) rotate(-8deg);
+  transition: opacity 500ms ease, transform 700ms cubic-bezier(0.16, 1, 0.3, 1), border-radius 800ms ease;
+  pointer-events: none;
+  filter: blur(1px);
+}
+.home-project:hover::after {
+  opacity: 1;
+  transform: scale(1) rotate(6deg);
+  border-radius: 42% 58% 46% 54% / 58% 42% 58% 42%;
+}
+.home-project:hover {
+  transform: translateY(-2px);
+}
+
+/* ---------- Interactive pointer-reactive element ---------- */
+/* Hero orb gets a gentle follow via CSS var transforms (JS sets --lx/--ly) */
+.hero-ambient-orb {
+  transition: transform 180ms linear;
+  will-change: transform;
+}
+.hero.liquid-pointer-active .hero-ambient-orb {
+  transform: translate3d(var(--lx, 0px), var(--ly, 0px), 0) scale(1.02);
+}
+
+/* A small pointer liquid trail blob in hero */
+.hero-pointer-blob {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  left: 0;
+  top: 0;
+  margin-left: -70px;
+  margin-top: -70px;
+  border-radius: 46% 54% 52% 48% / 58% 42% 58% 42%;
+  background: radial-gradient(ellipse 70% 70% at 35% 35%, rgba(231,184,63,0.20), rgba(229,57,53,0.08) 55%, transparent 75%);
+  filter: blur(2px);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transform: translate3d(-200px, -200px, 0) scale(0.8);
+  transition: opacity 400ms ease;
+  will-change: transform;
+  mix-blend-mode: screen;
+}
+.hero.liquid-pointer-active .hero-pointer-blob {
+  opacity: 0.75;
+}
+
+/* NorthStar star gets a gentle reactive pulse on pointer proximity (JS toggles class) */
+.northstar-orbit__star {
+  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 500ms ease;
+}
+.northstar.liquid-pointer-near .northstar-orbit__star {
+  transform: scale(1.25);
+  box-shadow: 0 0 0 6px rgba(231,184,63,0.08), 0 0 24px rgba(231,184,63,0.35);
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .liquid-ambient,
+  .hero-pointer-blob,
+  .about-visual__liquid-sheen {
+    transition: none !important;
+    animation: none !important;
+  }
+  .liquid-divider__path {
+    transition: none !important;
+  }
+  .btn .btn-liquid,
+  .home-project::after {
+    transition: none !important;
+  }
+  .home-project:hover { transform: none; }
+}

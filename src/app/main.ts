@@ -22,6 +22,7 @@ import { initAmbientParticles } from '../components/effects/AmbientParticles';
 import { initCinematicIntro } from '../components/effects/CinematicIntro';
 import { initTypewriter, stopTypewriter } from '../components/effects/Typewriter';
 import { initPageTransitions } from '../animations/pageTransitions';
+import { initLiquidMotion } from '../animations/liquidMotion';
 import { initI18n, onLangChange, initLangToggle, t } from '../i18n';
 import { initTheme } from '../theme';
 
@@ -65,6 +66,7 @@ function initAll(): void {
   safe('heroMotion', initHeroMotion);
   safe('navigation', initNavigation);
   safe('textSplit', initTextSplit);
+  safe('liquidMotion', initLiquidMotion);
   safe('reveal', initReveal);
   safe('scrollProgress', initScrollProgress);
   safe('backToTop', initBackToTop);

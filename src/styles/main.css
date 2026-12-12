@@ -19,5 +19,6 @@
 @import "../sections/Home/home.css";
 
 @import "./atmosphere.css";
+@import "./liquid.css";
 @import "../sections/Footer/footer.css";
 @import "./accessibility.css";
