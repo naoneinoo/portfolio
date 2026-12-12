@@ -22,9 +22,69 @@ export function setTheme(theme: Theme): void {
   syncThemeToggle(theme);
 }
 
+function spawnThemeParticles(target: Theme): void {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const btn = document.getElementById('themeToggle');
+  const rect = btn?.getBoundingClientRect();
+  const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 48;
+  const y = rect ? rect.top + rect.height / 2 : 36;
+
+  const canvas = document.createElement('canvas');
+  canvas.className = 'theme-particles';
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;';
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) { canvas.remove(); return; }
+
+  const colors = target === 'light'
+    ? ['#E7B83F', '#F2EBDD', '#C99B42', '#781F2B', '#FFF6D6']
+    : ['#781F2B', '#E7B83F', '#252323', '#C99B42', '#E53935'];
+
+  const particles = Array.from({ length: 42 }, () => {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 2 + Math.random() * 5;
+    return {
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - (1 + Math.random() * 2),
+      r: 2 + Math.random() * 4,
+      life: 1,
+      decay: 0.012 + Math.random() * 0.016,
+      color: colors[Math.floor(Math.random() * colors.length)],
+    };
+  });
+
+  let raf = 0;
+  const tick = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = 0;
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.06;
+      p.life -= p.decay;
+      if (p.life <= 0) continue;
+      alive++;
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (alive > 0) { raf = requestAnimationFrame(tick); }
+    else { cancelAnimationFrame(raf); canvas.remove(); }
+  };
+  raf = requestAnimationFrame(tick);
+}
+
 export function toggleTheme(): void {
   const current = (document.documentElement.getAttribute('data-theme') as Theme) || 'dark';
-  setTheme(current === 'dark' ? 'light' : 'dark');
+  const next = current === 'dark' ? 'light' : 'dark';
+  spawnThemeParticles(next);
+  setTheme(next);
 }
 
 export function syncThemeToggle(theme?: Theme): void {
