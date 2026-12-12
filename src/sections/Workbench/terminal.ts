@@ -1,7 +1,6 @@
 import { profile } from '../../data/profile';
 import { projects } from '../../data/projects';
 import { skillGroups } from '../../data/skills';
-import { journey } from '../../data/journey';
 import { githubProfile, contactEmail } from '../../data/socialLinks';
 import { t } from '../../i18n';
 
@@ -82,9 +81,14 @@ const COMMANDS: Record<string, () => string> = {
   },
   journey: () => {
     const tr = t();
+    const education = tr.journey.education;
+    const learning = tr.journey.learning;
     return multi([
       { text: `${tr.nav.journey}:`, kind: 'accent' },
-      ...tr.journey.items.map((j: any) => ({ text: `  [${j.period}] ${j.title}`, kind: 'plain' as const })),
+      { text: `  ${tr.journey.educationLabel || 'Education'}:`, kind: 'dim' },
+      ...education.map((j: any) => ({ text: `    [${j.period}] ${j.title}`, kind: 'plain' as const })),
+      { text: `  ${tr.journey.learningLabel || 'Learning'}:`, kind: 'dim' },
+      ...learning.map((j: any) => ({ text: `    [${j.period}] ${j.title}`, kind: 'plain' as const })),
     ]);
   },
   interests: () => multi([

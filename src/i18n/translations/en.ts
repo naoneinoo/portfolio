@@ -128,11 +128,15 @@ export const en = {
     label: 'Career journey',
     headingA: 'A path in progress,',
     headingB: 'not a finished story.',
-    desc: "My learning journey from software development foundations toward cybersecurity. Ongoing — not a list of completed achievements.",
-    items: [
-      { period: 'Education', title: 'SDIT Mutiara Insan', detail: 'Elementary school.' },
-      { period: 'Education', title: 'SMPN 1 Sukoharjo', detail: 'Junior high school.' },
-      { period: 'Education', title: 'SMK Muhammadiyah 1 Sukoharjo', detail: 'Vocational high school — Grade 10 student (currently enrolled).' },
+    desc: "My education path and learning journey — separated so school history and the skills I'm building are clear.",
+    educationLabel: 'Education Path',
+    learningLabel: 'Knowledge Path',
+    education: [
+      { period: 'Elementary', title: 'SDIT Mutiara Insan', detail: 'Elementary school.' },
+      { period: 'Junior High', title: 'SMPN 1 Sukoharjo', detail: 'Junior high school.' },
+      { period: 'Vocational HS', title: 'SMK Muhammadiyah 1 Sukoharjo', detail: 'Vocational high school — Grade 10 student (currently enrolled).' },
+    ],
+    learning: [
       { period: '01 — Foundation', title: 'Technical Foundation', detail: 'Linux, networking, programming, and operating system understanding.' },
       { period: '02 — Development', title: 'Software Development', detail: 'Building applications and understanding how websites and backends work.' },
       { period: '03 — Security', title: 'Cybersecurity Fundamentals', detail: 'Learning network security, web security, and vulnerability concepts.' },

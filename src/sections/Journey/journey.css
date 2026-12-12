@@ -37,3 +37,6 @@
   .journey-item { grid-template-columns: 1fr; }
   .journey-index { display: none; }
 }
+
+.journey-group + .journey-group { margin-top: 3rem; }
+.journey-group-label { margin-bottom: 1.25rem; color: var(--color-secondary); }

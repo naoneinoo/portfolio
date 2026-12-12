@@ -1,8 +1,11 @@
 import { t } from '../../i18n';
 
-export function renderJourney(): string {
-  const tr = t();
-  const items = tr.journey.items.map((item: any, i: number) => `
+type JourneyEntry = { readonly period: string; readonly title: string; readonly detail: string };
+
+function renderItems(items: readonly JourneyEntry[], offset = 0): string {
+  return items.map((item, i) => {
+    const n = offset + i + 1;
+    return `
     <article class="journey-item" data-reveal style="--reveal-delay:${i * 60}ms">
       <div class="journey-period">
         <span class="meta">${item.period}</span>
@@ -11,8 +14,15 @@ export function renderJourney(): string {
         <h3 class="journey-title">${item.title}</h3>
         <p class="journey-detail">${item.detail}</p>
       </div>
-      <div class="journey-index meta">0${i + 1}</div>
-    </article>`).join('');
+      <div class="journey-index meta">0${n}</div>
+    </article>`;
+  }).join('');
+}
+
+export function renderJourney(): string {
+  const tr = t();
+  const education = tr.journey.education;
+  const learning = tr.journey.learning;
 
   return `
   <section class="section journey" id="journey" aria-labelledby="journey-heading">
@@ -26,8 +36,18 @@ export function renderJourney(): string {
         </div>
       </div>
 
-      <div class="journey-list">
-        ${items}
+      <div class="journey-group" data-reveal>
+        <p class="label label-line journey-group-label">${tr.journey.educationLabel || 'Education'}</p>
+        <div class="journey-list">
+          ${renderItems(education, 0)}
+        </div>
+      </div>
+
+      <div class="journey-group" data-reveal>
+        <p class="label label-line journey-group-label">${tr.journey.learningLabel || 'Learning'}</p>
+        <div class="journey-list">
+          ${renderItems(learning, education.length)}
+        </div>
       </div>
     </div>
   </section>`;
