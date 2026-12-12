@@ -101,8 +101,11 @@
   display: inline-block;
   width: 2rem;
   height: 1px;
-  background: var(--color-muted);
+  background: #A83246;
   flex-shrink: 0;
+}
+:root[data-theme="dark"] .label-line::before {
+  background: #C84A5C;
 }
 
 .meta {
