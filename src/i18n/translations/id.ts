@@ -130,6 +130,9 @@ export const id = {
     headingB: 'bukan cerita yang sudah selesai.',
     desc: 'Perjalanan belajar saya dari fondasi software development menuju cybersecurity. Masih berlangsung — bukan daftar pencapaian yang sudah selesai.',
     items: [
+      { period: 'Pendidikan', title: 'SDIT Mutiara Insan', detail: 'Sekolah dasar.' },
+      { period: 'Pendidikan', title: 'SMPN 1 Sukoharjo', detail: 'Sekolah menengah pertama.' },
+      { period: 'Pendidikan', title: 'SMK Muhammadiyah 1 Sukoharjo', detail: 'Sekolah menengah kejuruan.' },
       { period: '01 — Foundation', title: 'Technical Foundation', detail: 'Linux, networking, programming, dan pemahaman sistem operasi.' },
       { period: '02 — Development', title: 'Software Development', detail: 'Membangun aplikasi dan memahami cara kerja website serta backend.' },
       { period: '03 — Security', title: 'Cybersecurity Fundamentals', detail: 'Mempelajari keamanan jaringan, web security, dan konsep kerentanan.' },
