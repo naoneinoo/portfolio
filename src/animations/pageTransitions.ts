@@ -175,7 +175,7 @@ export function initPageTransitions(): void {
     requestAnimationFrame(step);
 
     // allow content reveals only after hold + most of fade (no collision)
-    const revealAfter = reduced() ? 50 : (2600 + 1800 + 1200);
+    const revealAfter = reduced() ? 50 : 9000; // keep delays active long enough for staggered reveals
     window.setTimeout(() => document.documentElement.classList.remove('is-page-entering'), revealAfter);
   };
 
