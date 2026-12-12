@@ -2,82 +2,123 @@ import { prefersReducedMotion } from '../lib/utils';
 
 function reduced() { return prefersReducedMotion(); }
 
-const PAGE_COLORS: Record<string, { solid: string; glow: string; bg: string }> = {
-  home:      { solid: '#781F2B', glow: '#E7B83F', bg: '#252323' },
-  about:     { solid: '#35302E', glow: '#E7B83F', bg: '#252323' },
-  projects:  { solid: '#781F2B', glow: '#E53935', bg: '#252323' },
-  skills:    { solid: '#511923', glow: '#E7B83F', bg: '#252323' },
-  journey:   { solid: '#35302E', glow: '#C99B42', bg: '#252323' },
-  contact:   { solid: '#781F2B', glow: '#E7B83F', bg: '#252323' },
-};
+const SESSION_KEY = 'pt-liquid';
+const COVER_COLOR = '#2A1A1D'; // dark wine-black (burgundy + soft black)
+const BLOB_POINTS = 10;
 
-function getPageFromHref(href: string): string {
-  const p = new URL(href, window.location.href).pathname;
-  if (p.endsWith('/about.html') || p.endsWith('/about')) return 'about';
-  if (p.endsWith('/projects.html') || p.endsWith('/projects')) return 'projects';
-  if (p.endsWith('/skills.html') || p.endsWith('/skills')) return 'skills';
-  if (p.endsWith('/journey.html') || p.endsWith('/journey')) return 'journey';
-  if (p.endsWith('/contact.html') || p.endsWith('/contact')) return 'contact';
-  return 'home';
-}
+/* ---------- organic blob path ---------- */
+type Pt = { x: number; y: number };
 
-function pickLetter(): { char: string; rect: DOMRect; font: string; weight: string; color: string } | null {
-  const headings = Array.from(document.querySelectorAll<HTMLElement>('.display, .h2, h1, h2'));
-  const heading = headings.find((h) => {
-    const r = h.getBoundingClientRect();
-    return r.width > 80 && r.height > 30 && r.bottom > 0 && r.top < window.innerHeight;
-  }) || headings[0];
-  if (!heading) return null;
-
-  const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
-  let node: Text | null = null;
-  while (walker.nextNode()) {
-    const t = walker.currentNode as Text;
-    if (t.textContent && t.textContent.trim().length > 0) { node = t; break; }
+function blobPoints(
+  cx: number,
+  cy: number,
+  baseR: number,
+  wobble: number,
+  phase: number,
+  n: number,
+  sx = 1,
+  sy = 1,
+): Pt[] {
+  const pts: Pt[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    // layered sines -> asymmetric, organic (not a perfect circle)
+    const w =
+      1 +
+      wobble * 0.16 * Math.sin(a * 3 + phase) +
+      wobble * 0.11 * Math.sin(a * 2 - phase * 1.25 + 1.1) +
+      wobble * 0.07 * Math.sin(a * 5 + phase * 0.7 + 0.6) +
+      wobble * 0.05 * Math.cos(a * 4 - phase * 0.9 + 2.0);
+    const r = Math.max(0, baseR * w);
+    pts.push({ x: cx + Math.cos(a) * r * sx, y: cy + Math.sin(a) * r * sy });
   }
-  if (!node) return null;
-  const text = node.textContent || '';
-  let idx = 0;
-  for (let i = 0; i < text.length; i++) { if (/[A-Za-zÀ-ÿ0-9]/.test(text[i])) { idx = i; break; } }
-  const char = text[idx] || text.trim()[0] || 'D';
-  const range = document.createRange();
-  range.setStart(node, idx);
-  range.setEnd(node, Math.min(idx + 1, text.length));
-  let rect = range.getBoundingClientRect();
-  if (rect.width < 5 || rect.height < 10) rect = heading.getBoundingClientRect();
-  const cs = getComputedStyle(heading);
-  return { char, rect, font: cs.fontFamily, weight: cs.fontWeight, color: cs.color };
+  return pts;
 }
 
+function smoothPath(pts: Pt[]): string {
+  const n = pts.length;
+  if (n < 2) return '';
+  let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n];
+    const p1 = pts[i];
+    const p2 = pts[(i + 1) % n];
+    const p3 = pts[(i + 2) % n];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+  }
+  return d + ' Z';
+}
+
+function makeD(
+  cx: number,
+  cy: number,
+  baseR: number,
+  wobble: number,
+  phase: number,
+  n = BLOB_POINTS,
+  sx = 1,
+  sy = 1,
+): string {
+  if (baseR <= 0.5) {
+    // tiny dot, effectively invisible
+    const r = Math.max(0, baseR);
+    return `M ${cx - r} ${cy} a ${r} ${r} 0 1 0 ${r * 2} 0 a ${r} ${r} 0 1 0 ${-r * 2} 0 Z`;
+  }
+  return smoothPath(blobPoints(cx, cy, baseR, wobble, phase, n, sx, sy));
+}
+
+/* ---------- overlay ---------- */
 function ensureLayer(): HTMLElement {
-  let layer = document.querySelector<HTMLElement>('.typo-transition');
+  let layer = document.querySelector<HTMLElement>('.liquid-transition');
   if (layer) return layer;
   layer = document.createElement('div');
-  layer.className = 'typo-transition';
+  layer.className = 'liquid-transition';
   layer.setAttribute('aria-hidden', 'true');
   layer.innerHTML = `
-    <div class="typo-transition__solid"></div>
-    <div class="typo-transition__morph"></div>
-    <div class="typo-transition__letter-wrap">
-      <span class="typo-transition__letter"></span>
-    </div>
+    <svg class="liquid-transition__svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="liquid-fill-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#781F2B" />
+          <stop offset="55%" stop-color="#511923" />
+          <stop offset="100%" stop-color="#252323" />
+        </linearGradient>
+        <radialGradient id="liquid-glow-grad" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#C99B42" stop-opacity="0.22" />
+          <stop offset="60%" stop-color="#781F2B" stop-opacity="0.0" />
+          <stop offset="100%" stop-color="#252323" stop-opacity="0.0" />
+        </radialGradient>
+      </defs>
+      <path class="liquid-transition__path-back"></path>
+      <path class="liquid-transition__path-main"></path>
+      <path class="liquid-transition__path-glow" fill="url(#liquid-glow-grad)"></path>
+      <path class="liquid-transition__path-rim"></path>
+    </svg>
   `;
   document.body.appendChild(layer);
   return layer;
 }
 
-function pageTheme(): { solid: string; glow: string; bg: string } {
-  const page = document.body.dataset.page || 'home';
-  return PAGE_COLORS[page] || PAGE_COLORS.home;
+function setSvgSize(svg: SVGSVGElement, w: number, h: number) {
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('width', String(w));
+  svg.setAttribute('height', String(h));
 }
 
-// Prevent flicker on incoming transition: cover immediately if pt-color is set.
+function q(sel: string, root: ParentNode): SVGPathElement {
+  return root.querySelector(sel) as SVGPathElement;
+}
+
+// Prevent flash on incoming transition: cover immediately if flag is set.
 (() => {
-  const color = sessionStorage.getItem('pt-color');
-  if (!color) return;
+  const flag = sessionStorage.getItem(SESSION_KEY);
+  if (!flag) return;
   const style = document.createElement('style');
   style.id = 'pt-prime';
-  style.textContent = `body{background:${color} !important;} .page-shell{opacity:0 !important;}`;
+  style.textContent = `body{background:${COVER_COLOR} !important;} .page-shell{opacity:0 !important;}`;
   document.head.appendChild(style);
   // safety: never leave page hidden if something fails
   window.setTimeout(() => document.getElementById('pt-prime')?.remove(), 6000);
@@ -85,200 +126,200 @@ function pageTheme(): { solid: string; glow: string; bg: string } {
 
 export function initPageTransitions(): void {
   const layer = ensureLayer();
-  const solid = layer.querySelector<HTMLElement>('.typo-transition__solid')!;
-  const morph = layer.querySelector<HTMLElement>('.typo-transition__morph')!;
-  const wrap = layer.querySelector<HTMLElement>('.typo-transition__letter-wrap')!;
-  const letterEl = layer.querySelector<HTMLElement>('.typo-transition__letter')!;
+  const svg = layer.querySelector<SVGSVGElement>('.liquid-transition__svg')!;
+  const pathBack = q('.liquid-transition__path-back', layer);
+  const pathMain = q('.liquid-transition__path-main', layer);
+  const pathGlow = q('.liquid-transition__path-glow', layer);
+  const pathRim = q('.liquid-transition__path-rim', layer);
+
+  let rafId = 0;
+  let navigating = false;
+
+  const stopRaf = () => { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } };
+
+  const resetLayer = () => {
+    stopRaf();
+    layer.classList.remove('is-entering', 'is-leaving');
+    pathBack.setAttribute('d', '');
+    pathMain.setAttribute('d', '');
+    pathGlow.setAttribute('d', '');
+    pathRim.setAttribute('d', '');
+    navigating = false;
+  };
+
+  const paintFrame = (
+    cx: number,
+    cy: number,
+    r: number,
+    wobble: number,
+    phase: number,
+    w: number,
+    h: number,
+  ) => {
+    setSvgSize(svg, w, h);
+    // main cover
+    const dMain = makeD(cx, cy, r, wobble, phase, BLOB_POINTS, 1, 1);
+    pathMain.setAttribute('d', dMain);
+    pathGlow.setAttribute('d', dMain);
+    pathRim.setAttribute('d', dMain);
+    // back layer: slightly larger, different phase -> liquid depth
+    const backR = r > 0 ? r * 1.045 + 18 : 0;
+    const dBack = makeD(cx + (w * 0.01), cy + (h * 0.008), backR, wobble * 0.9, phase + 0.7, BLOB_POINTS, 1, 1);
+    pathBack.setAttribute('d', dBack);
+  };
 
   const runEntrance = () => {
-    const incoming = sessionStorage.getItem('pt-color');
-    if (!incoming) {
-      // No incoming transition: just make sure overlay is hidden.
-      layer.classList.remove('is-entering', 'is-leaving');
-      solid.style.opacity = '0';
-      morph.style.opacity = '0';
-      wrap.style.opacity = '0';
+    const flag = sessionStorage.getItem(SESSION_KEY);
+    if (!flag) {
+      resetLayer();
       return;
     }
-    const theme = pageTheme();
-    const color = incoming || theme.solid;
-    sessionStorage.removeItem('pt-color');
+    sessionStorage.removeItem(SESSION_KEY);
+
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const maxR = Math.hypot(w, h) * 0.78;
+    // start fully covered: center of screen
+    const startCx = w * 0.5;
+    const startCy = h * 0.5;
+    // recede toward an organic off-screen edge point (top-right bias) -> "opening"
+    const endCx = w * 1.08;
+    const endCy = -h * 0.08;
 
     layer.classList.add('is-entering');
     layer.classList.remove('is-leaving');
     document.documentElement.classList.add('is-page-entering');
 
-    // Start fully covered by solid color (no flicker)
-    solid.style.background = color;
-    solid.style.opacity = '1';
-    morph.style.opacity = '0';
-    wrap.style.opacity = '0';
+    // Paint full cover synchronously before removing the prime so no flash.
+    paintFrame(startCx, startCy, maxR, 0.55, 0, w, h);
+    // remove prime (reveals page-shell underneath, but liquid covers it)
+    document.getElementById('pt-prime')?.remove();
 
-    // Particle dissolve layer (subtle) for "pudar partikel"
-    const pCanvas = document.createElement('canvas');
-    pCanvas.width = window.innerWidth;
-    pCanvas.height = window.innerHeight;
-    pCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
-    layer.appendChild(pCanvas);
-    const pCtx = pCanvas.getContext('2d');
-    const dots = pCtx ? Array.from({ length: 90 }, () => ({
-      x: Math.random() * pCanvas.width,
-      y: Math.random() * pCanvas.height,
-      r: 1.5 + Math.random() * 3.5,
-      a: 0.25 + Math.random() * 0.55,
-      vy: -(0.15 + Math.random() * 0.45),
-      vx: (Math.random() - 0.5) * 0.35,
-    })) : [];
+    if (reduced()) {
+      // Accessibility fallback: simple quick dissolve, no morph motion
+      layer.classList.remove('is-entering');
+      resetLayer();
+      document.documentElement.classList.remove('is-page-entering');
+      return;
+    }
 
-    const holdMs = reduced() ? 0 : 1000;   // pause 1s while one color fills screen
-    const fadeMs = reduced() ? 80 : 1400;  // then fade out (particles)
-    const start = performance.now() + holdMs;
-    const ease = (p: number) => 1 - Math.pow(1 - p, 3);
+    const duration = 1150;
+    const t0 = performance.now();
+    const ease = (p: number) => 1 - Math.pow(1 - p, 3); // easeOutCubic
 
-    const drawParticles = (alpha: number) => {
-      if (!pCtx) return;
-      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
-      for (const d of dots) {
-        d.x += d.vx; d.y += d.vy;
-        pCtx.globalAlpha = Math.max(0, alpha * d.a);
-        pCtx.fillStyle = '#F2EBDD';
-        pCtx.beginPath();
-        pCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        pCtx.fill();
-      }
-      pCtx.globalAlpha = 1;
-    };
-
-    const step = (now: number) => {
-      if (now < start) {
-        // hold: full solid color, no movement/reveal
-        solid.style.opacity = '1';
-        morph.style.opacity = '0';
-        requestAnimationFrame(step);
-        return;
-      }
-      const p = Math.min(1, (now - start) / fadeMs);
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / duration);
       const e = ease(p);
-      // fade the solid color out to reveal the destination page
-      solid.style.opacity = String(1 - e);
-      morph.style.opacity = '0';
-      drawParticles(1 - e);
+      // shrink/open: radius goes from full to 0
+      const r = maxR * (1 - e);
+      // drift center toward exit point as it opens
+      const cx = startCx + (endCx - startCx) * (e * 0.85);
+      const cy = startCy + (endCy - startCy) * (e * 0.85);
+      // wobble stays alive so the surface moves organically while receding
+      const wobble = 0.55 + 0.25 * Math.sin(p * Math.PI) + 0.10 * (1 - p);
+      const phase = p * Math.PI * 1.6;
+      paintFrame(cx, cy, r, wobble, phase, w, h);
+
       if (p < 1) {
-        requestAnimationFrame(step);
+        rafId = requestAnimationFrame(tick);
       } else {
         layer.classList.remove('is-entering');
-        solid.style.opacity = '0';
-        morph.style.opacity = '0';
-        pCanvas.remove();
+        resetLayer();
       }
     };
-    requestAnimationFrame(step);
+    rafId = requestAnimationFrame(tick);
 
-    // allow content reveals only after hold + most of fade (no collision)
-    const revealAfter = reduced() ? 50 : 10000; // keep delays active long enough for staggered reveals
-    window.setTimeout(() => document.documentElement.classList.remove('is-page-entering'), revealAfter);
+    // Let content reveals start as the liquid opens (tuned to match new duration)
+    window.setTimeout(() => {
+      document.documentElement.classList.remove('is-page-entering');
+    }, 1400);
   };
 
   document.documentElement.classList.add('page-enter-ready');
   runEntrance();
   document.getElementById('pt-prime')?.remove();
-  window.addEventListener('pageshow', () => { layer.classList.remove('is-leaving'); runEntrance(); document.getElementById('pt-prime')?.remove(); });
 
-  document.addEventListener('click', (e) => {
-    if (reduced()) return;
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
-    if (!a) return;
-    if (a.target && a.target !== '_self') return;
-    if (a.hasAttribute('download')) return;
-    const href = a.getAttribute('href') || '';
-    if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
-    const url = new URL(href, window.location.href);
-    if (url.origin !== window.location.origin) return;
-    const samePath = url.pathname.replace(/\/$/, '') === window.location.pathname.replace(/\/$/, '');
-    if (samePath) return;
-    if (layer.classList.contains('is-leaving')) return;
+  // bfcache / back-forward restore: ensure no stuck overlay
+  window.addEventListener('pageshow', () => {
+    resetLayer();
+    document.getElementById('pt-prime')?.remove();
+    runEntrance();
+  });
 
-    e.preventDefault();
+  // prevent stuck state if navigation is cancelled
+  window.addEventListener('pagehide', () => {
+    stopRaf();
+  });
 
-    const destPage = getPageFromHref(url.href);
-    const dest = PAGE_COLORS[destPage] || PAGE_COLORS.home;
-    const picked = pickLetter();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (reduced()) return; // let native navigation happen; no motion
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
+      if (!a) return;
+      if (a.target && a.target !== '_self') return;
+      if (a.hasAttribute('download')) return;
+      const href = a.getAttribute('href') || '';
+      if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+      const url = new URL(href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      const samePath = url.pathname.replace(/\/$/, '') === window.location.pathname.replace(/\/$/, '');
+      if (samePath && url.hash) return; // in-page anchor
+      if (samePath && !url.hash) return;
+      if (navigating || layer.classList.contains('is-leaving')) return;
 
-    if (!picked) {
-      sessionStorage.setItem('pt-color', dest.solid);
+      e.preventDefault();
+      navigating = true;
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      // Origin: click point, clamped slightly inside viewport for nicer shape
+      const originX = Math.min(w * 0.9, Math.max(w * 0.1, e.clientX || w * 0.5));
+      const originY = Math.min(h * 0.9, Math.max(h * 0.1, e.clientY || h * 0.5));
+      // Radius must cover the farthest corner from origin
+      const farthest = Math.max(
+        Math.hypot(originX, originY),
+        Math.hypot(w - originX, originY),
+        Math.hypot(originX, h - originY),
+        Math.hypot(w - originX, h - originY),
+      );
+      const maxR = farthest * 1.25;
+
       layer.classList.add('is-leaving');
-      solid.style.background = dest.solid;
-      solid.animate([{opacity:0},{opacity:1}], {duration:500, fill:'forwards', easing:'ease-in-out'});
-      window.setTimeout(() => { window.location.href = url.href; }, 500);
-      return;
-    }
+      layer.classList.remove('is-entering');
 
-    const { char, rect, font, weight, color } = picked;
-    letterEl.textContent = char;
-    letterEl.style.fontFamily = font;
-    letterEl.style.fontWeight = weight;
-    letterEl.style.color = color;
-    letterEl.style.lineHeight = '0.82';
-    letterEl.style.fontSize = Math.max(rect.height, 40) + 'px';
+      const duration = 980;
+      const t0 = performance.now();
+      // easeInOutCubic-ish for a fluid, natural push
+      const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 
-    wrap.style.left = rect.left + 'px';
-    wrap.style.top = rect.top + 'px';
-    wrap.style.width = rect.width + 'px';
-    wrap.style.height = rect.height + 'px';
-    wrap.style.opacity = '1';
-    wrap.style.transform = 'translate3d(0,0,0) scale(1)';
-    solid.style.background = dest.solid;
-    solid.style.opacity = '0';
-    morph.style.opacity = '0';
+      const tick = (now: number) => {
+        const p = Math.min(1, (now - t0) / duration);
+        const e = ease(p);
+        // grow from 0 to full cover
+        const r = maxR * e;
+        // slight drift toward center as it fills, feels more organic than static
+        const cx = originX + (w * 0.5 - originX) * (e * 0.18);
+        const cy = originY + (h * 0.5 - originY) * (e * 0.18);
+        // wobble: lively while growing, calms as it fully covers
+        const wobble = 0.65 - 0.2 * e + 0.12 * Math.sin(p * Math.PI);
+        const phase = p * Math.PI * 1.8;
+        paintFrame(cx, cy, r, wobble, phase, w, h);
 
-    layer.classList.add('is-leaving');
-
-    // Scale letter so it fully covers viewport (100%+)
-    const targetScale = Math.max((vw * 10) / Math.max(rect.width, 1), (vh * 10) / Math.max(rect.height, 1), 80);
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    const moveX = (vw / 2 - centerX);
-    const moveY = (vh / 2 - centerY);
-
-    // 1) Letter zooms from real position until it fills the screen (content stays visible behind)
-    wrap.animate([
-      { transform: 'translate3d(0,0,0) scale(1)', opacity: 1, filter: 'blur(0px)' },
-      { transform: `translate3d(${moveX * 0.12}px, ${moveY * 0.12}px, 0) scale(${targetScale * 0.12})`, opacity: 1, filter: 'blur(0px)', offset: 0.18 },
-      { transform: `translate3d(${moveX * 0.55}px, ${moveY * 0.55}px, 0) scale(${targetScale * 0.55})`, opacity: 1, filter: 'blur(0px)', offset: 0.52 },
-      { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale})`, opacity: 1, filter: 'blur(0px)', offset: 0.78 },
-      { transform: `translate3d(${moveX}px, ${moveY}px, 0) scale(${targetScale * 1.02})`, opacity: 1, filter: 'blur(0px)' }
-    ], { duration: 2600, easing: 'cubic-bezier(0.65, 0, 0.2, 1)', fill: 'forwards' });
-
-    // Letter color shifts toward destination solid color as it fills the screen
-    letterEl.animate([
-      { color: color, opacity: 1 },
-      { color: color, opacity: 1, offset: 0.35 },
-      { color: dest.glow, opacity: 1, offset: 0.72 },
-      { color: dest.solid, opacity: 1 }
-    ], { duration: 2600, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
-
-    // 2) Solid takes over only after zoom has fully filled the screen, then holds
-    solid.animate([
-      { opacity: 0 },
-      { opacity: 0, offset: 0.82 },
-      { opacity: 1, offset: 0.92 },
-      { opacity: 1 }
-    ], { duration: 3600, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
-
-    // Hide letter once solid has fully covered
-    wrap.animate([
-      { opacity: 1 },
-      { opacity: 1, offset: 0.92 },
-      { opacity: 0 }
-    ], { duration: 3600, easing: 'ease', fill: 'forwards' });
-
-    // Store destination color for the incoming page to morph from
-    sessionStorage.setItem('pt-color', dest.solid);
-
-    // Navigate after full solid hold
-    window.setTimeout(() => { window.location.href = url.href; }, 3900);
-  }, { capture: true });
+        if (p < 1) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          // hold fully covered for a beat, then navigate
+          paintFrame(w * 0.5, h * 0.5, maxR, 0.35, phase, w, h);
+          sessionStorage.setItem(SESSION_KEY, '1');
+          window.setTimeout(() => {
+            window.location.href = url.href;
+          }, 90);
+        }
+      };
+      rafId = requestAnimationFrame(tick);
+    },
+    { capture: true },
+  );
 }
