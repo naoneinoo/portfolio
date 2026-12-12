@@ -73,6 +73,16 @@ function pageTheme(): { solid: string; glow: string; bg: string } {
   return PAGE_COLORS[page] || PAGE_COLORS.home;
 }
 
+// Prevent flicker on incoming transition: cover immediately if pt-color is set.
+(() => {
+  const color = sessionStorage.getItem('pt-color');
+  if (!color) return;
+  const style = document.createElement('style');
+  style.id = 'pt-prime';
+  style.textContent = `body{background:${color} !important;} .page-shell{opacity:0 !important;}`;
+  document.head.appendChild(style);
+})();
+
 export function initPageTransitions(): void {
   const layer = ensureLayer();
   const solid = layer.querySelector<HTMLElement>('.typo-transition__solid')!;
@@ -82,6 +92,14 @@ export function initPageTransitions(): void {
 
   const runEntrance = () => {
     const incoming = sessionStorage.getItem('pt-color');
+    if (!incoming) {
+      // No incoming transition: just make sure overlay is hidden.
+      layer.classList.remove('is-entering', 'is-leaving');
+      solid.style.opacity = '0';
+      morph.style.opacity = '0';
+      wrap.style.opacity = '0';
+      return;
+    }
     const theme = pageTheme();
     const color = incoming || theme.solid;
     sessionStorage.removeItem('pt-color');
@@ -90,45 +108,81 @@ export function initPageTransitions(): void {
     layer.classList.remove('is-leaving');
     document.documentElement.classList.add('is-page-entering');
 
-    // Start fully covered by solid color
+    // Start fully covered by solid color (no flicker)
     solid.style.background = color;
     solid.style.opacity = '1';
     morph.style.opacity = '0';
     wrap.style.opacity = '0';
 
-    // Hold full solid color, then fade out slowly to reveal the new page
-    const tl = [
-      { t: 0,    solid: 1,    morph: 0 },
-      { t: 0.45, solid: 1,    morph: 0 },    // hold: one color fills the screen
-      { t: 1,    solid: 0,    morph: 0.15 }  // then slowly fade out
-    ];
-    const dur = reduced() ? 80 : 3200;
-    const start = performance.now();
+    // Particle dissolve layer (subtle) for "pudar partikel"
+    const pCanvas = document.createElement('canvas');
+    pCanvas.width = window.innerWidth;
+    pCanvas.height = window.innerHeight;
+    pCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
+    layer.appendChild(pCanvas);
+    const pCtx = pCanvas.getContext('2d');
+    const dots = pCtx ? Array.from({ length: 90 }, () => ({
+      x: Math.random() * pCanvas.width,
+      y: Math.random() * pCanvas.height,
+      r: 1.5 + Math.random() * 3.5,
+      a: 0.25 + Math.random() * 0.55,
+      vy: -(0.15 + Math.random() * 0.45),
+      vx: (Math.random() - 0.5) * 0.35,
+    })) : [];
+
+    const holdMs = reduced() ? 0 : 1800;   // pause while one color fills screen
+    const fadeMs = reduced() ? 80 : 1200;  // then fade out (particles)
+    const start = performance.now() + holdMs;
     const ease = (p: number) => 1 - Math.pow(1 - p, 3);
+
+    const drawParticles = (alpha: number) => {
+      if (!pCtx) return;
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      for (const d of dots) {
+        d.x += d.vx; d.y += d.vy;
+        pCtx.globalAlpha = Math.max(0, alpha * d.a);
+        pCtx.fillStyle = '#F2EBDD';
+        pCtx.beginPath();
+        pCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        pCtx.fill();
+      }
+      pCtx.globalAlpha = 1;
+    };
+
     const step = (now: number) => {
-      const p = Math.min(1, (now - start) / dur);
+      if (now < start) {
+        // hold: full solid color, no movement/reveal
+        solid.style.opacity = '1';
+        morph.style.opacity = '0';
+        requestAnimationFrame(step);
+        return;
+      }
+      const p = Math.min(1, (now - start) / fadeMs);
       const e = ease(p);
-      // interpolate keyframes
-      let a = tl[0], b = tl[tl.length-1];
-      for (let i=0;i<tl.length-1;i++){ if (e >= tl[i].t && e <= tl[i+1].t){ a=tl[i]; b=tl[i+1]; break; } }
-      const local = (e - a.t) / Math.max(0.0001, (b.t - a.t));
-      solid.style.opacity = String(a.solid + (b.solid-a.solid)*local);
-      morph.style.opacity = String(a.morph + (b.morph-a.morph)*local);
-      if (p < 1) requestAnimationFrame(step);
-      else {
+      // fade the solid color out to reveal the destination page
+      solid.style.opacity = String(1 - e);
+      morph.style.opacity = '0';
+      drawParticles(1 - e);
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
         layer.classList.remove('is-entering');
         solid.style.opacity = '0';
         morph.style.opacity = '0';
+        pCanvas.remove();
       }
     };
     requestAnimationFrame(step);
 
-    window.setTimeout(() => document.documentElement.classList.remove('is-page-entering'), reduced() ? 50 : 5200);
+    // allow content reveals only after hold + most of fade (no collision)
+    const revealAfter = reduced() ? 50 : (1800 + 1200 + 300);
+    window.setTimeout(() => document.documentElement.classList.remove('is-page-entering'), revealAfter);
   };
 
   document.documentElement.classList.add('page-enter-ready');
   runEntrance();
-  window.addEventListener('pageshow', () => { layer.classList.remove('is-leaving'); runEntrance(); });
+  document.getElementById('pt-prime')?.remove();
+  window.addEventListener('pageshow', () => { layer.classList.remove('is-leaving'); runEntrance(); document.getElementById('pt-prime')?.remove(); });
 
   document.addEventListener('click', (e) => {
     if (reduced()) return;

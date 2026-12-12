@@ -752,13 +752,13 @@ body.cursor-hidden .cursor-ring { opacity: 0; }
 }
 
 html.is-page-entering [data-reveal] {
-  transition-delay: calc(var(--reveal-delay, 0ms) + 2400ms) !important;
+  transition-delay: calc(var(--reveal-delay, 0ms) + 3200ms) !important;
 }
 html.is-page-entering .hero.hero-animate [data-hero-reveal] {
-  transition-delay: calc(var(--hero-delay, 0ms) + 2200ms) !important;
+  transition-delay: calc(var(--hero-delay, 0ms) + 3000ms) !important;
 }
 html.is-page-entering .hero.hero-animate .hero-line-reveal-inner {
-  transition-delay: calc(var(--line-delay, 0ms) + 2000ms) !important;
+  transition-delay: calc(var(--line-delay, 0ms) + 2800ms) !important;
 }
 /* ---------- Reduced motion: disable entrance animations ---------- */
 @media (prefers-reduced-motion: reduce) {
