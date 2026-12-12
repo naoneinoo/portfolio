@@ -482,13 +482,13 @@ body::before {
 .home-explore.section { --outline-contrast: #781F2B; } /* Bone White -> Burgundy */
 
 :root[data-theme="light"] .hero { --outline-contrast: #781F2B; } /* Bone White -> Burgundy */
-:root[data-theme="light"] .about.section { --outline-contrast: #E7B83F; } /* Soft Black -> Gold */
-:root[data-theme="light"] .skills.section { --outline-contrast: #F2EBDD; } /* Warm Charcoal -> Bone */
+:root[data-theme="light"] .about.section { --outline-contrast: #781F2B; } /* Bone White -> Burgundy */
+:root[data-theme="light"] .skills.section { --outline-contrast: #781F2B; } /* Bone White -> Burgundy */
 :root[data-theme="light"] .projects.section { --outline-contrast: #781F2B; } /* Bone White -> Burgundy */
-:root[data-theme="light"] .journey.section { --outline-contrast: #E7B83F; } /* Soft Black -> Gold */
+:root[data-theme="light"] .journey.section { --outline-contrast: #781F2B; } /* Bone White -> Burgundy */
 :root[data-theme="light"] .workbench.section { --outline-contrast: #781F2B; } /* Bone White -> Burgundy */
 :root[data-theme="light"] .contact.section { --outline-contrast: #E7B83F; } /* Deep Burgundy -> Gold */
-:root[data-theme="light"] .home-preview.section { --outline-contrast: #E7B83F; } /* Soft Black -> Gold */
+:root[data-theme="light"] .home-preview.section { --outline-contrast: #781F2B; } /* Bone White -> Burgundy */
 :root[data-theme="light"] .home-explore.section { --outline-contrast: #781F2B; } /* Bone White -> Burgundy */
 
 /* Apply contrast outline to focal typography */
